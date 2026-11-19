@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Projektübersicht</title>
+<meta name="theme-color" content="#1c5ca3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Projekte">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: Auftragsliste links (nach unten), Seiten als Reiter oben (nach rechts), Tabelle darunter. Am Handy: Liste und Auftrag als eigene Ansichten, Tabellen als Karten. */
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --ink:#15202b; --muted:#5b6977; --line:#d5dce3; --line-soft:#e6eaef;
+  --accent:#1c5ca3; --accent-ink:#ffffff; --accent-soft:#e3ecf7; --signal:#a86f00; --signal-soft:#fbf1dc;
+  --ok:#2c7d47; --ok-soft:#e2f2e7; --warn:#b2432d; --warn-soft:#f8e4df; --cell:#fbfcfd; --hover:#f1f5f9;
+  --f-ui:"IBM Plex Sans",system-ui,"Segoe UI",Roboto,sans-serif;
+  --f-head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1319; --panel:#151c24; --ink:#e2e8ee; --muted:#93a0ad; --line:#2a3440; --line-soft:#212a34;
+  --accent:#6aa4e6; --accent-ink:#0a1018; --accent-soft:#1a2b40; --signal:#e6ad3c; --signal-soft:#2e2615;
+  --ok:#62c283; --ok-soft:#16291e; --warn:#e5816b; --warn-soft:#33201b; --cell:#121920; --hover:#1b242e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1319; --panel:#151c24; --ink:#e2e8ee; --muted:#93a0ad; --line:#2a3440; --line-soft:#212a34;
+  --accent:#6aa4e6; --accent-ink:#0a1018; --accent-soft:#1a2b40; --signal:#e6ad3c; --signal-soft:#2e2615;
+  --ok:#62c283; --ok-soft:#16291e; --warn:#e5816b; --warn-soft:#33201b; --cell:#121920; --hover:#1b242e; color-scheme:dark}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+img{max-width:100%}
+html,body{height:100%}
+body{margin:0;font-size:14px;background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:14px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+*{box-sizing:border-box}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;display:flex;align-items:center;gap:12px;background:var(--panel);border-bottom:1px solid var(--line);
+  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{font-family:var(--f-head);font-weight:600;font-size:17px;letter-spacing:.01em;display:flex;align-items:center;gap:8px}
+.brand svg{flex:none}
+.sync{margin-left:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.sync.busy i{background:var(--signal)} .sync.local i{background:var(--muted)} .sync.err i{background:var(--warn)}
+
+.shell{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:calc(100% - 50px)}
+aside{border-right:1px solid var(--line);background:var(--panel);padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+main{min-width:0;padding-block:16px 60px;padding-left:20px;padding-right:max(16px,env(safe-area-inset-right,0px))}
+.side-actions{display:flex;gap:8px}
+.side-actions .btn{flex:1;justify-content:center}
+.search{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--cell)}
+.plist{display:flex;flex-direction:column;gap:2px;overflow:auto}
+.pitem{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:baseline;text-align:left;border:0;background:none;padding:9px 10px;border-radius:6px;border-left:3px solid transparent}
+.pitem:hover{background:var(--hover)}
+.pitem.on{background:var(--accent-soft);border-left-color:var(--accent)}
+.pitem .nr{font-family:var(--f-mono);font-size:12.5px;color:var(--accent);font-weight:500}
+.pitem b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pitem small{grid-column:2 / 4;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-foot{margin-top:auto;font-size:12px;color:var(--muted)}
+.empty{color:var(--muted);padding:12px 4px;font-size:13px}
+
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);padding:6px 11px;border-radius:6px;font-size:13px;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.ghost{border-color:transparent;background:none}
+.btn.danger{color:var(--warn)}
+.btn.danger.armed{background:var(--warn);color:#fff;border-color:var(--warn)}
+.btn.sm{padding:3px 8px;font-size:12px}
+.chip{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:var(--line-soft);color:var(--muted)}
+.chip.s-arbeit{background:var(--signal-soft);color:var(--signal)}
+.chip.s-fertig{background:var(--ok-soft);color:var(--ok)}
+.chip.s-angebot{background:var(--accent-soft);color:var(--accent)}
+
+/* Kopf */
+.phead{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.ptitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ptitle .nr{font-family:var(--f-mono);font-weight:500;color:var(--accent);font-size:15px}
+.ptitle h1{font-family:var(--f-head);font-weight:600;font-size:22px;margin:0;text-wrap:balance}
+.paddr{color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:2px 14px}
+.pactions{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.hform{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px;margin-top:8px;padding-top:12px;border-top:1px dashed var(--line)}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld span{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.fld input,.fld select,.fld textarea{padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--cell);width:100%;min-width:0}
+.mobile-only{display:none}
+
+/* Reiter */
+.tabs{display:flex;gap:2px;margin-top:16px;border-bottom:2px solid var(--line);overflow-x:auto;scrollbar-width:thin}
+.tab{border:1px solid transparent;border-bottom:0;background:none;padding:8px 14px;border-radius:6px 6px 0 0;font-weight:500;color:var(--muted);white-space:nowrap;margin-bottom:-2px;border-bottom:2px solid transparent}
+.tab:hover{color:var(--ink);background:var(--hover)}
+.tab.on{color:var(--ink);background:var(--panel);border-color:var(--line);border-bottom:2px solid var(--panel)}
+.tab.add{color:var(--accent)}
+
+.page{background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:14px 16px 18px;display:flex;flex-direction:column;gap:14px}
+.pagebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pagebar h2{font-family:var(--f-head);font-weight:600;font-size:18px;margin:0}
+.pagebar .meta{color:var(--muted);font-size:12.5px}
+.pagebar .sp{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 14px}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.checks label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:13px;background:var(--cell)}
+.checks label.on{border-color:var(--ok);background:var(--ok-soft)}
+.notes textarea{width:100%;min-height:38px;resize:vertical;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--cell)}
+.hint{font-size:12.5px;color:var(--muted)}
+
+/* Tabelle */
+.twrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table.grid{border-collapse:collapse;width:100%;font-size:13.5px;table-layout:fixed;min-width:680px}
+.grid col.w-act{width:64px}
+.grid th{position:sticky;top:0;background:var(--hover);text-align:left;font-weight:600;font-size:12px;letter-spacing:.02em;color:var(--muted);padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.grid th.num{text-align:right}
+.grid td{border-bottom:1px solid var(--line-soft);padding:0;vertical-align:middle}
+.grid tr:hover td{background:var(--hover)}
+.grid td input[type=text],.grid td input[type=date],.grid td select{width:100%;border:0;background:transparent;padding:7px 8px;min-width:0;outline-offset:-2px}
+.grid td input[type=checkbox]{width:17px;height:17px;margin:6px 8px;accent-color:var(--ok)}
+.grid td.nr,.grid td.ref{padding:7px 8px;color:var(--muted);font-family:var(--f-mono);font-size:12.5px;white-space:nowrap}
+.grid td.ref{color:var(--ink);font-family:var(--f-ui);font-size:13.5px;white-space:normal}
+.grid td.num input{text-align:right;font-family:var(--f-mono)}
+.grid td.code input{font-family:var(--f-mono);font-size:13px}
+.grid tfoot td{background:var(--signal-soft);color:var(--signal);font-family:var(--f-mono);font-weight:500;padding:7px 8px;text-align:right;border-bottom:0}
+.grid th.addcol{width:34px;text-align:center}
+.grid td.act{width:64px;white-space:nowrap;text-align:right;padding-right:4px}
+.act button{border:0;background:none;color:var(--muted);width:26px;height:26px;border-radius:4px;font-size:15px;line-height:1}
+.act button:hover{background:var(--line-soft);color:var(--ink)}
+.act button.del:hover{color:var(--warn)}
+.w-s{width:10ch}.w-m{width:17ch}.w-l{width:26ch}.w-xl{width:auto}
+.rowadd{align-self:flex-start}
+
+/* Stunden */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;background:var(--cell)}
+.card .k{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.card .v{font-family:var(--f-mono);font-size:18px;font-weight:500;font-variant-numeric:tabular-nums}
+.card .s{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.card .s input{width:56px;padding:2px 5px;border:1px solid var(--line);border-radius:4px;background:var(--panel);font-family:var(--f-mono);font-size:12px;text-align:right}
+.card.total{border-color:var(--signal);background:var(--signal-soft)}
+.card.total .v{color:var(--signal)}
+
+.notiz textarea{width:100%;min-height:60vh;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--cell);font-family:var(--f-mono);font-size:13px;line-height:1.55}
+.banner{font-size:12.5px;padding:7px 10px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+.banner.warn{background:var(--warn-soft);color:var(--warn)}
+
+.welcome{max-width:62ch;display:flex;flex-direction:column;gap:12px;padding:20px 4px}
+.welcome h1{font-family:var(--f-head);font-size:24px;margin:0}
+.welcome ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+
+/* Dialog */
+#modal{position:fixed;inset:0;z-index:20;background:rgb(10 16 24 / .45);display:flex;justify-content:flex-end}
+.panel{background:var(--panel);width:min(620px,100%);height:100%;overflow:auto;padding-block:max(16px,env(safe-area-inset-top,0px)) 30px;padding-left:20px;padding-right:max(20px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px;box-shadow:-8px 0 30px rgb(0 0 0 / .18)}
+.panel header{display:flex;align-items:center;gap:8px}
+.panel h3{font-family:var(--f-head);font-size:19px;margin:0}
+.panel header .btn{margin-left:auto}
+.panel h4{margin:6px 0 0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cols{display:flex;flex-direction:column;gap:6px}
+.colrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 70px auto;gap:6px;align-items:center;padding:6px;border:1px solid var(--line-soft);border-radius:6px}
+.colrow input,.colrow select{padding:5px 7px;border:1px solid var(--line);border-radius:5px;background:var(--cell);min-width:0;width:100%}
+.colrow .extra{grid-column:1 / -1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.colrow .extra input[type=text],.colrow .extra select{width:auto;flex:1;min-width:120px}
+.colrow .btns{display:flex;gap:2px}
+.colrow .btns button{border:1px solid var(--line);background:var(--panel);border-radius:4px;width:26px;height:26px}
+.panel textarea{width:100%;min-height:80px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--cell);resize:vertical}
+.choice{display:flex;flex-direction:column;gap:6px}
+.choice label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:6px;padding:9px 10px}
+.choice label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.choice small{display:block;color:var(--muted)}
+.imp-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:2px}
+.row-end{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:9px 14px;border-radius:6px;z-index:30;font-size:13px;max-width:calc(100% - 32px)}
+
+@media (max-width:760px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  aside{border-right:0;padding-right:max(16px,env(safe-area-inset-right,0px))}
+  main{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  body.v-list main{display:none} body.v-proj aside{display:none}
+  .mobile-only{display:inline-flex}
+  .ptitle h1{font-size:19px}
+  .page{padding:12px 10px}
+  .twrap{border:0;overflow:visible}
+  table.grid,.grid tbody,.grid tfoot{display:block;min-width:0}
+  .grid colgroup{display:none}
+  .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid thead{display:none}
+  .grid tr{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:var(--cell)}
+  .grid tr:hover td{background:none}
+  .grid td{display:flex;flex-direction:column;border:0;min-width:0}
+  .grid td::before{content:attr(data-l);font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:4px 0 0}
+  .grid td.wide{grid-column:1 / -1}
+  .grid td input[type=text],.grid td input[type=date],.grid td select{padding:5px 0;border-bottom:1px solid var(--line-soft)}
+  .grid td.nr{padding:0;flex-direction:row;gap:6px;align-items:baseline}
+  .grid td.nr::before{content:"Nr."}
+  .grid td.ref{padding:0 0 4px}
+  .grid td.act{grid-column:1 / -1;flex-direction:row;justify-content:flex-end;width:auto}
+  .grid td.act::before{content:none}
+  .grid tfoot tr{background:var(--signal-soft);border-color:var(--signal)}
+  .grid tfoot td{background:none;text-align:left;padding:2px 0}
+  .grid tfoot td:empty{display:none}
+  .colrow{grid-template-columns:1fr 1fr}
+  .colrow .btns{grid-column:1 / -1;justify-content:flex-end}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.gate{min-height:calc(100% - 50px);display:flex;align-items:flex-start;justify-content:center;padding-block:8vh 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.gate form{width:min(400px,100%);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.gate h1{font-family:var(--f-head);font-size:22px;margin:0}
+.gate .err{color:var(--warn);font-size:13px;min-height:1em}
+.gate .btn.pri{justify-content:center;padding:9px}
+.gate .links{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.user{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="2.5" width="17" height="15" rx="2" fill="none" stroke="var(--accent)" stroke-width="1.6"/><path d="M1.5 7h17M7 7v10.5" stroke="var(--accent)" stroke-width="1.6"/><path d="M11.5 9.5l-1.8 3h2.4l-1.8 3" fill="none" stroke="var(--signal)" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    Projektübersicht
+  </div>
+  <div class="sync local" id="sync"><i></i><span>Lädt …</span></div>
+  <div class="user" id="user" hidden></div>
+</header>
+<div class="gate" id="gate" hidden></div>
+<div class="shell" id="shell">
+  <aside id="side"></aside>
+  <main id="main"></main>
+</div>
+<div id="modal" hidden></div>
+<input type="file" id="xlfile" accept=".xlsx,.xlsm" hidden>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+/* ---------- Standardseiten (gelten für alle Aufträge) ---------- */
+const col=(id,label,type='text',w='m',x={})=>Object.assign({id,label,type,w,xl:label},x);
+const DEFAULT_CFG={version:1,pages:[
+ {id:'kabel',name:'Kabelliste',kind:'tabelle',xl:['Kabelliste'],fields:[],checks:[],cols:[
+   col('pos','Position','nr','s'),col('kabel','Kabel','text','l'),col('bez','Bezeichnung','text','xl'),
+   col('rcd','RCD','text','s'),col('ls','LS','text','s'),col('sk','Bemerkung','text','m',{code:true})]},
+ {id:'material',name:'Materialliste',kind:'tabelle',xl:['Materialliste'],fields:[],checks:[],cols:[
+   col('pos','Position','nr','s'),col('preis','Preis','euro','s',{sum:true}),col('bez','Bezeichnung','text','xl'),
+   col('web','Website','text','m'),col('anz','Anzahl','text','s'),col('bem','Bemerkung','text','m')]},
+ {id:'stunden',name:'Stunden',kind:'stunden',xl:['Stunden'],fields:[],checks:[],
+   persons:[{name:'Ich',rate:25},{name:'Porto',rate:23},{name:'2.0',rate:20},{name:'Stiefl',rate:20}],
+   materialFrom:'material',cols:[
+   col('datum','Datum','datum','m'),col('person','Person','person','m'),col('std','Stunden','zahl','s',{sum:true}),
+   col('mat','Material','euro','s',{sum:true}),col('taet','Tätigkeit','text','xl')]},
+ {id:'uv1',name:'UV1',kind:'tabelle',xl:['UV1','UV'],fields:['Unterverteilung','Ort','Un','fn','InA'],checks:[],cols:[
+   col('rcd','RCD','text','s'),col('name','Name','text','s',{code:true}),col('verw','Verwendung','text','l'),
+   col('verw2','Verwendung 2','text','l',{xlc:'L'}),col('typ','Typ','text','s'),col('bem','Bemerkung','text','m')]},
+ {id:'netz',name:'Netzwerk',kind:'tabelle',xl:['Netzwerk'],fields:[],checks:[],cols:[
+   col('panel','Patchpanel','text','s'),col('pos','Position','text','s'),col('bez','Bezeichnung','text','xl'),
+   col('test','Getestet','haken','s'),col('bem','Bemerkung','text','m')]},
+ {id:'knx',name:'KNX',kind:'tabelle',xl:['KNX'],fields:[],checks:[],cols:[
+   col('adr','Adresse','text','s',{code:true}),col('raum','Raum','text','m',{xlc:'C'}),col('bez','Bezeichnung','text','xl'),
+   col('bem','Bemerkung','text','m',{xlc:'S'})]},
+ {id:'knxb',name:'KNX - Belegung',kind:'tabelle',xl:['KNX - Belegung','KNX-Belegung'],fields:[],checks:[],cols:[
+   col('adr','Adresse','text','s',{code:true}),col('kanal','Kanal','text','s'),col('bez','Bezeichnung','text','xl'),
+   col('bem','Bemerkung','text','m')]},
+ {id:'mess',name:'Messprotokoll',kind:'tabelle',source:'kabel',xl:['Messprotokoll'],
+   fields:['Fabrikat','Typ','Schutz-System','Erdungsmessung (<1666 Ω bei 30 mA)','Gemessene Netzspannung (V)','Isolationswiderstand (≥ 1 MΩ)'],
+   checks:['Schutz gegen direktes Berühren','Abschaltung und Trennvorrichtung','Kennzeichnung der Stromkreise','Zugänglichkeit der Betriebsmittel','Legende','Funktion Fehlerstromschutzschalter'],
+   cols:[col('uv','UV','text','s'),col('sk','Stromkreis','ref','s',{ref:'sk'}),col('bez','Bezeichnung','ref','l',{ref:'bez'}),
+   col('kabel','Leitung/Kabel','ref','m',{ref:'kabel'}),col('ls','LS (A)','ref','s',{ref:'ls'}),
+   col('ri','RI (Ω)','zahl','s'),col('ik','IK (A)','zahl','s'),col('ircd','IRCD (mA)','zahl','s'),col('urcd','URCD (V)','zahl','s'),
+   col('trcd','TRCD (ms)','zahl','s'),col('rlow','RLOW (Ω)','zahl','s'),col('ok','i.O.','haken','s')]},
+ {id:'merk',name:'Merkzettel',kind:'notiz',xl:['Merkzettel'],fields:[],checks:[],cols:[],text:
+`P x 1,5 = I          I x 1,5 = Imess      80 A x 1,5 = 120 A      B16: 2/3 min. Messung
+>7 m Gebäudeklasse III
+
+SICHTPRÜFUNG / ERPROBEN / MESSEN
+- Schutz gegen direktes Berühren, Abschaltung und Trennvorrichtung, Legende
+- Kennzeichnung der Stromkreise, Zugänglichkeit der Betriebsmittel
+- Funktion Fehlerstromschutzschalter: U / I = 50 V / 30 mA (0,2 s; 0,4 s in TN ohne RCD)
+- Erdungsmessung (<1666 Ω bei 30 mA)
+- Gemessene Netzspannung (V) [400 V]
+- Isolationswiderstand: ≥ 1 MΩ SK I, ≥ 2 MΩ SK II, ≥ 0,25 MΩ SK III, ≥ 0,5 MΩ SELV/PELV (500 V DC)
+- Niederohmigkeit: 1 Ω Schutzleiter, 0,1 Ω Potentialausgleichsleiter
+- Polarität, RCD (Auslösezeit/-strom), Schleifen-/Netzimpedanz, Drehfeld, Testtaste, Funktion
+- Spannungsfall (0,5 % bis HAK / 3 %), Dokumentation
+
+VDE 0100-600, VDE 0105-100
+Ortsfest:
+- Elektrische Anlagen, ortsfeste Betriebsmittel ........ 4 Jahre   Elektrofachkraft
+- besondere Art (0100 Gruppe 700) ...................... 1 Jahr
+- Schutzmaßnahmen mit RCD in nichtstationären Anlagen .. 1 Monat   Elektrofachkraft, EUP
+- RCD (Prüftaste) ...................................... 6 Monate  Benutzer
+Ortsveränderlich:
+- Ortsveränderliche Betriebsmittel (Baustelle: 3 Monate) 6 Monate  Elektrofachkraft
+- Verlängerungsleitungen ............................... 6 Monate  Elektrofachkraft
+- Anschlussleitungen mit Stecker (Büro: 2 Jahre) ........ 1 Jahr    Elektrofachkraft
+- Spannungs-/Polaritätsprüfung (Schaltorgane nur in Außenleiter)
+- RCD-Prüfung (A, B, B+ / AC, AC/DC, AC/DC kHz) 200 ms Taste; Impuls-/ansteigende Messung (50 V / 25 V)
+- Schleifenimpedanz (nur ohne RCD, TN-System) 0,4 s
+- Erdungsmessung (Erdungsspieß, Erdungszange), Prüfung der Drehfeldrichtung
+Wiederholungsprüfung:
+- mit Betriebsmittel:  300 Ω je Volt Nennspannung   150 Ω (außen)
+- ohne Betriebsmittel: 1000 Ω je Volt Nennspannung  500 Ω (außen)
+
+VDE 0701 (Instandsetzung oder Änderung), VDE 0702 (Wiederholungsprüfung)
+- Prüffristen nicht in Norm geregelt: 1 Jahr (normal), 2 Jahre (Büro grob) – Gesetz oder andere Regelwerke
+- Besichtigen + Prüfung der Aufschriften
+- Durchgängigkeit Schutzleiter/PA: SK I, 1,5 mm²: 0,3 Ω < 5 m, 0,1 Ω je weitere 7,5 m; max. 1 Ω
+  2,5 mm²: R = ρ x (l/A) + 0,1 Ω oder (l/kA) + 0,1 Ω; 0,1 Ω Übergangswiderstand
+- Isolationswiderstand (500 V): jeder gegen jeden, 0,3 MΩ mit eingeschalteten Heizelementen bzw. siehe oben
+- Schutzleiterstrom (Netz): < 3,5 mA (Heizelement 1 mA/kW)
+- Berührungsstrom (Netz): < 0,5 mA
+- Ersatzableitstrom (ohne Netz): < 3,5 mA SK I (Heizelement 1 mA/kW); < 0,5 mA SK II
+- Spannungsfestigkeit (> 3 s): SK I 1000 V; SK II 2500 V
+- Funktionsprüfung
+
+VDE 0113 (EN 60204-1) / DGUV 3: 4 Jahre, Elektrofachkraft
+- Durchgängigkeit Schutzleiter/PA (0,2 A – 10 A, AC/DC 24 V): 1 Ω Schutzleiter, 0,1 Ω PA
+- Isolationswiderstand (500 V): jeder gegen jeden > 1 MΩ
+- Spannungsprüfung (> 1 s, Trafoleistung 500 VA): 2-fache Bemessungsspannung oder 1000 V~, Ungeeignetes abklemmen
+- Schutz gegen Restspannung: > 60 V: < 5 s
+- Funktionsprüfung: Sicherheitsfunktionen und Schutzmaßnahmen`}
+]};
+const STATUS=[['angebot','Angebot'],['arbeit','In Arbeit'],['fertig','Abgeschlossen']];
+const HEAD=[['nr','Auftrags-Nr.'],['titel','Projekt'],['status','Status'],['name','Auftraggeber'],['strasse','Straße'],['ort','PLZ, Ort'],['telefon','Telefon'],['kontrolleur','Elektro-Kontrolleur'],['unternehmen','Unternehmen']];
+const TYPES=[['text','Text'],['zahl','Zahl'],['euro','Betrag (€)'],['haken','Haken'],['datum','Datum'],['auswahl','Auswahl'],['nr','Laufende Nr.']];
+const WIDTHS=[['s','schmal'],['m','mittel'],['l','breit'],['xl','sehr breit']];
+
+/* ---------- Helfer ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36).slice(-4)+Math.random().toString(36).slice(2,8);
+const clone=o=>JSON.parse(JSON.stringify(o??null));
+const num=v=>{if(typeof v==='number')return v;const s=String(v??'').trim().replace(/\s|€/g,'');if(!s)return 0;const n=parseFloat(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return isFinite(n)?n:0};
+const fmtN=n=>n.toLocaleString('de-DE',{maximumFractionDigits:2});
+const fmtE=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const norm=s=>String(s??'').toLowerCase().replace(/[:\s.\-_]/g,'');
+const sheetId=(pid,pg)=>pid+'__'+pg;
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+
+/* ---------- Zustand ---------- */
+const S={cfg:null,projects:{},sheets:{},pid:null,page:null,view:'list',headOpen:false,search:'',armed:null,mode:'lädt',error:null,loaded:false};
+let B=null, unsubSheets=null;
+const cfg=()=>S.cfg||DEFAULT_CFG;
+const tplById=id=>cfg().pages.find(p=>p.id===id);
+const proj=()=>S.projects[S.pid];
+
+/* ---------- Speicher: Supabase oder lokal (Browser) ---------- */
+const LocalStore={mode:'local',d:null,
+  load(){try{this.d=JSON.parse(localStorage.getItem('projektuebersicht-db')||'null')}catch(e){}if(!this.d)this.d={config:null,projects:{},sheets:{}}},
+  save(){try{localStorage.setItem('projektuebersicht-db',JSON.stringify(this.d))}catch(e){}},
+  onConfig(cb){cb(clone(this.d.config),{fromCache:false});return()=>{}},
+  onProjects(cb){cb(clone(this.d.projects),{fromCache:false});return()=>{}},
+  onSheets(pid,cb){const o={};for(const [k,v] of Object.entries(this.d.sheets))if(v.project===pid)o[k]=clone(v);cb(o,{fromCache:false});return()=>{}},
+  async setConfig(o){this.d.config=clone(o);this.save()},
+  async setProject(id,o){this.d.projects[id]=clone(o);this.save()},
+  async delProject(id){delete this.d.projects[id];this.save()},
+  async setSheet(id,o){this.d.sheets[id]=clone(o);this.save()},
+  async delSheet(id){delete this.d.sheets[id];this.save()},
+  async listSheets(pid){return Object.keys(this.d.sheets).filter(k=>this.d.sheets[k].project===pid)}
+};
+/* Supabase: eine Tabelle "docs" (id, kind, project, data). Live-Abgleich über Realtime; beim Zurückkehren in die App wird neu geladen. */
+function SupaStore(sb){
+  const TAB=uid();const T='docs';
+  const subs={cfg:null,proj:null,sheets:null,sheetsPid:null};let projCache={};
+  const chk=({data,error})=>{if(error)throw error;return data};
+  const loadCfg=async()=>{const d=chk(await sb.from(T).select('data').eq('id','config/main').maybeSingle());subs.cfg&&subs.cfg(d?d.data:null,{fromCache:false})};
+  const loadProj=async()=>{const d=chk(await sb.from(T).select('id,data').eq('kind','project'));projCache={};d.forEach(r=>projCache[r.id.slice(9)]=r.data);subs.proj&&subs.proj(clone(projCache),{fromCache:false,full:true})};
+  const loadSheets=async()=>{const pid=subs.sheetsPid;if(!pid||!subs.sheets)return;const d=chk(await sb.from(T).select('id,data').eq('kind','sheet').eq('project',pid));
+    const o={};d.forEach(r=>o[r.id.slice(7)]=r.data);if(pid===subs.sheetsPid&&subs.sheets)subs.sheets(o,{fromCache:false})};
+  const reportErr=e=>{S.error=e;S.loaded=true;updSync();toast('Verbindung zur Datenbank fehlgeschlagen: '+(e&&e.message||e))};
+  sb.channel('docs-'+TAB).on('postgres_changes',{event:'*',schema:'public',table:T},p=>{
+    const row=p.new&&p.new.id?p.new:null;const id=row?row.id:(p.old&&p.old.id);if(!id)return;
+    if(row&&row.client===TAB)return;
+    if(id==='config/main'){if(row&&subs.cfg)subs.cfg(row.data,{fromCache:false});return}
+    if(id.startsWith('projects/')){const k=id.slice(9);if(row)projCache[k]=row.data;else delete projCache[k];subs.proj&&subs.proj(clone(projCache),{fromCache:false,full:true});return}
+    if(id.startsWith('sheets/')&&row&&subs.sheets&&row.project===subs.sheetsPid)subs.sheets({[id.slice(7)]:row.data},{fromCache:false});
+  }).subscribe();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){loadCfg().catch(reportErr);loadProj().catch(reportErr);loadSheets().catch(reportErr)}});
+  const put=async(id,kind,project,data)=>chk(await sb.from(T).upsert({id,kind,project,data,client:TAB,updated_at:new Date().toISOString()}));
+  const del=async id=>chk(await sb.from(T).delete().eq('id',id));
+  return{mode:'db',
+    onConfig(cb){subs.cfg=cb;loadCfg().catch(reportErr);return()=>{subs.cfg=null}},
+    onProjects(cb){subs.proj=cb;loadProj().catch(reportErr);return()=>{subs.proj=null}},
+    onSheets(pid,cb){subs.sheets=cb;subs.sheetsPid=pid;loadSheets().catch(reportErr);return()=>{subs.sheets=null;subs.sheetsPid=null}},
+    setConfig:o=>put('config/main','config',null,o),
+    setProject:(id,o)=>put('projects/'+id,'project',null,o),
+    delProject:id=>del('projects/'+id),
+    setSheet:(id,o)=>put('sheets/'+id,'sheet',o.project,o),
+    delSheet:id=>del('sheets/'+id),
+    async listSheets(pid){const d=chk(await sb.from(T).select('id').eq('kind','sheet').eq('project',pid));return d.map(r=>r.id.slice(7))}
+  };
+}
+
+/* Vergleich unabhängig von der Reihenfolge der Schlüssel (die Datenbank sortiert sie um) */
+const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+
+/* Schreib-Warteschlange: pro Dokument entprellt, eins nach dem anderen */
+const timers={},chains={},busy={};let inflight=0;
+function queue(key,fn,delay=450){
+  clearTimeout(timers[key]);
+  timers[key]=setTimeout(()=>{delete timers[key];inflight++;busy[key]=(busy[key]||0)+1;updSync();
+    chains[key]=(chains[key]||Promise.resolve()).then(fn).catch(e=>{S.error=e;toast('Speichern fehlgeschlagen: '+(e&&(e.message||e.code)||e))}).finally(()=>{inflight--;busy[key]--;updSync()})},delay);
+  updSync();
+}
+const locked=key=>!!timers[key]||busy[key]>0;
+const pending=()=>Object.keys(timers).length+inflight;
+function updSync(){const el=$('#sync');if(!el)return;const p=pending();
+  el.className='sync'+(S.mode!=='db'?' local':'')+(p?' busy':'')+(S.error&&!p?' err':'');
+  el.querySelector('span').textContent=p?'Speichert …':S.mode==='local'?'Nur auf diesem Gerät':S.mode==='db'?(S.error?'Fehler beim Speichern':'Gespeichert · alle Geräte'):S.mode==='setup'?'Nicht verbunden':S.mode==='login'?'Nicht angemeldet':'Lädt …';}
+function saveCfg(){queue('cfg',()=>B.setConfig(clone(cfg())))}
+function saveProject(id=S.pid){queue('p:'+id,()=>{const d=clone(S.projects[id]);if(!d)return;return B.setProject(id,d)})}
+function saveSheet(pg){const pid=S.pid,sid=sheetId(pid,pg);const ref=S.sheets[pg];
+  queue('s:'+sid,()=>B.setSheet(sid,clone(ref)))}
+function getSheet(pg){return S.sheets[pg]||(S.sheets[pg]={project:S.pid,page:pg,rows:[],notes:'',fields:{},checks:{}})}
+
+/* ---------- Start: Verbindung, Anmeldung ---------- */
+let SB=null;
+function getConf(){const c=window.PU_CONFIG||{};let url=c.supabaseUrl,key=c.supabaseKey;
+  try{const l=JSON.parse(localStorage.getItem('pu-conn')||'null');if((!url||/DEIN/.test(url))&&l){url=l.url;key=l.key}}catch(e){}
+  return url&&key&&!/DEIN/.test(url)?{url:url.trim().replace(/\/$/,''),key:key.trim()}:null}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Skript konnte nicht geladen werden: '+src));document.head.appendChild(s)})}
+function showGate(html){$('#shell').hidden=true;$('#sync').className='sync local';const g=$('#gate');g.hidden=false;g.innerHTML=html;const i=g.querySelector('input');if(i)i.focus()}
+function hideGate(){$('#gate').hidden=true;$('#gate').innerHTML='';$('#shell').hidden=false}
+function showSetup(msg){
+  S.mode='setup';updSync();
+  showGate(`<form id="setup-form"><h1>Datenbank verbinden</h1>
+   <p class="hint">Trage die Werte aus Supabase ein (Project Settings → API). Am besten einmal in <b>config.js</b> hinterlegen, dann gelten sie auf allen Geräten automatisch.</p>
+   <label class="fld"><span>Project URL</span><input type="url" id="su-url" placeholder="https://xxxx.supabase.co" required></label>
+   <label class="fld"><span>anon public key</span><input type="text" id="su-key" placeholder="eyJhbGciOi…" required></label>
+   <div class="err">${esc(msg||'')}</div>
+   <button class="btn pri" type="submit">Verbinden</button>
+   <button class="btn ghost" type="button" data-gate="local">Ohne Datenbank testen (nur dieses Gerät)</button></form>`);
+}
+function showLogin(msg){
+  S.mode='login';updSync();$('#user').hidden=true;
+  showGate(`<form id="login-form"><h1>Anmelden</h1>
+   <label class="fld"><span>E-Mail</span><input type="email" id="li-mail" autocomplete="username" required></label>
+   <label class="fld"><span>Passwort</span><input type="password" id="li-pw" autocomplete="current-password" required></label>
+   <div class="err" id="li-err">${esc(msg||'')}</div>
+   <button class="btn pri" type="submit">Anmelden</button>
+   <div class="links"><button class="btn ghost sm" type="button" data-gate="reset">Passwort vergessen</button><button class="btn ghost sm" type="button" data-gate="conn">Verbindung ändern</button></div></form>`);
+}
+function showNewPassword(){
+  showGate(`<form id="pw-form"><h1>Neues Passwort</h1>
+   <label class="fld"><span>Neues Passwort</span><input type="password" id="np-pw" autocomplete="new-password" minlength="8" required></label>
+   <div class="err" id="np-err"></div><button class="btn pri" type="submit">Passwort speichern</button></form>`);
+}
+document.addEventListener('submit',async e=>{const f=e.target;if(!f.closest('#gate'))return;e.preventDefault();
+  if(f.id==='setup-form'){try{localStorage.setItem('pu-conn',JSON.stringify({url:$('#su-url').value,key:$('#su-key').value}))}catch(x){}location.reload()}
+  if(f.id==='login-form'){const b=f.querySelector('.pri');b.disabled=true;b.textContent='Anmelden …';
+    const {error}=await SB.auth.signInWithPassword({email:$('#li-mail').value.trim(),password:$('#li-pw').value});
+    if(error){$('#li-err').textContent=error.message==='Invalid login credentials'?'E-Mail oder Passwort stimmt nicht.':/fetch/i.test(error.message)?'Keine Verbindung zum Server. Internet und Project URL prüfen.':error.message;b.disabled=false;b.textContent='Anmelden'}else start()}
+  if(f.id==='pw-form'){const {error}=await SB.auth.updateUser({password:$('#np-pw').value});if(error)$('#np-err').textContent=error.message;else{toast('Passwort gespeichert');start()}}
+});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-gate]');if(!b)return;const a=b.dataset.gate;
+  if(a==='local'){LocalStore.load();B=LocalStore;S.mode='local';S.forcedLocal=true;start(true)}
+  if(a==='conn'){try{localStorage.removeItem('pu-conn')}catch(x){}showSetup()}
+  if(a==='reset'){const m=$('#li-mail').value.trim();if(!m){$('#li-err').textContent='Bitte zuerst die E-Mail eintragen.';return}
+    const {error}=await SB.auth.resetPasswordForEmail(m,{redirectTo:location.origin+location.pathname});$('#li-err').textContent=error?error.message:'Link zum Zurücksetzen wurde an '+m+' geschickt.'}
+  if(a==='logout'){await SB.auth.signOut();location.reload()}
+});
+async function boot(){
+  const conf=getConf();
+  if(!conf){if(location.protocol==='file:'||new URLSearchParams(location.search).has('lokal')){LocalStore.load();B=LocalStore;S.mode='local';start(true)}else showSetup();return}
+  try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js')}catch(e){showSetup(e.message);return}
+  SB=window.supabase.createClient(conf.url,conf.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  let recovering=/type=recovery/.test(location.hash);
+  SB.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;showNewPassword()}if(ev==='SIGNED_OUT'&&S.mode==='db')location.reload()});
+  const {data,error}=await SB.auth.getSession();
+  if(error){showSetup('Verbindung fehlgeschlagen: '+error.message);return}
+  if(recovering){showNewPassword();return}
+  if(!data.session){showLogin();return}
+  start();
+}
+let started=false;
+async function start(local){
+  if(started)return;started=true;hideGate();
+  if(!local){B=SupaStore(SB);S.mode='db';
+    const {data}=await SB.auth.getUser();const mail=data&&data.user&&data.user.email||'';
+    const u=$('#user');u.hidden=false;u.innerHTML=`<span>${esc(mail)}</span><button class="btn sm ghost" data-gate="logout">Abmelden</button>`;}
+  const t=setTimeout(()=>{if(!S.loaded){S.loaded=true;S.netWarn=true;render()}},10000);
+  B.onConfig(c=>{if(locked('cfg'))return;if(c&&S.cfg&&canon(c)===canon(S.cfg))return;S.cfg=c&&c.pages?c:null;renderSoft()});
+  B.onProjects((o,m)=>{let ch=false;
+    for(const id of Object.keys(o)){if(locked('p:'+id))continue;if(canon(o[id])===canon(S.projects[id]))continue;S.projects[id]=o[id];ch=true}
+    for(const id of Object.keys(S.projects)){if(!(id in o)&&!locked('p:'+id)&&!S.importing){delete S.projects[id];ch=true}}
+    clearTimeout(t);S.loaded=true;S.netWarn=false;
+    if(S.pid&&!S.projects[S.pid]){S.pid=null;S.view='list'}
+    if(ch||!S.renderedOnce)render();else renderSide();});
+  try{const h=sessionStorage.getItem('pu-last');if(h){const v=JSON.parse(h);S.pid=v.pid;S.page=v.page;S.view=v.pid?'proj':'list'}}catch(e){}
+  updSync();render();
+  if(S.pid)subscribeSheets();
+}
+function subscribeSheets(){
+  if(unsubSheets){unsubSheets();unsubSheets=null}
+  S.sheets={};if(!S.pid)return;const pid=S.pid;
+  unsubSheets=B.onSheets(pid,(o)=>{if(pid!==S.pid)return;let ch=false;
+    for(const [sid,doc] of Object.entries(o)){if(locked('s:'+sid))continue;const pg=doc.page;
+      if(canon(doc)===canon(S.sheets[pg]))continue;S.sheets[pg]=doc;ch=true}
+    if(ch)renderMain()});
+}
+function remember(){try{sessionStorage.setItem('pu-last',JSON.stringify({pid:S.pid,page:S.page}))}catch(e){}}
+
+/* ---------- Rendern ---------- */
+function render(){S.renderedOnce=true;document.body.className=S.view==='proj'&&S.pid?'v-proj':'v-list';renderSide();renderMain();updSync()}
+function renderSoft(){renderMain();if(!$('#modal').hidden&&S.modalRender)S.modalRender()}
+function sortedProjects(){
+  const q=S.search.trim().toLowerCase();
+  return Object.entries(S.projects).filter(([id,p])=>!q||[p.nr,p.titel,p.name,p.ort,p.strasse].join(' ').toLowerCase().includes(q))
+    .sort((a,b)=>String(b[1].nr||'').localeCompare(String(a[1].nr||''),'de',{numeric:true})||String(a[1].titel||'').localeCompare(String(b[1].titel||'')));
+}
+function renderSide(){
+  const list=sortedProjects();
+  const ae=document.activeElement&&document.activeElement.id==='search';
+  $('#side').innerHTML=`
+   <div class="side-actions"><button class="btn pri" data-act="newp">+ Neuer Auftrag</button><button class="btn" data-act="import">Excel-Import</button></div>
+   <input class="search" id="search" type="search" placeholder="Aufträge durchsuchen" value="${esc(S.search)}" aria-label="Aufträge durchsuchen">
+   <div class="plist">${!S.loaded?'<div class="empty">Aufträge werden geladen …</div>':list.length?list.map(([id,p])=>`
+     <button class="pitem${id===S.pid?' on':''}" data-act="open" data-id="${id}"><span class="nr">${esc(p.nr||'—')}</span><b>${esc(p.titel||p.name||'Ohne Titel')}</b>${statusChip(p.status)}<small>${esc([p.name,p.ort].filter(Boolean).join(' · ')||'Kein Auftraggeber eingetragen')}</small></button>`).join('')
+     :`<div class="empty">${S.search?'Kein Auftrag passt zur Suche.':'Noch keine Aufträge. Lege einen neuen an oder importiere eine Projektübersicht aus Excel.'}</div>`}</div>
+   <div class="side-foot">${Object.keys(S.projects).length} Aufträge${S.netWarn?' · Verbindung langsam, Daten evtl. nicht aktuell':''}</div>`;
+  if(ae){const s=$('#search');s.focus();s.setSelectionRange(s.value.length,s.value.length)}
+}
+const statusChip=s=>{const f=STATUS.find(x=>x[0]===s);return f?`<span class="chip s-${f[0]}">${f[1]}</span>`:'<span></span>'};
+
+const FOCUS_ATTRS=['data-r','data-c','data-f','data-k','data-h','data-notes','data-rate','data-gtext'];
+function focusKey(){const a=document.activeElement;if(!a||!$('#main').contains(a))return null;
+  const k={};FOCUS_ATTRS.forEach(n=>{if(a.hasAttribute(n))k[n]=a.getAttribute(n)});if(!Object.keys(k).length)return null;
+  let sel=null;try{sel=[a.selectionStart,a.selectionEnd]}catch(e){}return{k,sel}}
+function restoreFocus(f){if(!f)return;const q=Object.entries(f.k).map(([n,v])=>`[${n}="${CSS.escape(v)}"]`).join('');const el=$('#main').querySelector(q);
+  if(el){el.focus({preventScroll:true});if(f.sel&&f.sel[0]!=null)try{el.setSelectionRange(f.sel[0],f.sel[1])}catch(e){}}}
+
+function renderMain(){
+  const f=focusKey();const m=$('#main');
+  const p=proj();
+  if(!S.pid||!p){m.innerHTML=welcome();return}
+  const pages=cfg().pages;
+  if(!pages.find(x=>x.id===S.page))S.page=pages[0]&&pages[0].id;
+  const tpl=tplById(S.page);
+  m.innerHTML=`${headHtml(p)}
+   <nav class="tabs" aria-label="Seiten">${pages.map(pg=>`<button class="tab${pg.id===S.page?' on':''}" data-act="tab" data-id="${pg.id}">${esc(pg.name)}</button>`).join('')}<button class="tab add" data-act="addpage" title="Neue Seite für alle Aufträge">+ Seite</button></nav>
+   <section class="page">${tpl?pageHtml(tpl):'<div class="empty">Keine Seiten vorhanden. Lege mit „+ Seite“ die erste an.</div>'}</section>`;
+  restoreFocus(f);
+  const on=m.querySelector('.tab.on');if(on&&on.scrollIntoView&&!f){const tb=on.parentElement;tb.scrollLeft=Math.max(0,on.offsetLeft-tb.clientWidth/2+on.offsetWidth/2)}
+}
+function welcome(){return `<div class="welcome"><h1>Projektübersicht</h1>
+  <p>Jeder Auftrag hat dieselben Seiten: Kabelliste, Materialliste, Stunden, Unterverteilung, Netzwerk, KNX, Messprotokoll und Merkzettel. Nur der Kopf mit Auftrags-Nr. und Auftraggeber ist pro Auftrag eigen.</p>
+  <ol><li>Links einen Auftrag öffnen, neu anlegen oder eine bestehende <b>Projektübersicht.xlsx</b> importieren.</li>
+  <li>Mit <b>+ Seite</b> rechts neben den Reitern neue Seiten hinzufügen, mit <b>Seite anpassen</b> Spalten ändern. Das gilt sofort für alle Aufträge.</li>
+  <li>Alles wird automatisch gespeichert${S.mode==='db'?' und ist auf jedem Gerät verfügbar, auch am Handy':''}.</li></ol>
+  ${S.mode==='local'?'<p class="banner warn">Diese Ansicht speichert nur im Browser dieses Geräts. Für alle Geräte die Supabase-Verbindung in config.js eintragen (siehe ANLEITUNG.md).</p>':''}</div>`}
+
+function headHtml(p){
+  const addr=[p.name,p.strasse,p.ort,p.telefon].filter(Boolean).map(esc);
+  const armed=S.armed==='delp:'+S.pid;
+  return `<div class="phead">
+   <div><button class="btn sm ghost mobile-only" data-act="back">‹ Aufträge</button></div>
+   <div class="ptitle"><span class="nr">${esc(p.nr||'—')}</span><h1>${esc(p.titel||p.name||'Ohne Titel')}</h1>${statusChip(p.status)}</div>
+   <div class="paddr">${addr.length?addr.map(a=>`<span>${a}</span>`).join(''):'<span>Kein Auftraggeber eingetragen</span>'}</div>
+   <div class="pactions"><button class="btn sm" data-act="head">${S.headOpen?'Kopf schließen':'Kopf bearbeiten'}</button>
+     <button class="btn sm" data-act="export">Als Excel speichern</button>
+     <button class="btn sm danger${armed?' armed':''}" data-act="delp">${armed?'Wirklich löschen?':'Auftrag löschen'}</button></div>
+   ${S.headOpen?`<div class="hform">${HEAD.map(([k,l])=>k==='status'
+     ?`<label class="fld"><span>${l}</span><select data-h="status" id="h-status"><option value="">–</option>${STATUS.map(([v,t])=>`<option value="${v}"${p.status===v?' selected':''}>${t}</option>`).join('')}</select></label>`
+     :`<label class="fld"><span>${l}</span><input type="text" id="h-${k}" data-h="${k}" value="${esc(p[k]||'')}"></label>`).join('')}</div>`:''}
+  </div>`;
+}
+
+function pageHtml(t){
+  const sh=getSheet(t.id);
+  const bar=`<div class="pagebar"><h2>${esc(t.name)}</h2><span class="meta">${metaText(t,sh)}</span><div class="sp"><button class="btn sm" data-act="edittpl">Seite anpassen</button></div></div>`;
+  if(t.kind==='notiz')return bar+`<div class="banner">Der Merkzettel ist in allen Aufträgen gleich. Änderungen gelten überall.</div><div class="notiz"><textarea data-gtext="${t.id}" id="g-${t.id}" aria-label="${esc(t.name)}">${esc(t.text||'')}</textarea></div>`;
+  let h=bar;
+  if(t.fields&&t.fields.length)h+=`<div class="fgrid">${t.fields.map((f,i)=>`<label class="fld"><span>${esc(f)}</span><input type="text" id="f-${t.id}-${i}" data-f="${esc(f)}" value="${esc(sh.fields&&sh.fields[f]||'')}"></label>`).join('')}</div>`;
+  if(t.checks&&t.checks.length)h+=`<div class="checks">${t.checks.map((c,i)=>{const on=sh.checks&&sh.checks[c];return `<label class="${on?'on':''}"><input type="checkbox" id="k-${t.id}-${i}" data-k="${esc(c)}"${on?' checked':''}> ${esc(c)}</label>`}).join('')}</div>`;
+  if(t.kind==='stunden')h+=stundenCards(t);
+  h+=`<div class="notes"><label class="fld"><span>Bemerkungen</span><textarea id="n-${t.id}" data-notes="1" rows="1">${esc(sh.notes||'')}</textarea></label></div>`;
+  h+=tableHtml(t,sh);
+  return h;
+}
+function metaText(t,sh){
+  if(t.kind==='notiz')return 'gilt für alle Aufträge';
+  if(t.source){const s=tplById(t.source);return `${derivedRows(t).length} Stromkreise aus ${esc(s?s.name:'?')}`}
+  const n=sh.rows.length;return n===1?'1 Zeile':n+' Zeilen';
+}
+function derivedRows(t){
+  const src=S.sheets[t.source];if(!src)return[];
+  const refs=t.cols.filter(c=>c.type==='ref');
+  return src.rows.filter(r=>refs.some(c=>String(r.c[c.ref]??'').trim()!==''));
+}
+function personsOf(t){const p=proj()||{};const names=(t.persons||[]).map(x=>x.name);
+  Object.keys(p.rates||{}).forEach(n=>{if(!names.includes(n))names.push(n)});return names}
+function rateOf(t,name){const p=proj()||{};if(p.rates&&p.rates[name]!=null&&p.rates[name]!=='')return num(p.rates[name]);const x=(t.persons||[]).find(x=>x.name===name);return x?num(x.rate):0}
+function colSum(pg,cid){const sh=S.sheets[pg];if(!sh)return 0;return sh.rows.reduce((a,r)=>a+num(r.c[cid]),0)}
+function stundenCards(t){
+  const sh=getSheet(t.id);const names=personsOf(t);const first=names[0]||'';
+  const per=names.map(n=>{const h=sh.rows.filter(r=>(r.c.person||first)===n).reduce((a,r)=>a+num(r.c.std),0);return{n,h,r:rateOf(t,n)}});
+  const lohn=per.reduce((a,x)=>a+x.h*x.r,0);
+  const matSt=sh.rows.reduce((a,r)=>a+num(r.c.mat),0);
+  const mp=t.materialFrom&&tplById(t.materialFrom);const euroCol=mp&&mp.cols.find(c=>c.type==='euro');
+  const matList=euroCol?colSum(mp.id,euroCol.id):0;
+  const mat=matSt+matList;
+  return `<div class="cards">${per.filter(x=>x.h||x.n===first).map(x=>`<div class="card"><span class="k">${esc(x.n||'Person')}</span><span class="v">${fmtN(x.h)} h</span>
+     <span class="s">à <input type="text" inputmode="decimal" id="rate-${esc(x.n)}" data-rate="${esc(x.n)}" value="${esc(String(x.r).replace('.',','))}" aria-label="Stundensatz ${esc(x.n)}"> € = ${fmtE(x.h*x.r)}</span></div>`).join('')}
+    <div class="card"><span class="k">Material</span><span class="v">${fmtE(mat)}</span><span class="s">${mp?`${fmtE(matList)} ${esc(mp.name)} + ${fmtE(matSt)} hier`:'aus dieser Liste'}</span></div>
+    <div class="card total"><span class="k">Summe</span><span class="v">${fmtE(lohn+mat)}</span><span class="s">Lohn ${fmtE(lohn)}</span></div></div>`;
+}
+function cellHtml(t,c,r,i,derived){
+  const v=r?r.c[c.id]:'';const rid=r?r.id:'';const L=esc(c.label);
+  const wide=(c.w==='xl'||c.w==='l')?' wide':'';
+  if(c.type==='nr')return `<td class="nr" data-l="${L}">${i+1}</td>`;
+  if(c.type==='ref'){const sr=derived;return `<td class="ref${wide}" data-l="${L}">${esc(sr&&sr.c[c.ref]||'')}</td>`}
+  const id=`c-${rid}-${c.id}`;const da=`data-r="${rid}" data-c="${c.id}" id="${id}"`;
+  if(c.type==='haken'){const on=v===true||v==='x'||v==='X';return `<td data-l="${L}"><input type="checkbox" ${da}${on?' checked':''} aria-label="${L}"></td>`}
+  if(c.type==='datum')return `<td data-l="${L}"><input type="date" ${da} value="${esc(v||'')}" aria-label="${L}"></td>`;
+  if(c.type==='auswahl'||c.type==='person'){const opts=c.type==='person'?personsOf(t):String(c.opts||'').split(',').map(s=>s.trim()).filter(Boolean);
+    if(v&&!opts.includes(v))opts.push(v);return `<td data-l="${L}"><select ${da} aria-label="${L}"><option value=""></option>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></td>`}
+  const isNum=c.type==='zahl'||c.type==='euro';
+  return `<td class="${isNum?'num':''}${c.code?' code':''}${wide}" data-l="${L}"><input type="text" ${da} value="${esc(v??'')}"${isNum?' inputmode="decimal"':` list="dl-${t.id}-${c.id}"`} aria-label="${L}"></td>`;
+}
+function tableHtml(t,sh){
+  const derived=!!t.source;let rows;
+  if(derived){rows=derivedRows(t).map(sr=>({sr,r:sh.rows.find(x=>x.id===sr.id)||{id:sr.id,c:{}}}))}
+  else rows=sh.rows.map(r=>({r}));
+  const cols=t.cols;const sums=cols.some(c=>c.sum);
+  const dls=derived?'':cols.filter(c=>c.type==='text').map(c=>{const vals=[...new Set(sh.rows.map(r=>String(r.c[c.id]??'').trim()).filter(Boolean))].slice(0,80);
+    return vals.length?`<datalist id="dl-${t.id}-${c.id}">${vals.map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`:''}).join('');
+  let h=`<div class="twrap"><table class="grid"><colgroup>${cols.map(c=>`<col class="w-${c.w||'m'}">`).join('')}<col class="w-act"></colgroup>
+   <thead><tr>${cols.map(c=>`<th${c.type==='zahl'||c.type==='euro'?' class="num"':''}>${esc(c.label)}</th>`).join('')}<th class="addcol"><button class="btn sm ghost" data-act="quickcol" title="Spalte hinzufügen (für alle Aufträge)">+</button></th></tr></thead><tbody>`;
+  if(!rows.length)h+=`<tr><td colspan="${cols.length+1}" class="empty" style="padding:14px">${derived?`Noch keine Stromkreise. Sie erscheinen hier, sobald die ${esc((tplById(t.source)||{}).name||'Quellseite')} Einträge hat.`:'Noch keine Einträge. Mit „+ Zeile“ beginnen oder eine Excel-Datei importieren.'}</td></tr>`;
+  rows.forEach(({r,sr},i)=>{h+=`<tr data-row="${r.id}">${cols.map(c=>cellHtml(t,c,r,i,sr)).join('')}<td class="act">${derived?'':`<button data-act="insrow" data-id="${r.id}" title="Zeile darunter einfügen" aria-label="Zeile darunter einfügen">+</button><button class="del" data-act="delrow" data-id="${r.id}" title="Zeile löschen" aria-label="Zeile löschen">×</button>`}</td></tr>`});
+  h+='</tbody>';
+  if(sums&&rows.length)h+=`<tfoot><tr>${cols.map(c=>c.sum?`<td data-sum="${c.id}">${sumText(t,c)}</td>`:'<td></td>').join('')}<td></td></tr></tfoot>`;
+  h+=`</table></div>${dls}`;
+  if(!derived)h+=`<button class="btn rowadd" data-act="addrow">+ Zeile</button>`;
+  return h;
+}
+function sumText(t,c){const s=getSheet(t.id).rows.reduce((a,r)=>a+num(r.c[c.id]),0);return 'Σ '+(c.type==='euro'?fmtE(s):fmtN(s))}
+function refreshSums(t){
+  document.querySelectorAll('#main [data-sum]').forEach(td=>{const c=t.cols.find(x=>x.id===td.dataset.sum);if(c)td.textContent=sumText(t,c)});
+  if(t.kind==='stunden'){const f=focusKey();const old=$('#main .cards');if(old){const d=document.createElement('div');d.innerHTML=stundenCards(t);old.replaceWith(d.firstElementChild);restoreFocus(f)}}
+}
+
+/* ---------- Eingaben ---------- */
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.id==='search'){S.search=el.value;renderSide();return}
+  if(!$('#main').contains(el))return;
+  const t=tplById(S.page);
+  if(el.dataset.h){proj()[el.dataset.h]=el.value;saveProject();if(el.dataset.h!=='status')renderSideSoon();return}
+  if(el.dataset.gtext){const tp=tplById(el.dataset.gtext);tp.text=el.value;ensureCfg();saveCfg();return}
+  if(!t)return;
+  if(el.dataset.rate!=null){const p=proj();p.rates=p.rates||{};p.rates[el.dataset.rate]=el.value;saveProject();clearTimeout(S.rt);S.rt=setTimeout(()=>refreshSums(t),600);return}
+  const sh=getSheet(t.id);
+  if(el.dataset.notes){sh.notes=el.value;saveSheet(t.id);return}
+  if(el.dataset.f){sh.fields=sh.fields||{};sh.fields[el.dataset.f]=el.value;saveSheet(t.id);return}
+  if(el.dataset.k){sh.checks=sh.checks||{};sh.checks[el.dataset.k]=el.checked;el.parentElement.classList.toggle('on',el.checked);saveSheet(t.id);return}
+  if(el.dataset.c){let row=sh.rows.find(r=>r.id===el.dataset.r);
+    if(!row){row={id:el.dataset.r,c:{}};sh.rows.push(row)}
+    row.c[el.dataset.c]=el.type==='checkbox'?el.checked:el.value;
+    saveSheet(t.id);
+    const c=t.cols.find(x=>x.id===el.dataset.c);
+    if(c&&(c.sum||t.kind==='stunden'))refreshSums(t);
+  }
+});
+document.addEventListener('change',e=>{const el=e.target;if(el.tagName==='SELECT'&&$('#main').contains(el)){
+  if(el.dataset.h==='status'){renderSide();renderMain()}else if(tplById(S.page)&&tplById(S.page).kind==='stunden')refreshSums(tplById(S.page))}});
+let sideT;function renderSideSoon(){clearTimeout(sideT);sideT=setTimeout(()=>{renderSide();const p=proj();const h=$('#main .ptitle h1');if(h&&p)h.textContent=p.titel||p.name||'Ohne Titel'},400)}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a!=='delp'&&a!=='deltpl'&&S.armed){S.armed=null;if(!$('#main').contains(b)||a!=='delp')renderMain()}
+  const t=tplById(S.page);
+  switch(a){
+    case 'open':openProject(b.dataset.id);break;
+    case 'back':S.view='list';render();break;
+    case 'tab':S.page=b.dataset.id;remember();renderMain();break;
+    case 'head':S.headOpen=!S.headOpen;renderMain();break;
+    case 'newp':newProject();break;
+    case 'import':$('#xlfile').value='';$('#xlfile').click();break;
+    case 'export':exportXlsx();break;
+    case 'delp':if(S.armed==='delp:'+S.pid){S.armed=null;await deleteProject(S.pid)}else{S.armed='delp:'+S.pid;renderMain()}break;
+    case 'addrow':{const sh=getSheet(t.id);const nr={id:uid(),c:{}};sh.rows.push(nr);saveSheet(t.id);renderMain();focusRow(nr.id);break}
+    case 'insrow':{const sh=getSheet(t.id);const i=sh.rows.findIndex(r=>r.id===b.dataset.id);const nr={id:uid(),c:{}};sh.rows.splice(i+1,0,nr);saveSheet(t.id);renderMain();focusRow(nr.id);break}
+    case 'delrow':{const sh=getSheet(t.id);sh.rows=sh.rows.filter(r=>r.id!==b.dataset.id);saveSheet(t.id);renderMain();break}
+    case 'edittpl':openTplEditor(S.page);break;
+    case 'quickcol':{ensureCfg();const c=col('c'+uid(),'Neue Spalte','text','m');t.cols.push(c);saveCfg();renderMain();openTplEditor(t.id,c.id);break}
+    case 'addpage':openAddPage();break;
+  }
+});
+function focusRow(id){const el=$(`#main tr[data-row="${id}"] input[type=text], #main tr[data-row="${id}"] select, #main tr[data-row="${id}"] input`);if(el)el.focus()}
+function ensureCfg(){if(!S.cfg)S.cfg=clone(DEFAULT_CFG)}
+
+function openProject(id){S.pid=id;S.view='proj';S.headOpen=false;S.armed=null;remember();subscribeSheets();render();window.scrollTo(0,0)}
+function nextNr(){const ns=Object.values(S.projects).map(p=>parseInt(p.nr,10)).filter(n=>isFinite(n));
+  if(ns.length)return String(Math.max(...ns)+1);const d=new Date();return d.getFullYear()+'01'}
+function newProject(){const id='p'+uid();S.projects[id]={nr:nextNr(),titel:'Neuer Auftrag',status:'angebot',name:'',strasse:'',ort:'',telefon:'',kontrolleur:'',unternehmen:'',rates:{},created:new Date().toISOString()};
+  saveProject(id);openProject(id);S.headOpen=true;renderMain();const el=$('#h-titel');if(el){el.focus();el.select()}}
+async function deleteProject(id){
+  const name=S.projects[id]&&(S.projects[id].titel||S.projects[id].nr);
+  delete S.projects[id];clearTimeout(timers['p:'+id]);delete timers['p:'+id];
+  try{const ids=await B.listSheets(id);for(const sid of ids)await B.delSheet(sid);await B.delProject(id)}catch(e){toast('Löschen fehlgeschlagen: '+(e.message||e.code))}
+  S.pid=null;S.view='list';remember();if(unsubSheets){unsubSheets();unsubSheets=null}render();toast(`Auftrag „${name}“ gelöscht`);
+}
+
+/* ---------- Seiten anpassen ---------- */
+function openModal(fn,kind){S.modalRender=fn;S.modalKind=kind;$('#modal').hidden=false;fn()}
+function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML='';S.modalRender=null;S.armed=null;renderMain()}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
+
+function openTplEditor(pid,focusCol){ensureCfg();S.editTpl=pid;openModal(()=>{renderTplEditor(focusCol);focusCol=null},'tpl')}
+function renderTplEditor(focusCol){
+  const t=tplById(S.editTpl);if(!t){closeModal();return}
+  const pages=cfg().pages;const idx=pages.indexOf(t);
+  const others=pages.filter(p=>p.id!==t.id&&p.kind!=='notiz');
+  const srcCols=t.source?(tplById(t.source)||{cols:[]}).cols.filter(c=>c.type!=='nr'):[];
+  const types=TYPES.slice();if(t.source)types.push(['ref','Aus '+((tplById(t.source)||{}).name||'Quelle')]);if(t.kind==='stunden')types.push(['person','Person']);
+  const armed=S.armed==='deltpl:'+t.id;
+  $('#modal').innerHTML=`<div class="panel" role="dialog" aria-label="Seite anpassen">
+   <header><h3>Seite anpassen</h3><button class="btn" data-m="close">Fertig</button></header>
+   <p class="banner">Änderungen gelten für alle Aufträge. Daten in den Aufträgen bleiben erhalten.</p>
+   <label class="fld"><span>Name der Seite</span><input type="text" id="t-name" data-t="name" value="${esc(t.name)}"></label>
+   ${t.kind==='notiz'?`<label class="fld"><span>Text (für alle Aufträge gleich)</span><textarea id="t-text" data-t="text" style="min-height:300px;font-family:var(--f-mono)">${esc(t.text||'')}</textarea></label>`:`
+   ${t.source?`<label class="fld"><span>Zeilen kommen aus</span><select id="t-source" data-t="source">${others.filter(o=>!o.source).map(o=>`<option value="${o.id}"${o.id===t.source?' selected':''}>${esc(o.name)}</option>`).join('')}</select></label>`:''}
+   <h4>Spalten</h4><div class="cols">${t.cols.map((c,i)=>`<div class="colrow">
+     <input type="text" id="tc-l-${c.id}" data-ci="${i}" data-tc="label" value="${esc(c.label)}" aria-label="Spaltenname">
+     <select id="tc-t-${c.id}" data-ci="${i}" data-tc="type" aria-label="Spaltentyp">${types.map(([v,l])=>`<option value="${v}"${c.type===v?' selected':''}>${l}</option>`).join('')}</select>
+     <select id="tc-w-${c.id}" data-ci="${i}" data-tc="w" aria-label="Breite">${WIDTHS.map(([v,l])=>`<option value="${v}"${(c.w||'m')===v?' selected':''}>${l}</option>`).join('')}</select>
+     <div class="btns"><button data-m="up" data-ci="${i}" aria-label="nach links"${i?'':' disabled'}>↑</button><button data-m="down" data-ci="${i}" aria-label="nach rechts"${i<t.cols.length-1?'':' disabled'}>↓</button><button data-m="delcol" data-ci="${i}" aria-label="Spalte entfernen">×</button></div>
+     ${(c.type==='zahl'||c.type==='euro'||c.type==='auswahl'||c.type==='ref'||c.type==='text')?`<div class="extra">
+       ${c.type==='zahl'||c.type==='euro'?`<label><input type="checkbox" id="tc-s-${c.id}" data-ci="${i}" data-tc="sum"${c.sum?' checked':''}> Summe anzeigen</label>`:''}
+       ${c.type==='text'?`<label><input type="checkbox" id="tc-m-${c.id}" data-ci="${i}" data-tc="code"${c.code?' checked':''}> Kennzeichen-Schrift (z. B. 1F1)</label>`:''}
+       ${c.type==='auswahl'?`<input type="text" id="tc-o-${c.id}" data-ci="${i}" data-tc="opts" value="${esc(c.opts||'')}" placeholder="Optionen, durch Komma getrennt (z. B. B10, B16, C16)">`:''}
+       ${c.type==='ref'?`Wert aus Spalte <select id="tc-r-${c.id}" data-ci="${i}" data-tc="ref">${srcCols.map(s=>`<option value="${s.id}"${s.id===c.ref?' selected':''}>${esc(s.label)}</option>`).join('')}</select>`:''}
+     </div>`:''}</div>`).join('')}</div>
+   <button class="btn" data-m="addcol" style="align-self:flex-start">+ Spalte</button>
+   <h4>Felder oben auf der Seite</h4><textarea id="t-fields" data-t="fields" placeholder="Ein Feld pro Zeile, z. B. Unterverteilung">${esc((t.fields||[]).join('\n'))}</textarea>
+   <h4>Prüfpunkte zum Abhaken</h4><textarea id="t-checks" data-t="checks" placeholder="Ein Prüfpunkt pro Zeile">${esc((t.checks||[]).join('\n'))}</textarea>
+   ${t.kind==='stunden'?`<h4>Personen und Stundensätze</h4><textarea id="t-persons" data-t="persons" placeholder="Name = Stundensatz">${esc((t.persons||[]).map(p=>p.name+' = '+String(p.rate).replace('.',',')).join('\n'))}</textarea>
+     <p class="hint">Standardsätze. In jedem Auftrag kann der Satz auf der Stundenseite abweichend eingetragen werden.</p>
+     <label class="fld"><span>Material dazuzählen aus</span><select id="t-matfrom" data-t="materialFrom"><option value="">keine Seite</option>${others.filter(o=>o.cols.some(c=>c.type==='euro')).map(o=>`<option value="${o.id}"${o.id===t.materialFrom?' selected':''}>${esc(o.name)}</option>`).join('')}</select></label>`:''}
+   `}
+   <h4>Excel-Import</h4><label class="fld"><span>Blattnamen in der Excel-Datei</span><input type="text" id="t-xl" data-t="xl" value="${esc((t.xl||[]).join(', '))}"></label>
+   <p class="hint">Spalten werden beim Import über die Überschrift zugeordnet (Zeile mit „Position“, „Kabel“ …).</p>
+   <h4>Reihenfolge und Löschen</h4>
+   <div class="row-end"><button class="btn" data-m="left"${idx?'':' disabled'}>← nach links</button><button class="btn" data-m="right"${idx<pages.length-1?'':' disabled'}>nach rechts →</button>
+     <button class="btn" data-m="dup">Seite kopieren</button>
+     <button class="btn danger${armed?' armed':''}" data-m="deltpl">${armed?'Seite in allen Aufträgen entfernen?':'Seite entfernen'}</button></div>
+  </div>`;
+  if(focusCol){const el=$('#tc-l-'+focusCol);if(el){el.focus();el.select()}}
+}
+$('#modal').addEventListener('input',e=>{const el=e.target;if(!S.editTpl)return;const t=tplById(S.editTpl);if(!t)return;
+  if(el.dataset.tc){const c=t.cols[+el.dataset.ci];const k=el.dataset.tc;
+    c[k]=el.type==='checkbox'?el.checked:el.value;
+    if(k==='type'){if(c.type==='ref'&&!c.ref){const s=(tplById(t.source)||{cols:[]}).cols[0];c.ref=s&&s.id}renderTplEditor()}
+  } else if(el.dataset.t){const k=el.dataset.t,v=el.value;
+    if(k==='fields'||k==='checks')t[k]=v.split('\n').map(s=>s.trim()).filter(Boolean);
+    else if(k==='xl')t.xl=v.split(',').map(s=>s.trim()).filter(Boolean);
+    else if(k==='persons')t.persons=v.split('\n').map(l=>{const m=l.split('=');return{name:m[0].trim(),rate:num(m[1])}}).filter(p=>p.name);
+    else t[k]=v;
+  } else return;
+  saveCfg();clearTimeout(S.tplT);S.tplT=setTimeout(renderMain,250);
+});
+$('#modal').addEventListener('change',e=>{const el=e.target;if(el.tagName==='SELECT'&&el.dataset.t==='source'){renderTplEditor()}});
+$('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
+  if(m==='close'){closeModal();return}
+  if(S.modalKind==='add')return handleAddPageClick(b,m);
+  if(S.modalKind==='imp')return handleImportClick(m);
+  if(S.modalKind!=='tpl')return;
+  const t=tplById(S.editTpl);const pages=cfg().pages;const i=+b.dataset.ci;const idx=pages.indexOf(t);
+  if(m!=='deltpl')S.armed=null;
+  if(m==='up'&&i>0)[t.cols[i-1],t.cols[i]]=[t.cols[i],t.cols[i-1]];
+  else if(m==='down'&&i<t.cols.length-1)[t.cols[i+1],t.cols[i]]=[t.cols[i],t.cols[i+1]];
+  else if(m==='delcol')t.cols.splice(i,1);
+  else if(m==='addcol'){const c=col('c'+uid(),'Neue Spalte','text','m');t.cols.push(c);saveCfg();renderMain();renderTplEditor(c.id);return}
+  else if(m==='left'&&idx>0)[pages[idx-1],pages[idx]]=[pages[idx],pages[idx-1]];
+  else if(m==='right'&&idx<pages.length-1)[pages[idx+1],pages[idx]]=[pages[idx],pages[idx+1]];
+  else if(m==='dup'){const n=clone(t);n.id='pg'+uid();n.name=t.name+' (Kopie)';n.xl=[];pages.splice(idx+1,0,n);S.editTpl=n.id;S.page=n.id}
+  else if(m==='deltpl'){if(S.armed==='deltpl:'+t.id){pages.splice(idx,1);S.armed=null;saveCfg();closeModal();toast(`Seite „${t.name}“ entfernt`);return}S.armed='deltpl:'+t.id}
+  saveCfg();renderMain();renderTplEditor();
+});
+
+/* Neue Seite */
+function openAddPage(){ensureCfg();S.editTpl=null;S.newPage={kind:'leer',copy:S.page,source:'kabel',name:''};openModal(renderAddPage,'add')}
+function renderAddPage(){const np=S.newPage;const pages=cfg().pages.filter(p=>p.kind!=='notiz');
+  $('#modal').innerHTML=`<div class="panel" role="dialog" aria-label="Neue Seite">
+   <header><h3>Neue Seite</h3><button class="btn" data-m="close">Abbrechen</button></header>
+   <p class="banner">Die Seite wird rechts angefügt und erscheint in allen Aufträgen.</p>
+   <label class="fld"><span>Name</span><input type="text" id="np-name" data-np="name" value="${esc(np.name)}" placeholder="z. B. UV2, Beleuchtung, Steckdosen"></label>
+   <div class="choice">
+    <label><input type="radio" name="npk" value="leer" data-np="kind"${np.kind==='leer'?' checked':''}><div><b>Leere Tabelle</b><small>Mit Position, Bezeichnung und Bemerkung. Spalten danach frei anpassbar.</small></div></label>
+    <label><input type="radio" name="npk" value="kopie" data-np="kind"${np.kind==='kopie'?' checked':''}><div><b>Aufbau kopieren</b><small>Gleiche Spalten wie <select data-np="copy" id="np-copy">${pages.map(p=>`<option value="${p.id}"${p.id===np.copy?' selected':''}>${esc(p.name)}</option>`).join('')}</select> (ohne Inhalte), z. B. für eine zweite Unterverteilung.</small></div></label>
+    <label><input type="radio" name="npk" value="pruef" data-np="kind"${np.kind==='pruef'?' checked':''}><div><b>Prüfprotokoll</b><small>Zeilen kommen automatisch aus <select data-np="source" id="np-src">${pages.filter(p=>!p.source).map(p=>`<option value="${p.id}"${p.id===np.source?' selected':''}>${esc(p.name)}</option>`).join('')}</select>, Messwerte daneben eintragen.</small></div></label>
+    <label><input type="radio" name="npk" value="notiz" data-np="kind"${np.kind==='notiz'?' checked':''}><div><b>Notiz für alle Aufträge</b><small>Ein Text, der in jedem Auftrag gleich ist, wie der Merkzettel.</small></div></label>
+   </div>
+   <div class="row-end"><button class="btn pri" data-m="create">Seite anlegen</button></div></div>`;
+  const n=$('#np-name');if(n&&!np.name)n.focus();
+}
+$('#modal').addEventListener('input',e=>{const el=e.target;if(!el.dataset.np||!S.newPage)return;S.newPage[el.dataset.np]=el.value});
+function handleAddPageClick(b,m){
+  if(m!=='create')return;const np=S.newPage;const name=np.name.trim()||'Neue Seite';const pages=cfg().pages;let t;
+  const id='pg'+uid();
+  if(np.kind==='kopie'){const src=tplById(np.copy);t=clone(src);t.id=id;t.name=name;t.xl=[name]}
+  else if(np.kind==='pruef'){const src=tplById(np.source)||pages[0];t={id,name,kind:'tabelle',source:src.id,xl:[name],fields:[],checks:[],cols:[col('ok','i.O.','haken','s')]};
+    t.cols=src.cols.filter(c=>c.type!=='nr').slice(0,3).map(c=>col(c.id,c.label,'ref',c.w,{ref:c.id})).concat([col('wert','Messwert','zahl','s'),col('ok','i.O.','haken','s')])}
+  else if(np.kind==='notiz')t={id,name,kind:'notiz',xl:[name],fields:[],checks:[],cols:[],text:''};
+  else t={id,name,kind:'tabelle',xl:[name],fields:[],checks:[],cols:[col('pos','Position','nr','s'),col('bez','Bezeichnung','text','xl'),col('bem','Bemerkung','text','m')]};
+  pages.push(t);saveCfg();S.page=id;remember();S.newPage=null;closeModal();openTplEditor(id);
+}
+
+/* ---------- Excel ---------- */
+let xlsxReady=null;
+function loadXlsx(){if(window.XLSX)return Promise.resolve();if(xlsxReady)return xlsxReady;
+  xlsxReady=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=res;s.onerror=()=>{xlsxReady=null;rej(new Error('Excel-Bibliothek konnte nicht geladen werden'))};document.head.appendChild(s)});return xlsxReady}
+$('#xlfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+  try{await loadXlsx();const buf=await f.arrayBuffer();const wb=XLSX.read(buf,{cellFormula:true,cellDates:false});S.imp=parseWorkbook(wb,f.name);openModal(renderImport,'imp')}
+  catch(err){toast('Import fehlgeschlagen: '+(err.message||err))}});
+
+function sheetGrid(ws){
+  const ref=ws['!ref'];if(!ref)return{rows:0,cols:0,get:()=>'',cell:()=>null};
+  const r=XLSX.utils.decode_range(ref);
+  const cell=(R,C)=>ws[XLSX.utils.encode_cell({r:R,c:C})]||null;
+  const get=(R,C)=>{const c=cell(R,C);if(!c||c.v==null)return'';if(c.t==='n')return c.v;if(c.t==='b')return c.v?'x':'';return String(c.w!=null&&c.t!=='s'?c.w:c.v).trim()};
+  return{rows:r.e.r+1,cols:Math.min(r.e.c+1,60),get,cell};
+}
+const isLabel=(v,re)=>typeof v==='string'&&re.test(v.trim());
+function rightOf(g,R,C){for(let c=C+1;c<g.cols;c++){const v=g.get(R,c);if(v!==''&&!/^_+$/.test(String(v)))return{v,c}}return null}
+function findCell(g,re,maxR=20){for(let R=0;R<Math.min(g.rows,maxR);R++)for(let C=0;C<g.cols;C++){if(isLabel(g.get(R,C),re))return{R,C}}return null}
+function numStr(v){if(typeof v==='number'){const r=Math.round(v*100)/100;return String(r).replace('.',',')}return String(v)}
+function serialToIso(v){if(typeof v!=='number'||v<20000||v>80000)return'';const d=new Date(Math.round((v-25569)*864e5));return d.toISOString().slice(0,10)}
+
+function parseHead(g){
+  const h={};const L=(re,key)=>{const p=findCell(g,re);if(!p)return null;const r=rightOf(g,p.R,p.C);if(r)h[key]=String(r.v).trim();return r&&{...p,c:r.c}};
+  L(/^auftrags\s*nr/i,'nr');const n=L(/^name\s*:?$/i,'name');L(/^stra(ss|ß)e\s*:?$/i,'strasse');L(/^plz/i,'ort');
+  if(n){const t=rightOf(g,n.R,n.c);if(t&&/[\d\s\/+-]{6,}/.test(String(t.v)))h.telefon=String(t.v).trim()}
+  return h;
+}
+function parseTable(g,t){
+  const cols=t.cols.filter(c=>c.type!=='nr'&&c.type!=='ref');
+  let hr=-1,map={};
+  for(let R=0;R<Math.min(g.rows,40);R++){const m={};let hits=0;
+    for(let C=0;C<g.cols;C++){const v=g.get(R,C);if(typeof v!=='string'||!v)continue;const nv=norm(v);
+      const c=cols.find(c=>!(c.id in m)&&(norm(c.label)===nv||norm(c.xl)===nv));if(c){m[c.id]=C;hits++}}
+    if(hits>=2||(hits>=1&&cols.length===1)){hr=R;map=m;break}}
+  if(hr<0)return null;
+  cols.forEach(c=>{if(!(c.id in map)&&c.xlc)map[c.id]=XLSX.utils.decode_col(c.xlc)});
+  const rows=[];
+  for(let R=hr+1;R<g.rows;R++){
+    let stop=false;for(let C=0;C<Math.min(g.cols,30);C++){if(isLabel(g.get(R,C),/^datum\s*:/i)){stop=true;break}}if(stop)break;
+    const c={};let any=false;
+    for(const cl of cols){if(!(cl.id in map))continue;let v=g.get(R,map[cl.id]);if(v===''||v==null)continue;
+      if(cl.type==='haken')v=/^(x|ja|1|true|✓|ok)$/i.test(String(v).trim());
+      else if(cl.type==='datum')v=serialToIso(v)||String(v);
+      else v=numStr(v);
+      if(v===false)continue;c[cl.id]=v;any=true}
+    if(any)rows.push({id:uid(),c});
+  }
+  return{rows,hr};
+}
+function parseExtras(g,t,hr){
+  const fields={},checks={};const used=new Set();
+  (t.fields||[]).forEach(f=>{const nf=norm(f);for(let R=0;R<Math.min(g.rows,hr>0?hr:30);R++)for(let C=0;C<g.cols;C++){const v=g.get(R,C);
+    if(typeof v==='string'&&norm(v)===nf){used.add(R+':'+C);const r=rightOf(g,R,C);if(r){fields[f]=String(r.v).trim();used.add(R+':'+r.c)}return}}});
+  let notes=[];const b=findCell(g,/^bemerkungen\s*:?$/i,15);
+  if(b&&hr>b.R){for(let R=b.R;R<hr;R++)for(let C=0;C<g.cols;C++){if(used.has(R+':'+C))continue;const v=g.get(R,C);if(v===''||typeof v!=='string')continue;
+    if(/^(bemerkungen:?|seite|von|summe:?)$/i.test(v)||/:\s*$/.test(v)){if(/:\s*$/.test(v)){const r=rightOf(g,R,C);if(r)used.add(R+':'+r.c)}continue}
+    notes.push(v)}}
+  return{fields,checks,notes:notes.join('\n')};
+}
+function parseStunden(g,t){
+  const rows=[],rates={};const names=(t.persons||[]).map(p=>p.name);
+  const starts=[];for(let C=0;C<g.cols;C++){const v=g.get(0,C);if(isLabel(v,/^summe/i))starts.push({C,name:v.replace(/^summe/i,'').trim()})}
+  starts.forEach((s,i)=>{const name=s.name||names[0]||'Ich';
+    const fc=g.cell(2,s.C+1);const m=fc&&fc.f&&String(fc.f).match(/\*\s*([\d.,]+)/);if(m)rates[name]=num(m[1]);
+    for(let R=3;R<g.rows;R++){const d=g.get(R,s.C),h=g.get(R,s.C+1),mat=g.get(R,s.C+2),ta=g.get(R,s.C+3);
+      if(h===''&&ta===''&&(mat===''||num(mat)===0))continue;
+      const c={person:name};const iso=serialToIso(d);if(iso)c.datum=iso;
+      if(h!=='')c.std=numStr(h);if(mat!=='')c.mat=numStr(mat);
+      c.taet=ta!==''?String(ta):(typeof d==='string'&&d?d.replace(/:$/,''):'');rows.push({id:uid(),c})}});
+  return{rows,rates};
+}
+function parseWorkbook(wb,fname){
+  const pages=cfg().pages;const res={fname,head:{},sheets:{},rates:{},summary:[],unmatched:[]};
+  const first=wb.Sheets[wb.SheetNames.find(n=>/kabel/i.test(n))||wb.SheetNames[0]];
+  res.head=parseHead(sheetGrid(first));
+  const used=new Set();
+  for(const t of pages){if(t.kind==='notiz')continue;
+    const names=(t.xl&&t.xl.length?t.xl:[t.name]).map(norm);
+    const sn=wb.SheetNames.find(n=>!used.has(n)&&names.includes(norm(n)));if(!sn)continue;used.add(sn);
+    const g=sheetGrid(wb.Sheets[sn]);
+    if(t.kind==='stunden'){const r=parseStunden(g,t);res.sheets[t.id]={rows:r.rows,notes:'',fields:{},checks:{}};Object.assign(res.rates,r.rates);res.summary.push([t.name,sn,r.rows.length+' Einträge']);continue}
+    let tab=t.source?null:parseTable(g,t);
+    const ex=parseExtras(g,t,tab?tab.hr:20);
+    res.sheets[t.id]={rows:tab?tab.rows:[],notes:ex.notes,fields:ex.fields,checks:ex.checks};
+    res.summary.push([t.name,sn,t.source?'Felder übernommen, Zeilen aus '+((tplById(t.source)||{}).name||''):tab?tab.rows.length+' Zeilen':'keine Überschriftenzeile gefunden']);
+  }
+  pages.filter(t=>t.kind==='notiz').forEach(t=>{const sn=wb.SheetNames.find(n=>(t.xl||[t.name]).map(norm).includes(norm(n)));if(sn)used.add(sn)});
+  res.unmatched=wb.SheetNames.filter(n=>!used.has(n));
+  const m=String(fname).match(/^(\d{4,})\s*[-–]?\s*(.*?)\s*(projekt(ü|ue)bersicht)?\.xls[xm]?$/i);
+  res.head.titel=(m&&m[2]&&m[2].trim())||res.head.name||String(fname).replace(/\.xls[xm]?$/i,'');
+  if(!res.head.nr&&m)res.head.nr=m[1];
+  const ex=Object.entries(S.projects).find(([id,p])=>res.head.nr&&String(p.nr)===String(res.head.nr));
+  res.existing=ex?ex[0]:null;res.mode=ex?'replace':'new';
+  return res;
+}
+function renderImport(){const r=S.imp;const h=r.head;
+  $('#modal').innerHTML=`<div class="panel" role="dialog" aria-label="Excel-Import">
+   <header><h3>Excel-Import</h3><button class="btn" data-m="close">Abbrechen</button></header>
+   <p class="hint">${esc(r.fname)}</p>
+   <div class="hform" style="border:0;padding:0;margin:0">
+    <label class="fld"><span>Auftrags-Nr.</span><input type="text" id="im-nr" data-im="nr" value="${esc(h.nr||'')}"></label>
+    <label class="fld"><span>Projekt</span><input type="text" id="im-titel" data-im="titel" value="${esc(h.titel||'')}"></label>
+    <label class="fld"><span>Auftraggeber</span><input type="text" id="im-name" data-im="name" value="${esc(h.name||'')}"></label>
+    <label class="fld"><span>Straße</span><input type="text" id="im-strasse" data-im="strasse" value="${esc(h.strasse||'')}"></label>
+    <label class="fld"><span>PLZ, Ort</span><input type="text" id="im-ort" data-im="ort" value="${esc(h.ort||'')}"></label>
+    <label class="fld"><span>Telefon</span><input type="text" id="im-telefon" data-im="telefon" value="${esc(h.telefon||'')}"></label>
+   </div>
+   <h4>Erkannte Seiten</h4>
+   <ul class="imp-list">${r.summary.map(([a,b,c])=>`<li><b>${esc(a)}</b> ← Blatt „${esc(b)}“: ${esc(c)}</li>`).join('')||'<li>Keine passenden Blätter gefunden.</li>'}</ul>
+   ${Object.keys(r.rates).length?`<p class="hint">Stundensätze aus der Datei: ${Object.entries(r.rates).map(([n,v])=>esc(n)+' '+fmtE(v)).join(', ')}</p>`:''}
+   ${r.unmatched.length?`<p class="banner warn">Nicht zugeordnet: ${r.unmatched.map(esc).join(', ')}. Lege dafür eine Seite an oder trage den Blattnamen unter „Seite anpassen“ ein.</p>`:''}
+   ${r.existing?`<div class="choice"><label><input type="radio" name="imm" value="replace" data-im="mode"${r.mode==='replace'?' checked':''}><div><b>Bestehenden Auftrag ${esc(h.nr)} aktualisieren</b><small>Kopf und die erkannten Seiten werden ersetzt.</small></div></label>
+     <label><input type="radio" name="imm" value="new" data-im="mode"${r.mode==='new'?' checked':''}><div><b>Als neuen Auftrag anlegen</b></div></label></div>`:''}
+   <div class="row-end"><button class="btn pri" data-m="doimport">Importieren</button></div></div>`;
+}
+$('#modal').addEventListener('input',e=>{const el=e.target;if(!el.dataset.im||!S.imp)return;if(el.dataset.im==='mode')S.imp.mode=el.value;else S.imp.head[el.dataset.im]=el.value});
+async function handleImportClick(m){if(m!=='doimport')return;const r=S.imp;
+  const id=r.mode==='replace'&&r.existing?r.existing:'p'+uid();
+  const old=S.projects[id]||{};
+  const p=Object.assign({status:'arbeit',kontrolleur:'',unternehmen:'',created:new Date().toISOString()},old,
+    {nr:r.head.nr||'',titel:r.head.titel||'',name:r.head.name||'',strasse:r.head.strasse||'',ort:r.head.ort||'',telefon:r.head.telefon||old.telefon||''});
+  p.rates=Object.assign({},old.rates||{},r.rates);
+  S.projects[id]=p;
+  const btn=$('[data-m="doimport"]');if(btn){btn.disabled=true;btn.textContent='Importiert …'}
+  S.importing=true;
+  try{inflight++;updSync();
+    await B.setProject(id,clone(p));
+    for(const [pg,sh] of Object.entries(r.sheets)){const d=Object.assign({project:id,page:pg},sh);await B.setSheet(sheetId(id,pg),d)}
+  }catch(e){toast('Import fehlgeschlagen: '+(e.message||e.code))}finally{inflight--;S.importing=false;updSync()}
+  S.imp=null;$('#modal').hidden=true;S.modalRender=null;openProject(id);toast(`Auftrag ${p.nr} importiert`);
+}
+
+async function exportXlsx(){
+  const p=proj();if(!p)return;
+  try{await loadXlsx()}catch(e){toast(e.message);return}
+  const wb=XLSX.utils.book_new();const usedNames=new Set();
+  const headRows=t=>[[t.name,'','Auftrags Nr.',p.nr||''],['Auftraggeber:',p.name||''],['Straße:',p.strasse||''],['PLZ, Ort:',p.ort||''],...(p.telefon?[['Telefon:',p.telefon]]:[]),[]];
+  for(const t of cfg().pages){
+    const sh=S.sheets[t.id]||{rows:[],fields:{},checks:{},notes:''};let aoa=headRows(t);
+    if(t.kind==='notiz'){aoa=[[t.name],[],...String(t.text||'').split('\n').map(l=>[l])]}
+    else{
+      (t.fields||[]).forEach(f=>aoa.push([f+':',sh.fields&&sh.fields[f]||'']));
+      (t.checks||[]).forEach(c=>aoa.push([c,sh.checks&&sh.checks[c]?'✓':'']));
+      if(sh.notes)aoa.push(['Bemerkungen:',sh.notes]);
+      if(t.kind==='stunden'){const names=personsOf(t);const first=names[0];
+        names.forEach(n=>{const hrs=sh.rows.filter(r=>(r.c.person||first)===n).reduce((a,r)=>a+num(r.c.std),0);if(hrs)aoa.push([n,hrs+' h','à '+rateOf(t,n)+' €',hrs*rateOf(t,n)])})}
+      aoa.push([]);aoa.push(t.cols.map(c=>c.label));
+      const rows=t.source?derivedRows(t).map(sr=>({sr,r:sh.rows.find(x=>x.id===sr.id)||{c:{}}})):sh.rows.map(r=>({r}));
+      rows.forEach(({r,sr},i)=>aoa.push(t.cols.map(c=>{if(c.type==='nr')return i+1;if(c.type==='ref')return sr?sr.c[c.ref]||'':'';const v=r.c[c.id];
+        if(c.type==='haken')return v===true||v==='x'?'x':'';if((c.type==='zahl'||c.type==='euro')&&v!==''&&v!=null&&/^-?[\d.,]+$/.test(String(v).trim()))return num(v);return v??''})));
+      if(t.cols.some(c=>c.sum))aoa.push(t.cols.map((c,i)=>c.sum?rows.reduce((a,{r})=>a+num(r.c[c.id]),0):i===0?'Summe':''));
+      aoa.push([]);aoa.push(['Datum:','','Elektro-Kontrolleur:',p.kontrolleur||'','Unternehmen:',p.unternehmen||'']);
+    }
+    let nm=t.name.replace(/[\[\]:*?\/\\]/g,' ').slice(0,31)||'Seite';let k=2;while(usedNames.has(nm))nm=nm.slice(0,28)+' '+k++;usedNames.add(nm);
+    const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=(t.cols.length?t.cols:[{w:'xl'}]).map(c=>({wch:{s:9,m:18,l:30,xl:44}[c.w||'m']}));
+    XLSX.utils.book_append_sheet(wb,ws,nm);
+  }
+  const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+  const fname=`${p.nr||'Auftrag'} Projektübersicht.xlsx`;
+  const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  const a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  toast('Excel-Datei wird heruntergeladen');
+}
+
+window.__pu={S,LocalStore,parseWorkbook:(wb,n)=>parseWorkbook(wb,n),loadXlsx,openModal,renderImport,handleImportClick};
+boot();
+</script>
+</body>
+</html>
