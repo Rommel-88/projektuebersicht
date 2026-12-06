@@ -853,7 +853,7 @@ async function start(local){
     if(S.pid&&!S.projects[S.pid]){S.pid=null;if(S.view==='proj')S.view='list'}
     if(ch||!S.renderedOnce)render();else renderSide();});
   try{const h=sessionStorage.getItem('pu-last');if(h){const v=JSON.parse(h);S.pid=v.pid;S.page=v.page;S.view=v.view==='todo'?'todo':v.pid?'proj':'list';S.todoPid=v.todoPid||''}}catch(e){}
-  updSync();render();
+  updSync();render();navInit();
   if(S.pid)subscribeSheets();
 }
 function subscribeSheets(){
@@ -865,7 +865,29 @@ function subscribeSheets(){
       if(canon(doc)===canon(S.sheets[pg]))continue;S.sheets[pg]=doc;ch=true}
     if(ch)renderMain()});
 }
-function remember(){try{sessionStorage.setItem('pu-last',JSON.stringify({pid:S.pid,page:S.page,view:S.view,todoPid:S.todoPid}))}catch(e){}}
+function navState(){return {pu:1,pid:S.view==='list'?null:S.pid,page:S.page,view:S.view,todoPid:S.todoPid}}
+function navKey(v){return v?[v.view,v.view==='list'?'':v.view==='todo'?v.todoPid:v.pid,v.view==='proj'?v.page:''].join('|'):''}
+let navRestoring=false;
+function remember(){try{sessionStorage.setItem('pu-last',JSON.stringify({pid:S.pid,page:S.page,view:S.view,todoPid:S.todoPid}))}catch(e){}
+  if(navRestoring)return;
+  try{const st=navState(),cur=history.state;
+    if(!cur||!cur.pu)history.replaceState(st,'');
+    else if(navKey(cur)!==navKey(st)){st.d=st.view==='list'?0:(cur.d||0)+1;history.pushState(st,'')}}catch(e){}}
+/* Start: unter einem geöffneten Auftrag liegt immer die Auftragsliste */
+function navInit(){try{const st=navState();history.replaceState({pu:1,view:'list',pid:null,page:S.page,todoPid:'',d:0},'');
+  if(st.view!=='list'){st.d=1;history.pushState(st,'')}}catch(e){}}
+/* „‹ Aufträge“: im Verlauf zurück bis zur Liste */
+function navBack(){const cur=history.state;
+  if(cur&&cur.pu&&cur.d>0){history.go(-cur.d);return}
+  S.view='list';remember();render()}
+/* Zurück-Taste (Browser/Handy) */
+window.addEventListener('popstate',e=>{const v=e.state;if(!v||!v.pu)return;
+  closeMenu();if(!$('#modal').hidden){$('#modal').hidden=true;$('#modal').innerHTML='';S.modalRender=null}
+  const oldPid=S.pid;navRestoring=true;
+  try{S.view=v.view==='todo'?'todo':v.view==='proj'&&v.pid&&S.projects[v.pid]?'proj':'list';
+    S.todoPid=v.todoPid||'';if(v.pid&&S.projects[v.pid])S.pid=v.pid;if(S.view==='proj')S.page=v.page||null;
+    S.armed=null;if(S.pid!==oldPid){S.sub={};S.headOpen=false;subscribeSheets()}
+    remember();render();window.scrollTo(0,0)}finally{navRestoring=false}});
 
 /* ---------- Rendern ---------- */
 function render(){S.renderedOnce=true;document.body.className=(S.view==='proj'&&S.pid)||S.view==='todo'?'v-proj':'v-list';renderSide();renderMain();updSync()}
@@ -1078,7 +1100,7 @@ document.addEventListener('click',async e=>{
     case 'spkexp':spkExport(t);break;
     case 'spkimp':$('#spkfile').value='';$('#spkfile').click();break;
     case 'open':openProject(b.dataset.id);break;
-    case 'back':S.view='list';remember();render();break;
+    case 'back':navBack();break;
     case 'filter':S.filter=b.dataset.v;try{localStorage.setItem('pu-filter',S.filter)}catch(x){}renderSide();break;
     case 'todo':S.view='todo';S.todoPid='';remember();render();window.scrollTo(0,0);break;
     case 'ptodos':S.view='todo';S.todoPid=S.pid;remember();render();window.scrollTo(0,0);break;
