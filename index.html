@@ -4,33 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Projektübersicht</title>
-<meta name="theme-color" content="#1c5ca3">
+<meta name="theme-color" content="#141414">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Projekte">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-180.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Layout: Auftragsliste links (nach unten), Seiten als Reiter oben (nach rechts), Tabelle darunter. Am Handy: Liste und Auftrag als eigene Ansichten, Tabellen als Karten. */
+/* Layout: Auftragsliste links (nach unten), Seiten als Reiter oben (nach rechts), Tabelle darunter. Am Handy: Liste und Auftrag als eigene Ansichten, Tabellen als Karten.
+   Design wie die Website von PD Elektrotechnik Riedl: Schwarz, Signalgelb, Rot; nur Systemschriften (keine externen Fonts). */
 :root{
-  --bg:#eef1f4; --panel:#ffffff; --ink:#15202b; --muted:#5b6977; --line:#d5dce3; --line-soft:#e6eaef;
-  --accent:#1c5ca3; --accent-ink:#ffffff; --accent-soft:#e3ecf7; --signal:#a86f00; --signal-soft:#fbf1dc;
-  --ok:#2c7d47; --ok-soft:#e2f2e7; --warn:#b2432d; --warn-soft:#f8e4df; --cell:#fbfcfd; --hover:#f1f5f9;
-  --f-ui:"IBM Plex Sans",system-ui,"Segoe UI",Roboto,sans-serif;
-  --f-head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
-  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --rot:#d7141a; --rot-dunkel:#a50e13; --gelb:#ffd200; --gelb-hell:#ffe14d; --schwarz:#141414;
+  --bg:#f4f4f2; --panel:#ffffff; --ink:#1f1f1f; --muted:#666; --line:#dcdcd8; --line-soft:#ececea;
+  --accent:#d7141a; --accent-ink:#ffffff; --accent-soft:#fdeaea; --signal:#8a6a00; --signal-soft:#fff6cc;
+  --ok:#2c7d47; --ok-soft:#e3f2e7; --warn:#c0161b; --warn-soft:#fbe3e3; --cell:#fcfcfb; --hover:#f6f6f3;
+  --sel:#fff8d6; --chrome:#141414; --chrome-ink:#ffffff;
+  --f-ui:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-head:"Arial Black","Segoe UI Black","Helvetica Neue",Arial,sans-serif;
+  --f-mono:Consolas,"Cascadia Mono",ui-monospace,"SF Mono",Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0e1319; --panel:#151c24; --ink:#e2e8ee; --muted:#93a0ad; --line:#2a3440; --line-soft:#212a34;
-  --accent:#6aa4e6; --accent-ink:#0a1018; --accent-soft:#1a2b40; --signal:#e6ad3c; --signal-soft:#2e2615;
-  --ok:#62c283; --ok-soft:#16291e; --warn:#e5816b; --warn-soft:#33201b; --cell:#121920; --hover:#1b242e; color-scheme:dark}}
+  --bg:#0d0d0d; --panel:#181818; --ink:#ececec; --muted:#a3a3a3; --line:#2f2f2f; --line-soft:#242424;
+  --accent:#ff4a50; --accent-ink:#141414; --accent-soft:#3a1214; --signal:#ffd200; --signal-soft:#2c2608;
+  --ok:#5cc282; --ok-soft:#13281b; --warn:#ff6b6f; --warn-soft:#3a1517; --cell:#131313; --hover:#202020;
+  --sel:#2a2408; --chrome:#000000; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0e1319; --panel:#151c24; --ink:#e2e8ee; --muted:#93a0ad; --line:#2a3440; --line-soft:#212a34;
-  --accent:#6aa4e6; --accent-ink:#0a1018; --accent-soft:#1a2b40; --signal:#e6ad3c; --signal-soft:#2e2615;
-  --ok:#62c283; --ok-soft:#16291e; --warn:#e5816b; --warn-soft:#33201b; --cell:#121920; --hover:#1b242e; color-scheme:dark}
+  --bg:#0d0d0d; --panel:#181818; --ink:#ececec; --muted:#a3a3a3; --line:#2f2f2f; --line-soft:#242424;
+  --accent:#ff4a50; --accent-ink:#141414; --accent-soft:#3a1214; --signal:#ffd200; --signal-soft:#2c2608;
+  --ok:#5cc282; --ok-soft:#13281b; --warn:#ff6b6f; --warn-soft:#3a1517; --cell:#131313; --hover:#202020;
+  --sel:#2a2408; --chrome:#000000; color-scheme:dark}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 [hidden]{display:none!important}
 img{max-width:100%}
@@ -51,7 +53,7 @@ button{cursor:pointer}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
 .sync.busy i{background:var(--signal)} .sync.local i{background:var(--muted)} .sync.err i{background:var(--warn)}
 
-.shell{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:calc(100% - 50px)}
+.shell{display:grid;grid-template-columns:clamp(300px,32vw,450px) minmax(0,1fr);min-height:calc(100% - 50px)}
 aside{border-right:1px solid var(--line);background:var(--panel);padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 main{min-width:0;padding-block:16px 60px;padding-left:20px;padding-right:max(16px,env(safe-area-inset-right,0px))}
 .side-actions{display:flex;gap:8px}
@@ -214,14 +216,308 @@ table.grid{border-collapse:collapse;width:100%;font-size:13.5px;table-layout:fix
 .gate .btn.pri{justify-content:center;padding:9px}
 .gate .links{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .user{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+
+/* Reiter mit Drei-Punkte-Menü */
+.tabw{display:flex;align-items:stretch;margin-bottom:-2px;border:1px solid transparent;border-bottom:2px solid transparent;border-radius:6px 6px 0 0;flex:none}
+.tabw:hover{background:var(--hover)}
+.tabw.on{background:var(--panel);border-color:var(--line);border-bottom-color:var(--panel)}
+.tabw .tab{margin:0;border:0;padding-right:4px;background:none}
+.tabw.on .tab{color:var(--ink)}
+.tabdots{border:0;background:none;color:var(--muted);padding:0 8px 0 4px;border-radius:4px;font-size:16px;line-height:1;opacity:0}
+.tabw:hover .tabdots,.tabw.on .tabdots,.tabdots:focus-visible{opacity:1}
+.tabdots:hover{color:var(--ink);background:var(--line-soft)}
+@media (hover:none){.tabdots{opacity:1}}
+.menu{position:fixed;z-index:25;min-width:220px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgb(0 0 0 / .18);padding:4px;display:flex;flex-direction:column}
+.menu button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:5px;font-size:13.5px}
+.menu button:hover:not(:disabled){background:var(--hover)}
+.menu button.danger{color:var(--warn)}
+.menu button.danger.armed{background:var(--warn);color:#fff}
+.menu button:disabled{opacity:.4;cursor:default}
+.menu hr{border:0;border-top:1px solid var(--line-soft);margin:4px 2px}
+
+/* Unterreiter (z. B. Unterverteilungen) */
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.subtab{border:1px solid var(--line);background:var(--cell);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:500}
+.subtab:hover{border-color:var(--accent)}
+.subtab.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.subtab.add{border-style:dashed;color:var(--accent);background:none}
+.subtabs .sp{margin-left:auto;display:flex;gap:6px}
+.subw{display:inline-flex;align-items:center;border-radius:999px}
+.subw .subtab{padding-right:8px}
+.subw.on .subtab{padding-right:12px}
+.subw .tabdots{opacity:.55;padding:4px 6px;font-size:15px}
+.subw:hover .tabdots,.subw.on .tabdots{opacity:1}
+.subtabs.fam{border-bottom:0;padding-bottom:4px}
+.notes textarea{resize:none;overflow:hidden;line-height:1.45}
+.spk{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--gelb);border-radius:8px;background:var(--panel)}
+.spk .spk-l{font-family:var(--f-head);font-weight:900;font-size:14px;align-self:center;margin-right:4px}
+.spk .fld{flex:1 1 240px;min-width:0}
+.spk a.btn{text-decoration:none}
+
+/* Filter und Navigation links */
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{flex:1 1 auto;white-space:nowrap;border:0;background:var(--panel);padding:6px 4px;font-size:12.5px;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.seg small{font-family:var(--f-mono);font-size:11px;opacity:.8}
+.pitem.done b,.pitem.done .nr{color:var(--muted)}
+.navbtn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--cell);border-radius:6px;padding:8px 10px;font-weight:500;text-align:left}
+.navbtn:hover{background:var(--hover)}
+.navbtn.on{border-color:var(--accent);background:var(--accent-soft)}
+.navbtn .cnt{margin-left:auto;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.hsel{padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:12px;font-weight:500}
+
+/* ToDo-Liste */
+.board-head{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:12px}
+.board-head h1{font-family:var(--f-head);font-size:22px;margin:0}
+.board-head .meta{color:var(--muted);font-size:13px}
+.board-head .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.board-head select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);max-width:240px}
+.board{display:flex;gap:12px;overflow-x:auto;align-items:flex-start;padding-bottom:10px}
+.bucket{flex:0 0 280px;display:flex;flex-direction:column;gap:8px;background:var(--line-soft);border-radius:8px;padding:10px;min-height:110px}
+.bucket.drop{outline:2px dashed var(--accent);outline-offset:-2px}
+.bucket.addb{border:1px dashed var(--line);background:none;color:var(--accent);font-weight:500;justify-content:center;align-items:center;min-height:60px}
+.bucket-h{display:flex;align-items:center;gap:4px}
+.bucket-h input,.bucket-h .bn{flex:1;min-width:0;border:1px solid transparent;background:none;font-weight:600;font-family:var(--f-head);font-size:15px;padding:3px 5px;border-radius:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bucket-h input:hover,.bucket-h input:focus{border-color:var(--line);background:var(--panel)}
+.bucket-h .cnt{font-size:12px;color:var(--muted);font-family:var(--f-mono)}
+.bucket-h .tabdots{opacity:1;align-self:stretch}
+.tadd{display:flex}
+.tadd input{flex:1;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.tcard{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:9px 10px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 9px;cursor:pointer;box-shadow:0 1px 2px rgb(0 0 0 / .05)}
+.tcard:hover{border-color:var(--accent)}
+.tcard.p-hoch{border-left:4px solid var(--signal)}
+.tcard.p-dringend{border-left:4px solid var(--warn)}
+.tcard.dragging{opacity:.45}
+.tcard .tt{font-weight:500;overflow-wrap:anywhere}
+.tcard.done .tt{text-decoration:line-through;color:var(--muted)}
+.tcard .tm{grid-column:2;display:flex;flex-wrap:wrap;gap:3px 10px;font-size:12px;color:var(--muted)}
+.tcard .tm:empty{display:none}
+.tcard .tm .late{color:var(--warn);font-weight:600}
+.tcard .tm .pr{color:var(--accent)}
+.tchk{appearance:none;-webkit-appearance:none;width:19px;height:19px;border:1.5px solid var(--muted);border-radius:50%;margin:1px 0 0;cursor:pointer;display:grid;place-content:center;background:var(--panel)}
+.tchk:hover{border-color:var(--ok)}
+.tchk:checked{background:var(--ok);border-color:var(--ok)}
+.tchk:checked::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.donebar{border:0;background:none;color:var(--muted);font-size:12.5px;text-align:left;padding:4px 2px;font-weight:500}
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.clist{display:flex;flex-direction:column;gap:4px}
+.clist .ci{display:flex;align-items:center;gap:8px}
+.clist .ci input[type=text]{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:5px;background:var(--cell)}
+.clist .ci.done input[type=text]{text-decoration:line-through;color:var(--muted)}
+.clist .ci button{border:0;background:none;color:var(--muted);width:28px;height:28px;border-radius:4px}
+.clist .ci button:hover{color:var(--warn);background:var(--line-soft)}
+.ttitle{font-size:17px;font-weight:600;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--cell);width:100%}
+.dimp{width:100%;border-collapse:collapse;font-size:13px}
+.dimp th{text-align:left;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--line)}
+.dimp td{padding:4px 6px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.dimp td small{color:var(--muted);display:block;font-size:11.5px;overflow-wrap:anywhere}
+.dimp tr.off td{opacity:.5}
+.dimp select{padding:3px 4px;border:1px solid var(--line);border-radius:5px;background:var(--cell);font-size:12.5px}
+.dimp .tag{font-size:11px;font-weight:600;color:var(--signal)}
+.dimp .tag.err{color:var(--warn)}
+@media (max-width:760px){.board{flex-direction:column;overflow:visible}.bucket{flex:none;width:100%}.tgrid{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== Markendesign (wie die Website): schwarzer Kopf mit gelber Kante, rote Akzente, gelbe Pill-Knöpfe ===== */
+:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+.top{background:var(--chrome);color:var(--chrome-ink);border-bottom:4px solid var(--gelb);padding-block:8px}
+body::before{background:var(--chrome)}
+.brand{gap:10px;color:#fff}
+.brand img{width:auto;height:40px;background:#fff;border-radius:6px;padding:2px 4px;flex:none}
+.brand span{font-family:var(--f-head);font-size:16px;letter-spacing:.02em;line-height:1.1;font-weight:900}
+.brand small{display:block;font-family:var(--f-ui);font-size:11.5px;font-weight:400;color:#bdbdbd;letter-spacing:0}
+.top .sync,.top .user{color:#c9c9c9}
+.top .user .btn{color:#fff;border-color:#444}
+.top .user .btn:hover{background:#2a2a2a;color:var(--gelb)}
+.sync i{box-shadow:0 0 0 3px rgb(255 255 255 / .08)}
+.sync.busy i{background:var(--gelb)}
+.sync.local i{background:#8a8a8a}
+.sync.err i{background:var(--rot)}
+
+.btn{border-radius:999px;font-weight:600;padding:6px 13px;transition:transform .15s ease,background .15s ease,border-color .15s ease}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--gelb);border-color:var(--gelb);color:var(--schwarz);font-weight:800}
+.btn.pri:hover{background:var(--gelb-hell);border-color:var(--gelb-hell);filter:none;transform:translateY(-1px)}
+.btn.ghost:hover{border-color:transparent}
+.btn.danger{color:var(--warn)}
+.btn.danger:hover{border-color:var(--warn)}
+.btn.danger.armed{background:var(--rot);border-color:var(--rot);color:#fff}
+.btn.sm{padding:4px 11px}
+.hsel{border-radius:999px;padding:4px 10px;font-weight:600}
+
+aside{background:var(--panel)}
+.search{border-radius:999px;padding:8px 14px}
+.seg{border-radius:999px}
+.seg button.on{background:var(--schwarz);color:var(--gelb)}
+.navbtn{border-radius:10px;background:var(--panel);font-weight:700}
+.navbtn svg rect{stroke:var(--ink)}
+.navbtn.on{border-color:var(--schwarz);background:var(--schwarz);color:#fff}
+.navbtn.on .cnt{color:var(--gelb)}
+.navbtn.on svg rect{stroke:var(--gelb)}
+.pitem{border-radius:8px;border-left-width:4px}
+.pitem .nr{color:var(--rot);font-weight:700}
+.pitem.on{background:var(--sel);border-left-color:var(--rot)}
+.pitem.done .nr{color:var(--muted)}
+.chip{border-radius:999px;letter-spacing:.06em}
+.chip.s-angebot{background:var(--line-soft);color:var(--ink)}
+.chip.s-arbeit{background:var(--gelb);color:var(--schwarz)}
+.chip.s-fertig{background:var(--ok-soft);color:var(--ok)}
+
+.phead{border-radius:10px;border-top:5px solid var(--rot);padding:14px 18px}
+.ptitle .nr{color:var(--rot);font-weight:700;font-size:16px}
+.ptitle h1,.pagebar h2,.welcome h1,.board-head h1,.gate h1,.panel h3{font-family:var(--f-head);font-weight:900;letter-spacing:-.005em}
+.ptitle h1{font-size:23px}
+.pagebar h2{font-size:18px}
+.fld span,.panel h4,.card .k,.grid th{letter-spacing:.07em}
+
+.tabs{border-bottom:2px solid var(--ink);gap:4px}
+.tab{font-weight:600}
+.tabw.on{border-color:var(--ink);border-top:4px solid var(--rot);border-bottom-color:var(--panel)}
+.tabw.on .tab{font-weight:800}
+.tab.add{color:var(--rot);font-weight:700}
+.page{border-color:var(--ink);border-radius:0 0 10px 10px}
+
+.subtab{border-radius:999px;font-weight:600}
+.subtab.on{background:var(--schwarz);border-color:var(--schwarz);color:var(--gelb)}
+.subtab.add{color:var(--rot);border-color:var(--rot)}
+.checks label{border-radius:999px}
+.checks label.on{border-color:var(--ok)}
+
+.grid th{background:var(--schwarz);color:#fff;border-bottom:0}
+.twrap{border-color:var(--line);border-radius:8px}
+.grid tr:hover td{background:var(--sel)}
+.grid tfoot td{background:var(--gelb);color:var(--schwarz);font-weight:700}
+.grid td.nr{color:var(--rot)}
+
+.card{border-radius:10px;border-top:5px solid var(--rot);background:var(--panel)}
+.card .v{font-family:var(--f-head);font-weight:900;font-size:20px}
+.card.total{background:var(--schwarz);border-color:var(--schwarz);border-top-color:var(--gelb);color:#fff}
+.card.total .k,.card.total .s{color:#bdbdbd}
+.card.total .v{color:var(--gelb)}
+
+.banner{background:var(--signal-soft);color:var(--ink);border-left:4px solid var(--gelb);border-radius:0 8px 8px 0}
+.banner.warn{background:var(--warn-soft);color:var(--warn);border-left-color:var(--rot)}
+
+.welcome{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px 28px 24px;position:relative;overflow:hidden;margin-top:6px}
+.welcome::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(-45deg,var(--gelb) 0 14px,var(--schwarz) 14px 28px)}
+.welcome h1{font-size:26px}
+.welcome ol{padding-bottom:12px}
+
+.panel{border-left:4px solid var(--gelb)}
+.choice label{border-radius:10px}
+.choice label:has(input:checked){border-color:var(--rot);background:var(--sel)}
+.menu{border-radius:10px;border-top:3px solid var(--rot)}
+.toast{background:var(--schwarz);color:#fff;border-left:4px solid var(--gelb);border-radius:8px}
+
+/* Anmeldung: wie der Kopfbereich der Website */
+.gate{background:radial-gradient(ellipse at 75% 20%,#3a0a0c 0%,var(--schwarz) 62%);position:relative;overflow:hidden;min-height:calc(100vh - 58px)}
+.gate::before{content:"";position:absolute;right:-70px;top:-50px;width:380px;height:600px;opacity:.07;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 160'%3E%3Cpath d='M62 0 18 88h30L30 160 86 56H54z' fill='%23ffd200'/%3E%3C/svg%3E") center/contain no-repeat}
+.gate::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:repeating-linear-gradient(-45deg,var(--gelb) 0 18px,var(--schwarz) 18px 36px)}
+.gate form{position:relative;z-index:1;border-radius:14px;border:0;border-top:6px solid var(--rot);box-shadow:0 20px 60px rgb(0 0 0 / .5)}
+.gate .btn.pri{padding:10px}
+
+/* ToDo im Markenstil */
+.bucket{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--rot);border-radius:10px}
+.bucket:nth-child(3n+2){border-top-color:var(--gelb)}
+.bucket:nth-child(3n+3){border-top-color:var(--schwarz)}
+.bucket.addb{border:2px dashed var(--line);color:var(--rot);border-radius:10px}
+.bucket-h input,.bucket-h .bn{font-family:var(--f-head);font-weight:900;font-size:14.5px}
+.tadd input{border-radius:999px;padding:7px 13px;background:var(--cell)}
+.tcard{border-radius:9px;background:var(--cell)}
+.tcard:hover{border-color:var(--ink)}
+.tcard .tm .pr{color:var(--rot);font-weight:600}
+.tcard.p-hoch{border-left-color:var(--gelb)}
+.tcard.p-dringend{border-left-color:var(--rot)}
+.tchk:checked{background:var(--ok);border-color:var(--ok)}
+.dimp .tag{color:var(--rot)}
+@media (max-width:760px){
+  .grid tr:hover td,.grid tfoot td{background:none}
+  .grid tfoot tr{background:var(--gelb);border-color:var(--gelb)}
+  .grid tr{border-radius:10px;border-left:4px solid var(--rot)}
+  .brand small{display:none}
+  .top .sync span{display:none}
+}
+
+/* Druck: A4, Firmenlogo, alle Kopfangaben oben, Tabellenkopf wiederholt sich auf Folgeseiten */
+#print{display:none}
+@page{size:A4 portrait;margin:12mm 11mm 14mm 14mm;
+  @bottom-left{content:"PD Elektrotechnik Riedl · Projektübersicht";font:8pt "Segoe UI",Arial,sans-serif;color:#666}
+  @bottom-right{content:"Seite " counter(page) " von " counter(pages);font:8pt "Segoe UI",Arial,sans-serif;color:#666}}
+@page quer{size:A4 landscape;margin:10mm 12mm 13mm 12mm;
+  @bottom-left{content:"PD Elektrotechnik Riedl · Projektübersicht";font:8pt "Segoe UI",Arial,sans-serif;color:#666}
+  @bottom-right{content:"Seite " counter(page) " von " counter(pages);font:8pt "Segoe UI",Arial,sans-serif;color:#666}}
+@media print{
+  :root{padding:0!important}
+  html,body{background:#fff!important;height:auto!important}
+  body::before{display:none!important}
+  body>*:not(#print){display:none!important}
+  #print{display:block!important}
+}
+#print{color:#111;background:#fff;font-family:"Segoe UI",Arial,sans-serif;font-size:9.5pt;line-height:1.3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.xs{break-after:page}
+.xs:last-child{break-after:auto}
+.xs.quer{page:quer}
+.ph{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.ph .pl{height:23mm;width:auto}
+.ph .pk{font-size:8pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#d7141a}
+.ph h1{font-family:"Arial Black","Segoe UI",Arial,sans-serif;font-weight:900;font-size:17pt;line-height:1.1;margin:1px 0 2px}
+.ph .pp{font-size:10.5pt;color:#333}
+.pm{border-collapse:collapse;font-size:9pt}
+.pm th{text-align:left;font-weight:600;color:#555;padding:1px 10px 1px 0;white-space:nowrap}
+.pm td{padding:1px 0;white-space:nowrap;font-weight:600}
+.pm .nrv{font-size:13pt;font-weight:800;color:#111}
+.pband{height:3px;margin:7px 0 9px;background:linear-gradient(90deg,#d7141a 0 62%,#ffd200 62% 100%)}
+.pinfo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pbox{border:1px solid #9a9a9a;border-radius:3px;padding:5px 8px 6px;margin-bottom:8px;break-inside:avoid}
+.pinfo .pbox{margin-bottom:0}
+.pinfo{margin-bottom:8px}
+.pbox h3{margin:0 0 4px;font-size:7.5pt;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#555}
+.pbox dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 10px;margin:0}
+.pbox dt{color:#555}
+.pbox dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.pf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 14px}
+.xs.quer .pf{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pf div{display:flex;flex-direction:column;border-bottom:1px solid #c8c8c8;padding-bottom:1px;min-width:0}
+.pf span{font-size:7.5pt;color:#555}
+.pf b{font-weight:600;min-height:1.25em;overflow-wrap:anywhere}
+.pchk{display:flex;flex-wrap:wrap;gap:4px 18px}
+.pchk.two{display:grid;grid-template-columns:1fr 1fr;gap:3px 18px}
+.pchk span{display:flex;align-items:center;gap:6px}
+.bx{flex:none;width:11pt;height:11pt;border:1.3px solid #111;border-radius:2px;display:inline-grid;place-content:center;font-size:9pt;line-height:1;font-weight:700}
+.pnote{white-space:pre-wrap;overflow-wrap:anywhere}
+.pbox.res p{margin:5px 0 4px;font-size:8.5pt;color:#333}
+.xs table.xt,.xs table.xsum{border-collapse:collapse;width:100%;table-layout:fixed}
+.xt{margin-top:2px}
+.xt thead{display:table-header-group}
+.xt th{background:#ececec;font-weight:700;font-size:8.5pt;padding:4px 4px;border:1px solid #8a8a8a;border-bottom:1.6px solid #111;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xt td{border:1px solid #b5b5b5;height:18pt;padding:1px 4px;font-size:9pt;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.xt tbody tr:nth-child(even) td{background:#f7f7f7}
+.xt.small th{font-size:7.5pt;padding:3px 2px}
+.xt.small td{font-size:8.5pt;padding:1px 3px}
+.xt .r{text-align:right}
+.xt .c{text-align:center}
+.xt td.code{font-family:Consolas,"Courier New",monospace;font-weight:600}
+.xt tr{break-inside:avoid}
+.xt tfoot td{font-weight:700;border-top:1.6px solid #111;background:#fff6c2}
+.xsum{width:60%!important;margin:2px 0 10px;font-size:9pt}
+.xsum th,.xsum td{border:1px solid #b5b5b5;padding:2px 6px;height:16pt}
+.xsum th{background:#ececec;text-align:left}
+.xsum .r{text-align:right}
+.xsum tr.sum td{font-weight:700;border-top:1.6px solid #111;background:#fff6c2}
+.sig{display:grid;grid-template-columns:1fr 1.4fr 1.2fr;gap:22px;margin-top:22px;break-inside:avoid}
+.sig div{display:flex;flex-direction:column}
+.sig i{font-style:normal;min-height:20pt;border-bottom:1px solid #111;display:flex;align-items:flex-end;padding-bottom:2px}
+.sig span{font-size:7.5pt;color:#555;margin-top:2px}
+.xnote{white-space:pre-wrap;font-family:Consolas,"Courier New",monospace;font-size:8.5pt;margin:4px 0;line-height:1.35}
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="brand">
-    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="2.5" width="17" height="15" rx="2" fill="none" stroke="var(--accent)" stroke-width="1.6"/><path d="M1.5 7h17M7 7v10.5" stroke="var(--accent)" stroke-width="1.6"/><path d="M11.5 9.5l-1.8 3h2.4l-1.8 3" fill="none" stroke="var(--signal)" stroke-width="1.5" stroke-linejoin="round"/></svg>
-    Projektübersicht
+    <img src="logo.png" alt="" width="36" height="37">
+    <span>Projektübersicht<small>PD Elektrotechnik Riedl</small></span>
   </div>
   <div class="sync local" id="sync"><i></i><span>Lädt …</span></div>
   <div class="user" id="user" hidden></div>
@@ -233,16 +529,26 @@ table.grid{border-collapse:collapse;width:100%;font-size:13.5px;table-layout:fix
 </div>
 <div id="modal" hidden></div>
 <input type="file" id="xlfile" accept=".xlsx,.xlsm" hidden>
+<input type="file" id="xldir" webkitdirectory directory multiple hidden>
+<input type="file" id="spkfile" accept=".csv,.txt,.xlsx,.xls" hidden>
+<div id="print" aria-hidden="true"></div>
 
 <script src="config.js"></script>
 <script>
 "use strict";
 /* ---------- Standardseiten (gelten für alle Aufträge) ---------- */
 const col=(id,label,type='text',w='m',x={})=>Object.assign({id,label,type,w,xl:label},x);
+/* Vorauswahl (Vorschläge) für Textspalten, getrennt durch ";" – in „Seite anpassen“ änderbar */
+const SUGG_KABEL=['NYM-J 3x1,5 mm²','NYM-J 3x2,5 mm²','NYM-J 5x1,5 mm²','NYM-J 5x2,5 mm²','NYM-J 5x4 mm²','NYM-J 5x6 mm²','NYM-J 5x10 mm²','NYM-J 5x16 mm²','NYM-J 7x1,5 mm²','NYM-O 2x1,5 mm²',
+  'NYY-J 3x1,5 mm²','NYY-J 3x2,5 mm²','NYY-J 5x2,5 mm²','NYY-J 5x6 mm²','NYY-J 5x10 mm²','NYY-J 5x16 mm²','NYY-J 5x25 mm²','NYY-J 5x35 mm²','NHXH-J 3x1,5 mm² E30',
+  'H07RN-F 3x1,5 mm²','H07RN-F 3x2,5 mm²','H07RN-F 5x2,5 mm²','H07RN-F 5x6 mm²','H07V-K 1x6 mm² gn/ge','H07V-K 1x10 mm² gn/ge','H07V-K 1x16 mm² gn/ge','H07V-K 1x25 mm² gn/ge',
+  'J-Y(St)Y 2x2x0,8 mm','J-Y(St)Y 4x2x0,8 mm','KNX J-Y(St)Y 2x2x0,8 mm','Cat.7 S/FTP','Cat.6A U/FTP','Koax 120 dB','LiYY 3x0,75 mm²','LiYCY 4x0,5 mm²','H1Z2Z2-K 1x6 mm² (PV)'].join('; ');
+const SUGG_LS='B6; B10; B13; B16; B20; B25; B32; C10; C13; C16; C20; C25; C32';
+const SUGG_RCD='RCD 40 A / 30 mA Typ A; RCD 63 A / 30 mA Typ A; RCD 40 A / 30 mA Typ B; RCD 40 A / 300 mA; RCBO B16 / 30 mA; RCBO C16 / 30 mA';
 const DEFAULT_CFG={version:1,pages:[
  {id:'kabel',name:'Kabelliste',kind:'tabelle',xl:['Kabelliste'],fields:[],checks:[],cols:[
-   col('pos','Position','nr','s'),col('kabel','Kabel','text','l'),col('bez','Bezeichnung','text','xl'),
-   col('rcd','RCD','text','s'),col('ls','LS','text','s'),col('sk','Bemerkung','text','m',{code:true})]},
+   col('pos','Position','nr','s'),col('kabel','Kabel','text','l',{sugg:SUGG_KABEL}),col('bez','Bezeichnung','text','xl'),
+   col('rcd','RCD','text','s',{sugg:SUGG_RCD}),col('ls','LS','text','s',{sugg:SUGG_LS}),col('sk','Bemerkung','text','m',{code:true})]},
  {id:'material',name:'Materialliste',kind:'tabelle',xl:['Materialliste'],fields:[],checks:[],cols:[
    col('pos','Position','nr','s'),col('preis','Preis','euro','s',{sum:true}),col('bez','Bezeichnung','text','xl'),
    col('web','Website','text','m'),col('anz','Anzahl','text','s'),col('bem','Bemerkung','text','m')]},
@@ -251,7 +557,7 @@ const DEFAULT_CFG={version:1,pages:[
    materialFrom:'material',cols:[
    col('datum','Datum','datum','m'),col('person','Person','person','m'),col('std','Stunden','zahl','s',{sum:true}),
    col('mat','Material','euro','s',{sum:true}),col('taet','Tätigkeit','text','xl')]},
- {id:'uv1',name:'UV1',kind:'tabelle',xl:['UV1','UV'],fields:['Unterverteilung','Ort','Un','fn','InA'],checks:[],cols:[
+ {id:'uv1',name:'Unterverteilung',kind:'tabelle',multi:true,subName:'Unterverteilung',subPrefix:'UV',printTitle:'Unterverteilungsplan',xl:['UV1','UV'],fields:['Unterverteilung','Ort','Un','fn','InA'],checks:[],cols:[
    col('rcd','RCD','text','s'),col('name','Name','text','s',{code:true}),col('verw','Verwendung','text','l'),
    col('verw2','Verwendung 2','text','l',{xlc:'L'}),col('typ','Typ','text','s'),col('bem','Bemerkung','text','m')]},
  {id:'netz',name:'Netzwerk',kind:'tabelle',xl:['Netzwerk'],fields:[],checks:[],cols:[
@@ -260,11 +566,11 @@ const DEFAULT_CFG={version:1,pages:[
  {id:'knx',name:'KNX',kind:'tabelle',xl:['KNX'],fields:[],checks:[],cols:[
    col('adr','Adresse','text','s',{code:true}),col('raum','Raum','text','m',{xlc:'C'}),col('bez','Bezeichnung','text','xl'),
    col('bem','Bemerkung','text','m',{xlc:'S'})]},
- {id:'knxb',name:'KNX - Belegung',kind:'tabelle',xl:['KNX - Belegung','KNX-Belegung'],fields:[],checks:[],cols:[
+ {id:'knxb',name:'Belegung',parent:'knx',printTitle:'KNX-Belegung',kind:'tabelle',xl:['KNX - Belegung','KNX-Belegung'],fields:[],checks:[],cols:[
    col('adr','Adresse','text','s',{code:true}),col('kanal','Kanal','text','s'),col('bez','Bezeichnung','text','xl'),
    col('bem','Bemerkung','text','m')]},
- {id:'mess',name:'Messprotokoll',kind:'tabelle',source:'kabel',xl:['Messprotokoll'],
-   fields:['Fabrikat','Typ','Schutz-System','Erdungsmessung (<1666 Ω bei 30 mA)','Gemessene Netzspannung (V)','Isolationswiderstand (≥ 1 MΩ)'],
+ {id:'mess',name:'Messprotokoll',kind:'tabelle',source:'kabel',printTitle:'Mess- und Prüfprotokoll',xl:['Messprotokoll'],
+   fields:['Prüfgrund','Fabrikat','Typ','Seriennummer','Schutz-System','Erdungsmessung (<1666 Ω bei 30 mA)','Gemessene Netzspannung (V)','Isolationswiderstand (≥ 1 MΩ)','Nächste Prüfung'],
    checks:['Schutz gegen direktes Berühren','Abschaltung und Trennvorrichtung','Kennzeichnung der Stromkreise','Zugänglichkeit der Betriebsmittel','Legende','Funktion Fehlerstromschutzschalter'],
    cols:[col('uv','UV','text','s'),col('sk','Stromkreis','ref','s',{ref:'sk'}),col('bez','Bezeichnung','ref','l',{ref:'bez'}),
    col('kabel','Leitung/Kabel','ref','m',{ref:'kabel'}),col('ls','LS (A)','ref','s',{ref:'ls'}),
@@ -322,8 +628,30 @@ VDE 0113 (EN 60204-1) / DGUV 3: 4 Jahre, Elektrofachkraft
 - Schutz gegen Restspannung: > 60 V: < 5 s
 - Funktionsprüfung: Sicherheitsfunktionen und Schutzmaßnahmen`}
 ]};
+const DEFAULT_BUCKETS=[{id:'b1',name:'Zu erledigen'},{id:'b2',name:'In Arbeit'},{id:'b3',name:'Warten / Bestellt'}];
+DEFAULT_CFG.buckets=DEFAULT_BUCKETS.map(b=>({...b}));
+/* Ältere gespeicherte Vorlagen auf den aktuellen Stand bringen (ohne Daten zu verändern) */
+function migrateCfg(c){c=clone(c);
+  for(const p of c.pages||[]){
+    if(p.id==='uv1'&&p.multi==null){p.multi=true;p.subName=p.subName||'Unterverteilung';p.subPrefix=p.subPrefix||'UV';if(p.name==='UV1')p.name='Unterverteilung'}
+    if(p.id==='uv1'&&!p.printTitle)p.printTitle='Unterverteilungsplan';
+    if(p.id==='mess'&&!p.printTitle)p.printTitle='Mess- und Prüfprotokoll';
+    /* KNX-Belegung ist Unterpunkt von KNX */
+    if(p.id==='knxb'&&p.parent===undefined){p.parent='knx';if(/^knx\s*-?\s*belegung$/i.test(p.name||''))p.name='Belegung';if(!p.printTitle)p.printTitle='KNX-Belegung'}
+    /* Vorschläge für Kabel, LS und RCD */
+    if(p.id==='kabel'&&!p.suggV){p.suggV=1;const S0={kabel:SUGG_KABEL,ls:SUGG_LS,rcd:SUGG_RCD};(p.cols||[]).forEach(c=>{if(S0[c.id]&&!c.sugg)c.sugg=S0[c.id]})}
+    /* Messprotokoll: Angaben nach DIN VDE 0100-600 ergänzen */
+    if(p.id==='mess'&&!p.vdeV){p.vdeV=1;p.fields=p.fields||[];
+      if(!p.fields.includes('Prüfgrund'))p.fields.unshift('Prüfgrund');
+      const ti=p.fields.indexOf('Typ');if(!p.fields.includes('Seriennummer'))p.fields.splice(ti>=0?ti+1:p.fields.length,0,'Seriennummer');
+      if(!p.fields.includes('Nächste Prüfung'))p.fields.push('Nächste Prüfung')}}
+  if(!c.buckets||!c.buckets.length)c.buckets=DEFAULT_BUCKETS.map(b=>({...b}));
+  return c}
+const LOGO='logo.png';
+const FILTERS=[['offen','Offen'],['fertig','Abgeschlossen'],['alle','Alle']];
+const PRIOS=[['','Normal'],['hoch','Wichtig'],['dringend','Dringend']];
 const STATUS=[['angebot','Angebot'],['arbeit','In Arbeit'],['fertig','Abgeschlossen']];
-const HEAD=[['nr','Auftrags-Nr.'],['titel','Projekt'],['status','Status'],['name','Auftraggeber'],['strasse','Straße'],['ort','PLZ, Ort'],['telefon','Telefon'],['kontrolleur','Elektro-Kontrolleur'],['unternehmen','Unternehmen']];
+const HEAD=[['nr','Auftrags-Nr.'],['titel','Projekt'],['status','Status'],['name','Auftraggeber'],['strasse','Straße'],['ort','PLZ, Ort'],['telefon','Telefon'],['email','E-Mail'],['kontrolleur','Elektro-Kontrolleur'],['unternehmen','Unternehmen']];
 const TYPES=[['text','Text'],['zahl','Zahl'],['euro','Betrag (€)'],['haken','Haken'],['datum','Datum'],['auswahl','Auswahl'],['nr','Laufende Nr.']];
 const WIDTHS=[['s','schmal'],['m','mittel'],['l','breit'],['xl','sehr breit']];
 
@@ -337,18 +665,33 @@ const fmtN=n=>n.toLocaleString('de-DE',{maximumFractionDigits:2});
 const fmtE=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
 const norm=s=>String(s??'').toLowerCase().replace(/[:\s.\-_]/g,'');
 const sheetId=(pid,pg)=>pid+'__'+pg;
+const fmtD=v=>{const m=String(v||'').match(/^(\d{4})-(\d\d)-(\d\d)/);return m?`${m[3]}.${m[2]}.${m[1]}`:String(v||'')};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const cmpArr=(a,b)=>{for(let i=0;i<a.length;i++){if(a[i]<b[i])return -1;if(a[i]>b[i])return 1}return 0};
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
 
 /* ---------- Zustand ---------- */
-const S={cfg:null,projects:{},sheets:{},pid:null,page:null,view:'list',headOpen:false,search:'',armed:null,mode:'lädt',error:null,loaded:false};
+const S={cfg:null,projects:{},sheets:{},todos:{},pid:null,page:null,view:'list',headOpen:false,search:'',armed:null,mode:'lädt',error:null,loaded:false,
+  sub:{},filter:(()=>{try{return localStorage.getItem('pu-filter')||'offen'}catch(e){return 'offen'}})(),todoPid:'',todoGroup:'bucket',showDone:false};
 let B=null, unsubSheets=null;
 const cfg=()=>S.cfg||DEFAULT_CFG;
 const tplById=id=>cfg().pages.find(p=>p.id===id);
 const proj=()=>S.projects[S.pid];
+/* Unterpunkte: eine Seite mit "parent" erscheint nicht als eigener Reiter, sondern unter ihrer Hauptseite (z. B. KNX › Belegung) */
+const isChild=t=>!!(t&&t.parent&&t.parent!==t.id&&tplById(t.parent)&&!tplById(t.parent).parent);
+const rootOf=t=>isChild(t)?tplById(t.parent):t;
+const childrenOf=t=>cfg().pages.filter(p=>p.parent===t.id&&isChild(p));
+/* Bemerkungsfelder wachsen mit dem Text */
+function grow(el){el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px'}
+function growAll(){document.querySelectorAll('#main textarea[data-notes]').forEach(grow)}
+window.addEventListener('resize',()=>{clearTimeout(S.gt);S.gt=setTimeout(growAll,150)});
 
 /* ---------- Speicher: Supabase oder lokal (Browser) ---------- */
 const LocalStore={mode:'local',d:null,
-  load(){try{this.d=JSON.parse(localStorage.getItem('projektuebersicht-db')||'null')}catch(e){}if(!this.d)this.d={config:null,projects:{},sheets:{}}},
+  load(){try{this.d=JSON.parse(localStorage.getItem('projektuebersicht-db')||'null')}catch(e){}if(!this.d)this.d={config:null,projects:{},sheets:{}};if(!this.d.todos)this.d.todos={}},
+  onTodos(cb){cb(clone(this.d.todos));return()=>{}},
+  async setTodo(id,o){this.d.todos[id]=clone(o);this.save()},
+  async delTodo(id){delete this.d.todos[id];this.save()},
   save(){try{localStorage.setItem('projektuebersicht-db',JSON.stringify(this.d))}catch(e){}},
   onConfig(cb){cb(clone(this.d.config),{fromCache:false});return()=>{}},
   onProjects(cb){cb(clone(this.d.projects),{fromCache:false});return()=>{}},
@@ -363,7 +706,10 @@ const LocalStore={mode:'local',d:null,
 /* Supabase: eine Tabelle "docs" (id, kind, project, data). Live-Abgleich über Realtime; beim Zurückkehren in die App wird neu geladen. */
 function SupaStore(sb){
   const TAB=uid();const T='docs';
-  const subs={cfg:null,proj:null,sheets:null,sheetsPid:null};let projCache={};
+  /* Aufgaben der ToDo-Liste: id "todos/<id>", kind 'sheet', project '_todos' (passt zur bestehenden Tabellenregel, keine Datenbankänderung nötig) */
+  const TP='_todos';
+  const subs={cfg:null,proj:null,sheets:null,sheetsPid:null,todo:null};let projCache={},todoCache={};
+  const loadTodos=async()=>{if(!subs.todo)return;const d=chk(await sb.from(T).select('id,data').eq('kind','sheet').eq('project',TP));todoCache={};d.forEach(r=>todoCache[r.id.slice(6)]=r.data);subs.todo&&subs.todo(clone(todoCache))};
   const chk=({data,error})=>{if(error)throw error;return data};
   const loadCfg=async()=>{const d=chk(await sb.from(T).select('data').eq('id','config/main').maybeSingle());subs.cfg&&subs.cfg(d?d.data:null,{fromCache:false})};
   const loadProj=async()=>{const d=chk(await sb.from(T).select('id,data').eq('kind','project'));projCache={};d.forEach(r=>projCache[r.id.slice(9)]=r.data);subs.proj&&subs.proj(clone(projCache),{fromCache:false,full:true})};
@@ -374,10 +720,12 @@ function SupaStore(sb){
     const row=p.new&&p.new.id?p.new:null;const id=row?row.id:(p.old&&p.old.id);if(!id)return;
     if(row&&row.client===TAB)return;
     if(id==='config/main'){if(row&&subs.cfg)subs.cfg(row.data,{fromCache:false});return}
+    if(id.startsWith('todos/')){const k=id.slice(6);if(row)todoCache[k]=row.data;else delete todoCache[k];subs.todo&&subs.todo(clone(todoCache));return}
     if(id.startsWith('projects/')){const k=id.slice(9);if(row)projCache[k]=row.data;else delete projCache[k];subs.proj&&subs.proj(clone(projCache),{fromCache:false,full:true});return}
     if(id.startsWith('sheets/')&&row&&subs.sheets&&row.project===subs.sheetsPid)subs.sheets({[id.slice(7)]:row.data},{fromCache:false});
+    else if(id.startsWith('sheets/')&&!row&&subs.sheets&&subs.sheetsPid&&id.slice(7).startsWith(subs.sheetsPid+'__'))subs.sheets({},{deleted:id.slice(7+subs.sheetsPid.length+2)});
   }).subscribe();
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){loadCfg().catch(reportErr);loadProj().catch(reportErr);loadSheets().catch(reportErr)}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){loadCfg().catch(reportErr);loadProj().catch(reportErr);loadSheets().catch(reportErr);loadTodos().catch(reportErr)}});
   const put=async(id,kind,project,data)=>chk(await sb.from(T).upsert({id,kind,project,data,client:TAB,updated_at:new Date().toISOString()}));
   const del=async id=>chk(await sb.from(T).delete().eq('id',id));
   return{mode:'db',
@@ -389,6 +737,9 @@ function SupaStore(sb){
     delProject:id=>del('projects/'+id),
     setSheet:(id,o)=>put('sheets/'+id,'sheet',o.project,o),
     delSheet:id=>del('sheets/'+id),
+    onTodos(cb){subs.todo=cb;loadTodos().catch(reportErr);return()=>{subs.todo=null}},
+    setTodo:(id,o)=>put('todos/'+id,'sheet',TP,o),
+    delTodo:id=>del('todos/'+id),
     async listSheets(pid){const d=chk(await sb.from(T).select('id').eq('kind','sheet').eq('project',pid));return d.map(r=>r.id.slice(7))}
   };
 }
@@ -414,6 +765,14 @@ function saveProject(id=S.pid){queue('p:'+id,()=>{const d=clone(S.projects[id]);
 function saveSheet(pg){const pid=S.pid,sid=sheetId(pid,pg);const ref=S.sheets[pg];
   queue('s:'+sid,()=>B.setSheet(sid,clone(ref)))}
 function getSheet(pg){return S.sheets[pg]||(S.sheets[pg]={project:S.pid,page:pg,rows:[],notes:'',fields:{},checks:{}})}
+/* Unterseiten (z. B. mehrere Unterverteilungen): Hauptblatt "uv1" führt die Liste "subs", jede weitere liegt unter "uv1~<id>" */
+function subsOf(t){if(!t.multi)return[{id:'',key:t.id}];const m=S.sheets[t.id];return ['',...((m&&m.subs)||[])].map(id=>({id,key:id?t.id+'~'+id:t.id}))}
+function skey(t){const s=t.multi&&S.sub[t.id];return s&&((S.sheets[t.id]||{}).subs||[]).includes(s)?t.id+'~'+s:t.id}
+function subLabel(t,key,i){const sh=S.sheets[key];const f0=(t.fields||[])[0];return (sh&&f0&&sh.fields&&String(sh.fields[f0]||'').trim())||(sh&&sh.name)||(t.subPrefix||t.name)+(i+1)}
+function saveTodo(id){queue('t:'+id,()=>{const d=clone(S.todos[id]);if(!d)return;return B.setTodo(id,d)},300)}
+function removeTodo(id){delete S.todos[id];clearTimeout(timers['t:'+id]);delete timers['t:'+id];queue('t:'+id,()=>B.delTodo(id),0)}
+const buckets=()=>{const c=cfg();return c.buckets&&c.buckets.length?c.buckets:DEFAULT_BUCKETS};
+const openTodoCount=pid=>Object.values(S.todos).filter(t=>!t.done&&(!pid||t.pid===pid)).length;
 
 /* ---------- Start: Verbindung, Anmeldung ---------- */
 let SB=null;
@@ -463,6 +822,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-gate
 });
 async function boot(){
   const conf=getConf();
+  if(new URLSearchParams(location.search).has('lokal')){LocalStore.load();B=LocalStore;S.mode='local';start(true);return}
   if(!conf){if(location.protocol==='file:'||new URLSearchParams(location.search).has('lokal')){LocalStore.load();B=LocalStore;S.mode='local';start(true)}else showSetup();return}
   try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js')}catch(e){showSetup(e.message);return}
   SB=window.supabase.createClient(conf.url,conf.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -481,50 +841,61 @@ async function start(local){
     const {data}=await SB.auth.getUser();const mail=data&&data.user&&data.user.email||'';
     const u=$('#user');u.hidden=false;u.innerHTML=`<span>${esc(mail)}</span><button class="btn sm ghost" data-gate="logout">Abmelden</button>`;}
   const t=setTimeout(()=>{if(!S.loaded){S.loaded=true;S.netWarn=true;render()}},10000);
-  B.onConfig(c=>{if(locked('cfg'))return;if(c&&S.cfg&&canon(c)===canon(S.cfg))return;S.cfg=c&&c.pages?c:null;renderSoft()});
+  B.onConfig(c=>{if(locked('cfg'))return;const m=c&&c.pages?migrateCfg(c):null;if(m&&S.cfg&&canon(m)===canon(S.cfg))return;S.cfg=m;renderSoft();if(S.view==='todo')renderSide()});
+  B.onTodos(o=>{let ch=false;
+    for(const id of Object.keys(o)){if(locked('t:'+id))continue;if(canon(o[id])===canon(S.todos[id]))continue;S.todos[id]=o[id];ch=true}
+    for(const id of Object.keys(S.todos)){if(!(id in o)&&!locked('t:'+id)){delete S.todos[id];ch=true}}
+    if(ch){renderSide();if(S.view==='todo'||S.pid)renderMain()}});
   B.onProjects((o,m)=>{let ch=false;
     for(const id of Object.keys(o)){if(locked('p:'+id))continue;if(canon(o[id])===canon(S.projects[id]))continue;S.projects[id]=o[id];ch=true}
     for(const id of Object.keys(S.projects)){if(!(id in o)&&!locked('p:'+id)&&!S.importing){delete S.projects[id];ch=true}}
     clearTimeout(t);S.loaded=true;S.netWarn=false;
-    if(S.pid&&!S.projects[S.pid]){S.pid=null;S.view='list'}
+    if(S.pid&&!S.projects[S.pid]){S.pid=null;if(S.view==='proj')S.view='list'}
     if(ch||!S.renderedOnce)render();else renderSide();});
-  try{const h=sessionStorage.getItem('pu-last');if(h){const v=JSON.parse(h);S.pid=v.pid;S.page=v.page;S.view=v.pid?'proj':'list'}}catch(e){}
+  try{const h=sessionStorage.getItem('pu-last');if(h){const v=JSON.parse(h);S.pid=v.pid;S.page=v.page;S.view=v.view==='todo'?'todo':v.pid?'proj':'list';S.todoPid=v.todoPid||''}}catch(e){}
   updSync();render();
   if(S.pid)subscribeSheets();
 }
 function subscribeSheets(){
   if(unsubSheets){unsubSheets();unsubSheets=null}
   S.sheets={};if(!S.pid)return;const pid=S.pid;
-  unsubSheets=B.onSheets(pid,(o)=>{if(pid!==S.pid)return;let ch=false;
+  unsubSheets=B.onSheets(pid,(o,m)=>{if(pid!==S.pid)return;let ch=false;
+    if(m&&m.deleted&&S.sheets[m.deleted]&&!locked('s:'+sheetId(pid,m.deleted))){delete S.sheets[m.deleted];ch=true}
     for(const [sid,doc] of Object.entries(o)){if(locked('s:'+sid))continue;const pg=doc.page;
       if(canon(doc)===canon(S.sheets[pg]))continue;S.sheets[pg]=doc;ch=true}
     if(ch)renderMain()});
 }
-function remember(){try{sessionStorage.setItem('pu-last',JSON.stringify({pid:S.pid,page:S.page}))}catch(e){}}
+function remember(){try{sessionStorage.setItem('pu-last',JSON.stringify({pid:S.pid,page:S.page,view:S.view,todoPid:S.todoPid}))}catch(e){}}
 
 /* ---------- Rendern ---------- */
-function render(){S.renderedOnce=true;document.body.className=S.view==='proj'&&S.pid?'v-proj':'v-list';renderSide();renderMain();updSync()}
+function render(){S.renderedOnce=true;document.body.className=(S.view==='proj'&&S.pid)||S.view==='todo'?'v-proj':'v-list';renderSide();renderMain();updSync()}
 function renderSoft(){renderMain();if(!$('#modal').hidden&&S.modalRender)S.modalRender()}
 function sortedProjects(){
   const q=S.search.trim().toLowerCase();
   return Object.entries(S.projects).filter(([id,p])=>!q||[p.nr,p.titel,p.name,p.ort,p.strasse].join(' ').toLowerCase().includes(q))
+    .filter(([id,p])=>S.filter==='alle'||(S.filter==='fertig')===(p.status==='fertig'))
     .sort((a,b)=>String(b[1].nr||'').localeCompare(String(a[1].nr||''),'de',{numeric:true})||String(a[1].titel||'').localeCompare(String(b[1].titel||'')));
 }
 function renderSide(){
   const list=sortedProjects();
   const ae=document.activeElement&&document.activeElement.id==='search';
+  const all=Object.values(S.projects);const nDone=all.filter(p=>p.status==='fertig').length;
+  const cnt={offen:all.length-nDone,fertig:nDone,alle:all.length};const nTodo=openTodoCount();
   $('#side').innerHTML=`
-   <div class="side-actions"><button class="btn pri" data-act="newp">+ Neuer Auftrag</button><button class="btn" data-act="import">Excel-Import</button></div>
+   <div class="side-actions"><button class="btn pri" data-act="newp">+ Neuer Auftrag</button></div>
+   <div class="side-actions"><button class="btn" data-act="import" title="Eine Projektübersicht.xlsx importieren">Excel-Import</button><button class="btn" data-act="importdir" title="Einen Ordner mit allen Projektordnern importieren, z. B. OneDrive\\01_Projekte">Ordner-Import</button></div>
+   <button class="navbtn${S.view==='todo'?' on':''}" data-act="todo"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.5"/><path d="M4.5 8.2l2.2 2.2 4.6-4.8" fill="none" stroke="var(--ok)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>ToDo-Liste<span class="cnt">${nTodo} offen</span></button>
    <input class="search" id="search" type="search" placeholder="Aufträge durchsuchen" value="${esc(S.search)}" aria-label="Aufträge durchsuchen">
+   <div class="seg" role="group" aria-label="Aufträge filtern">${FILTERS.map(([v,l])=>`<button data-act="filter" data-v="${v}" class="${S.filter===v?'on':''}" aria-pressed="${S.filter===v}">${l} <small>${cnt[v]}</small></button>`).join('')}</div>
    <div class="plist">${!S.loaded?'<div class="empty">Aufträge werden geladen …</div>':list.length?list.map(([id,p])=>`
-     <button class="pitem${id===S.pid?' on':''}" data-act="open" data-id="${id}"><span class="nr">${esc(p.nr||'—')}</span><b>${esc(p.titel||p.name||'Ohne Titel')}</b>${statusChip(p.status)}<small>${esc([p.name,p.ort].filter(Boolean).join(' · ')||'Kein Auftraggeber eingetragen')}</small></button>`).join('')
-     :`<div class="empty">${S.search?'Kein Auftrag passt zur Suche.':'Noch keine Aufträge. Lege einen neuen an oder importiere eine Projektübersicht aus Excel.'}</div>`}</div>
-   <div class="side-foot">${Object.keys(S.projects).length} Aufträge${S.netWarn?' · Verbindung langsam, Daten evtl. nicht aktuell':''}</div>`;
+     <button class="pitem${id===S.pid&&S.view!=='todo'?' on':''}${p.status==='fertig'?' done':''}" data-act="open" data-id="${id}"><span class="nr">${esc(p.nr||'—')}</span><b>${esc(p.titel||p.name||'Ohne Titel')}</b>${statusChip(p.status)}<small>${esc([p.name,p.ort].filter(Boolean).join(' · ')||'Kein Auftraggeber eingetragen')}</small></button>`).join('')
+     :`<div class="empty">${S.search?'Kein Auftrag passt zur Suche.':all.length?(S.filter==='fertig'?'Keine abgeschlossenen Aufträge.':'Keine offenen Aufträge.'):'Noch keine Aufträge. Lege einen neuen an oder importiere eine Projektübersicht oder einen ganzen Ordner aus Excel.'}</div>`}</div>
+   <div class="side-foot">${list.length} von ${all.length} Aufträgen${S.filter==='offen'&&nDone?` · ${nDone} abgeschlossene ausgeblendet`:''}${S.netWarn?' · Verbindung langsam, Daten evtl. nicht aktuell':''}</div>`;
   if(ae){const s=$('#search');s.focus();s.setSelectionRange(s.value.length,s.value.length)}
 }
 const statusChip=s=>{const f=STATUS.find(x=>x[0]===s);return f?`<span class="chip s-${f[0]}">${f[1]}</span>`:'<span></span>'};
 
-const FOCUS_ATTRS=['data-r','data-c','data-f','data-k','data-h','data-notes','data-rate','data-gtext'];
+const FOCUS_ATTRS=['data-r','data-c','data-f','data-k','data-h','data-notes','data-rate','data-gtext','data-tadd','data-bk'];
 function focusKey(){const a=document.activeElement;if(!a||!$('#main').contains(a))return null;
   const k={};FOCUS_ATTRS.forEach(n=>{if(a.hasAttribute(n))k[n]=a.getAttribute(n)});if(!Object.keys(k).length)return null;
   let sel=null;try{sel=[a.selectionStart,a.selectionEnd]}catch(e){}return{k,sel}}
@@ -533,16 +904,17 @@ function restoreFocus(f){if(!f)return;const q=Object.entries(f.k).map(([n,v])=>`
 
 function renderMain(){
   const f=focusKey();const m=$('#main');
+  if(S.view==='todo'){const sx=[...m.querySelectorAll('.board')].map(b=>b.scrollLeft);m.innerHTML=boardHtml();restoreFocus(f);const bd=m.querySelector('.board');if(bd&&sx[0])bd.scrollLeft=sx[0];return}
   const p=proj();
   if(!S.pid||!p){m.innerHTML=welcome();return}
   const pages=cfg().pages;
   if(!pages.find(x=>x.id===S.page))S.page=pages[0]&&pages[0].id;
-  const tpl=tplById(S.page);
+  const tpl=tplById(S.page);const top=tpl?rootOf(tpl).id:'';
   m.innerHTML=`${headHtml(p)}
-   <nav class="tabs" aria-label="Seiten">${pages.map(pg=>`<button class="tab${pg.id===S.page?' on':''}" data-act="tab" data-id="${pg.id}">${esc(pg.name)}</button>`).join('')}<button class="tab add" data-act="addpage" title="Neue Seite für alle Aufträge">+ Seite</button></nav>
+   <nav class="tabs" aria-label="Seiten">${pages.filter(pg=>!isChild(pg)).map(pg=>`<div class="tabw${pg.id===top?' on':''}"><button class="tab" data-act="tab" data-id="${pg.id}">${esc(pg.name)}</button><button class="tabdots" data-act="tabmenu" data-id="${pg.id}" title="Seitenmenü" aria-label="Menü für ${esc(pg.name)}" aria-haspopup="menu">⋯</button></div>`).join('')}<button class="tab add" data-act="addpage" title="Neue Seite für alle Aufträge">+ Seite</button></nav>
    <section class="page">${tpl?pageHtml(tpl):'<div class="empty">Keine Seiten vorhanden. Lege mit „+ Seite“ die erste an.</div>'}</section>`;
-  restoreFocus(f);
-  const on=m.querySelector('.tab.on');if(on&&on.scrollIntoView&&!f){const tb=on.parentElement;tb.scrollLeft=Math.max(0,on.offsetLeft-tb.clientWidth/2+on.offsetWidth/2)}
+  restoreFocus(f);growAll();
+  const on=m.querySelector('.tabw.on');if(on&&!f){const tb=on.parentElement;tb.scrollLeft=Math.max(0,on.offsetLeft-tb.clientWidth/2+on.offsetWidth/2)}
 }
 function welcome(){return `<div class="welcome"><h1>Projektübersicht</h1>
   <p>Jeder Auftrag hat dieselben Seiten: Kabelliste, Materialliste, Stunden, Unterverteilung, Netzwerk, KNX, Messprotokoll und Merkzettel. Nur der Kopf mit Auftrags-Nr. und Auftraggeber ist pro Auftrag eigen.</p>
@@ -553,25 +925,41 @@ function welcome(){return `<div class="welcome"><h1>Projektübersicht</h1>
 
 function headHtml(p){
   const addr=[p.name,p.strasse,p.ort,p.telefon].filter(Boolean).map(esc);
+  if(p.email)addr.push(`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`);
   const armed=S.armed==='delp:'+S.pid;
   return `<div class="phead">
    <div><button class="btn sm ghost mobile-only" data-act="back">‹ Aufträge</button></div>
    <div class="ptitle"><span class="nr">${esc(p.nr||'—')}</span><h1>${esc(p.titel||p.name||'Ohne Titel')}</h1>${statusChip(p.status)}</div>
    <div class="paddr">${addr.length?addr.map(a=>`<span>${a}</span>`).join(''):'<span>Kein Auftraggeber eingetragen</span>'}</div>
-   <div class="pactions"><button class="btn sm" data-act="head">${S.headOpen?'Kopf schließen':'Kopf bearbeiten'}</button>
+   <div class="pactions"><select class="hsel" data-h="status" id="hq-status" aria-label="Status">${STATUS.map(([v,t])=>`<option value="${v}"${(p.status||'')===v?' selected':''}>${t}</option>`).join('')}${p.status?'':'<option value="" selected>Status wählen</option>'}</select>
+     <button class="btn sm" data-act="head">${S.headOpen?'Kopf schließen':'Kopf bearbeiten'}</button>
+     <button class="btn sm" data-act="ptodos">ToDos (${openTodoCount(S.pid)})</button>
+     <button class="btn sm" data-act="printall" title="Alle Seiten im Excel-Layout drucken oder als PDF speichern">Alles drucken</button>
      <button class="btn sm" data-act="export">Als Excel speichern</button>
      <button class="btn sm danger${armed?' armed':''}" data-act="delp">${armed?'Wirklich löschen?':'Auftrag löschen'}</button></div>
    ${S.headOpen?`<div class="hform">${HEAD.map(([k,l])=>k==='status'
      ?`<label class="fld"><span>${l}</span><select data-h="status" id="h-status"><option value="">–</option>${STATUS.map(([v,t])=>`<option value="${v}"${p.status===v?' selected':''}>${t}</option>`).join('')}</select></label>`
-     :`<label class="fld"><span>${l}</span><input type="text" id="h-${k}" data-h="${k}" value="${esc(p[k]||'')}"></label>`).join('')}</div>`:''}
+     :`<label class="fld"><span>${l}</span><input type="${k==='email'?'email':k==='telefon'?'tel':'text'}" id="h-${k}" data-h="${k}" value="${esc(p[k]||'')}"${k==='nr'?' inputmode="numeric" placeholder="JJJJNN, z. B. '+new Date().getFullYear()+'01"':''}></label>`).join('')}</div>`:''}
   </div>`;
 }
 
 function pageHtml(t){
-  const sh=getSheet(t.id);
-  const bar=`<div class="pagebar"><h2>${esc(t.name)}</h2><span class="meta">${metaText(t,sh)}</span><div class="sp"><button class="btn sm" data-act="edittpl">Seite anpassen</button></div></div>`;
-  if(t.kind==='notiz')return bar+`<div class="banner">Der Merkzettel ist in allen Aufträgen gleich. Änderungen gelten überall.</div><div class="notiz"><textarea data-gtext="${t.id}" id="g-${t.id}" aria-label="${esc(t.name)}">${esc(t.text||'')}</textarea></div>`;
+  const key=skey(t);const sh=getSheet(key);
+  const root=rootOf(t);const fam=[root,...childrenOf(root)];
+  const bar=`<div class="pagebar"><h2>${fam.length>1&&t!==root?esc(root.name)+' › ':''}${esc(t.name)}</h2><span class="meta">${metaText(t,sh)}</span><div class="sp"><button class="btn sm" data-act="print" title="Diese Seite drucken oder als PDF speichern">Drucken</button><button class="btn sm" data-act="edittpl">Seite anpassen</button></div></div>`;
   let h=bar;
+  /* Unterpunkte (z. B. KNX › Belegung) */
+  if(fam.length>1)h+=`<div class="subtabs fam" role="group" aria-label="Unterpunkte von ${esc(root.name)}">${fam.map(p=>`<span class="subw${p.id===t.id?' on':''}"><button class="subtab${p.id===t.id?' on':''}" data-act="tab" data-id="${p.id}" aria-pressed="${p.id===t.id}">${esc(p.name)}</button><button class="tabdots" data-act="tabmenu" data-id="${p.id}" title="Menü" aria-label="Menü für ${esc(p.name)}" aria-haspopup="menu">⋯</button></span>`).join('')}</div>`;
+  if(t.kind==='notiz')return h+`<div class="banner">Der Merkzettel ist in allen Aufträgen gleich. Änderungen gelten überall.</div><div class="notiz"><textarea data-gtext="${t.id}" id="g-${t.id}" aria-label="${esc(t.name)}">${esc(t.text||'')}</textarea></div>`;
+  if(t.multi){const subs=subsOf(t);
+    h+=`<div class="subtabs" role="group" aria-label="${esc(t.subName||'Unterseite')} wählen">${subs.map((s,i)=>`<span class="subw${s.key===key?' on':''}"><button class="subtab${s.key===key?' on':''}" data-act="sub" data-id="${s.id}" aria-pressed="${s.key===key}">${esc(subLabel(t,s.key,i))}</button><button class="tabdots" data-act="submenu" data-id="${s.id}" title="Menü" aria-label="Menü für ${esc(subLabel(t,s.key,i))}" aria-haspopup="menu">⋯</button></span>`).join('')}
+     <button class="subtab add" data-act="subadd">+ ${esc(t.subName||'Unterseite')}</button></div>`}
+  if(t.source){const u=spkUrl(sh.spk);
+    h+=`<div class="spk"><span class="spk-l">Sparkify</span>
+     <label class="fld"><span>Bericht-Link oder Nr.</span><input type="text" id="spk-${t.id}" data-spk="1" value="${esc(sh.spk||'')}" placeholder="Link aus Sparkify einfügen"></label>
+     <a class="btn sm" href="${esc(u||'#')}" target="_blank" rel="noopener"${u?'':' hidden'}>In Sparkify öffnen</a>
+     <button class="btn sm" data-act="spkexp" title="Stromkreise als CSV-Datei für Sparkify speichern">Stromkreise exportieren</button>
+     <button class="btn sm" data-act="spkimp" title="Messwerte aus einem Sparkify-Export (CSV oder Excel) übernehmen">Messwerte importieren</button></div>`}
   if(t.fields&&t.fields.length)h+=`<div class="fgrid">${t.fields.map((f,i)=>`<label class="fld"><span>${esc(f)}</span><input type="text" id="f-${t.id}-${i}" data-f="${esc(f)}" value="${esc(sh.fields&&sh.fields[f]||'')}"></label>`).join('')}</div>`;
   if(t.checks&&t.checks.length)h+=`<div class="checks">${t.checks.map((c,i)=>{const on=sh.checks&&sh.checks[c];return `<label class="${on?'on':''}"><input type="checkbox" id="k-${t.id}-${i}" data-k="${esc(c)}"${on?' checked':''}> ${esc(c)}</label>`}).join('')}</div>`;
   if(t.kind==='stunden')h+=stundenCards(t);
@@ -593,14 +981,17 @@ function personsOf(t){const p=proj()||{};const names=(t.persons||[]).map(x=>x.na
   Object.keys(p.rates||{}).forEach(n=>{if(!names.includes(n))names.push(n)});return names}
 function rateOf(t,name){const p=proj()||{};if(p.rates&&p.rates[name]!=null&&p.rates[name]!=='')return num(p.rates[name]);const x=(t.persons||[]).find(x=>x.name===name);return x?num(x.rate):0}
 function colSum(pg,cid){const sh=S.sheets[pg];if(!sh)return 0;return sh.rows.reduce((a,r)=>a+num(r.c[cid]),0)}
-function stundenCards(t){
-  const sh=getSheet(t.id);const names=personsOf(t);const first=names[0]||'';
+function stundenCalc(t){
+  const sh=S.sheets[t.id]||{rows:[]};const names=personsOf(t);const first=names[0]||'';
   const per=names.map(n=>{const h=sh.rows.filter(r=>(r.c.person||first)===n).reduce((a,r)=>a+num(r.c.std),0);return{n,h,r:rateOf(t,n)}});
   const lohn=per.reduce((a,x)=>a+x.h*x.r,0);
   const matSt=sh.rows.reduce((a,r)=>a+num(r.c.mat),0);
   const mp=t.materialFrom&&tplById(t.materialFrom);const euroCol=mp&&mp.cols.find(c=>c.type==='euro');
   const matList=euroCol?colSum(mp.id,euroCol.id):0;
-  const mat=matSt+matList;
+  return{sh,first,per,lohn,matSt,mp,matList,mat:matSt+matList};
+}
+function stundenCards(t){
+  const {first,per,lohn,matSt,mp,matList,mat}=stundenCalc(t);
   return `<div class="cards">${per.filter(x=>x.h||x.n===first).map(x=>`<div class="card"><span class="k">${esc(x.n||'Person')}</span><span class="v">${fmtN(x.h)} h</span>
      <span class="s">à <input type="text" inputmode="decimal" id="rate-${esc(x.n)}" data-rate="${esc(x.n)}" value="${esc(String(x.r).replace('.',','))}" aria-label="Stundensatz ${esc(x.n)}"> € = ${fmtE(x.h*x.r)}</span></div>`).join('')}
     <div class="card"><span class="k">Material</span><span class="v">${fmtE(mat)}</span><span class="s">${mp?`${fmtE(matList)} ${esc(mp.name)} + ${fmtE(matSt)} hier`:'aus dieser Liste'}</span></div>
@@ -624,7 +1015,7 @@ function tableHtml(t,sh){
   if(derived){rows=derivedRows(t).map(sr=>({sr,r:sh.rows.find(x=>x.id===sr.id)||{id:sr.id,c:{}}}))}
   else rows=sh.rows.map(r=>({r}));
   const cols=t.cols;const sums=cols.some(c=>c.sum);
-  const dls=derived?'':cols.filter(c=>c.type==='text').map(c=>{const vals=[...new Set(sh.rows.map(r=>String(r.c[c.id]??'').trim()).filter(Boolean))].slice(0,80);
+  const dls=cols.filter(c=>c.type==='text').map(c=>{const vals=[...new Set([...suggOf(c),...sh.rows.map(r=>String(r.c[c.id]??'').trim()).filter(Boolean)])].slice(0,150);
     return vals.length?`<datalist id="dl-${t.id}-${c.id}">${vals.map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`:''}).join('');
   let h=`<div class="twrap"><table class="grid"><colgroup>${cols.map(c=>`<col class="w-${c.w||'m'}">`).join('')}<col class="w-act"></colgroup>
    <thead><tr>${cols.map(c=>`<th${c.type==='zahl'||c.type==='euro'?' class="num"':''}>${esc(c.label)}</th>`).join('')}<th class="addcol"><button class="btn sm ghost" data-act="quickcol" title="Spalte hinzufügen (für alle Aufträge)">+</button></th></tr></thead><tbody>`;
@@ -636,7 +1027,8 @@ function tableHtml(t,sh){
   if(!derived)h+=`<button class="btn rowadd" data-act="addrow">+ Zeile</button>`;
   return h;
 }
-function sumText(t,c){const s=getSheet(t.id).rows.reduce((a,r)=>a+num(r.c[c.id]),0);return 'Σ '+(c.type==='euro'?fmtE(s):fmtN(s))}
+const suggOf=c=>String(c.sugg||'').split(';').map(s=>s.trim()).filter(Boolean);
+function sumText(t,c){const s=getSheet(skey(t)).rows.reduce((a,r)=>a+num(r.c[c.id]),0);return 'Σ '+(c.type==='euro'?fmtE(s):fmtN(s))}
 function refreshSums(t){
   document.querySelectorAll('#main [data-sum]').forEach(td=>{const c=t.cols.find(x=>x.id===td.dataset.sum);if(c)td.textContent=sumText(t,c)});
   if(t.kind==='stunden'){const f=focusKey();const old=$('#main .cards');if(old){const d=document.createElement('div');d.innerHTML=stundenCards(t);old.replaceWith(d.firstElementChild);restoreFocus(f)}}
@@ -647,43 +1039,70 @@ document.addEventListener('input',e=>{
   const el=e.target;
   if(el.id==='search'){S.search=el.value;renderSide();return}
   if(!$('#main').contains(el))return;
+  if(S.view==='todo'){todoInput(el);return}
   const t=tplById(S.page);
   if(el.dataset.h){proj()[el.dataset.h]=el.value;saveProject();if(el.dataset.h!=='status')renderSideSoon();return}
   if(el.dataset.gtext){const tp=tplById(el.dataset.gtext);tp.text=el.value;ensureCfg();saveCfg();return}
   if(!t)return;
   if(el.dataset.rate!=null){const p=proj();p.rates=p.rates||{};p.rates[el.dataset.rate]=el.value;saveProject();clearTimeout(S.rt);S.rt=setTimeout(()=>refreshSums(t),600);return}
-  const sh=getSheet(t.id);
-  if(el.dataset.notes){sh.notes=el.value;saveSheet(t.id);return}
-  if(el.dataset.f){sh.fields=sh.fields||{};sh.fields[el.dataset.f]=el.value;saveSheet(t.id);return}
-  if(el.dataset.k){sh.checks=sh.checks||{};sh.checks[el.dataset.k]=el.checked;el.parentElement.classList.toggle('on',el.checked);saveSheet(t.id);return}
+  const key=skey(t);const sh=getSheet(key);
+  if(el.dataset.notes){sh.notes=el.value;grow(el);saveSheet(key);return}
+  if(el.dataset.spk!=null){sh.spk=el.value.trim();saveSheet(key);const a=$('#main .spk a');if(a){const u=spkUrl(sh.spk);a.hidden=!u;if(u)a.href=u}return}
+  if(el.dataset.f){sh.fields=sh.fields||{};sh.fields[el.dataset.f]=el.value;saveSheet(key);
+    if(t.multi&&el.dataset.f===(t.fields||[])[0]){const b=$('#main .subtab.on');if(b){const i=subsOf(t).findIndex(s=>s.key===key);b.textContent=subLabel(t,key,i)}}return}
+  if(el.dataset.k){sh.checks=sh.checks||{};sh.checks[el.dataset.k]=el.checked;el.parentElement.classList.toggle('on',el.checked);saveSheet(key);return}
   if(el.dataset.c){let row=sh.rows.find(r=>r.id===el.dataset.r);
     if(!row){row={id:el.dataset.r,c:{}};sh.rows.push(row)}
     row.c[el.dataset.c]=el.type==='checkbox'?el.checked:el.value;
-    saveSheet(t.id);
+    saveSheet(key);
     const c=t.cols.find(x=>x.id===el.dataset.c);
     if(c&&(c.sum||t.kind==='stunden'))refreshSums(t);
   }
 });
-document.addEventListener('change',e=>{const el=e.target;if(el.tagName==='SELECT'&&$('#main').contains(el)){
+document.addEventListener('change',e=>{const el=e.target;
+  if(el.id==='todo-pid'){S.todoPid=el.value;remember();renderMain();return}
+  if(el.id==='todo-group'){S.todoGroup=el.value;renderMain();return}
+  if(el.tagName==='SELECT'&&$('#main').contains(el)){
   if(el.dataset.h==='status'){renderSide();renderMain()}else if(tplById(S.page)&&tplById(S.page).kind==='stunden')refreshSums(tplById(S.page))}});
 let sideT;function renderSideSoon(){clearTimeout(sideT);sideT=setTimeout(()=>{renderSide();const p=proj();const h=$('#main .ptitle h1');if(h&&p)h.textContent=p.titel||p.name||'Ohne Titel'},400)}
 
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
-  if(a!=='delp'&&a!=='deltpl'&&S.armed){S.armed=null;if(!$('#main').contains(b)||a!=='delp')renderMain()}
+  if(e.target.matches&&e.target.matches('[data-tchk]'))return;
+  let b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a!=='delp'&&a!=='subdel'&&S.armed){S.armed=null;renderMain();
+    /* nach dem Neuzeichnen denselben Knopf wiederfinden (wichtig für die Position von Menüs) */
+    if(!b.isConnected){const q=`[data-act="${a}"]`+(b.dataset.id!=null?`[data-id="${CSS.escape(b.dataset.id)}"]`:'');b=document.querySelector(q)||b}}
   const t=tplById(S.page);
   switch(a){
+    case 'submenu':openSubMenu(b,t,b.dataset.id);break;
+    case 'spkexp':spkExport(t);break;
+    case 'spkimp':$('#spkfile').value='';$('#spkfile').click();break;
     case 'open':openProject(b.dataset.id);break;
-    case 'back':S.view='list';render();break;
+    case 'back':S.view='list';remember();render();break;
+    case 'filter':S.filter=b.dataset.v;try{localStorage.setItem('pu-filter',S.filter)}catch(x){}renderSide();break;
+    case 'todo':S.view='todo';S.todoPid='';remember();render();window.scrollTo(0,0);break;
+    case 'ptodos':S.view='todo';S.todoPid=S.pid;remember();render();window.scrollTo(0,0);break;
+    case 'importdir':$('#xldir').value='';$('#xldir').click();break;
+    case 'print':printPages(printList([S.page],false));break;
+    case 'printall':printPages(printList(cfg().pages.map(x=>x.id),true));break;
+    case 'tabmenu':openTabMenu(b,b.dataset.id);break;
+    case 'sub':S.sub[t.id]=b.dataset.id;renderMain();break;
+    case 'subadd':subAdd(t);break;
+    case 'subdup':subDup(t);break;
+    case 'subdel':{const k=skey(t);if(S.armed==='subdel:'+k){S.armed=null;subDel(t,k)}else{S.armed='subdel:'+k;renderMain()}break}
+    case 'topen':openTodo(b.dataset.id);break;
+    case 'tdone':S.showDone=!S.showDone;renderMain();break;
+    case 'addbucket':addBucket();break;
+    case 'bmenu':openBucketMenu(b,b.dataset.id);break;
     case 'tab':S.page=b.dataset.id;remember();renderMain();break;
     case 'head':S.headOpen=!S.headOpen;renderMain();break;
     case 'newp':newProject();break;
     case 'import':$('#xlfile').value='';$('#xlfile').click();break;
     case 'export':exportXlsx();break;
     case 'delp':if(S.armed==='delp:'+S.pid){S.armed=null;await deleteProject(S.pid)}else{S.armed='delp:'+S.pid;renderMain()}break;
-    case 'addrow':{const sh=getSheet(t.id);const nr={id:uid(),c:{}};sh.rows.push(nr);saveSheet(t.id);renderMain();focusRow(nr.id);break}
-    case 'insrow':{const sh=getSheet(t.id);const i=sh.rows.findIndex(r=>r.id===b.dataset.id);const nr={id:uid(),c:{}};sh.rows.splice(i+1,0,nr);saveSheet(t.id);renderMain();focusRow(nr.id);break}
-    case 'delrow':{const sh=getSheet(t.id);sh.rows=sh.rows.filter(r=>r.id!==b.dataset.id);saveSheet(t.id);renderMain();break}
+    case 'addrow':{const k=skey(t),sh=getSheet(k);const nr={id:uid(),c:{}};sh.rows.push(nr);saveSheet(k);renderMain();focusRow(nr.id);break}
+    case 'insrow':{const k=skey(t),sh=getSheet(k);const i=sh.rows.findIndex(r=>r.id===b.dataset.id);const nr={id:uid(),c:{}};sh.rows.splice(i+1,0,nr);saveSheet(k);renderMain();focusRow(nr.id);break}
+    case 'delrow':{const k=skey(t),sh=getSheet(k);sh.rows=sh.rows.filter(r=>r.id!==b.dataset.id);saveSheet(k);renderMain();break}
     case 'edittpl':openTplEditor(S.page);break;
     case 'quickcol':{ensureCfg();const c=col('c'+uid(),'Neue Spalte','text','m');t.cols.push(c);saveCfg();renderMain();openTplEditor(t.id,c.id);break}
     case 'addpage':openAddPage();break;
@@ -692,10 +1111,75 @@ document.addEventListener('click',async e=>{
 function focusRow(id){const el=$(`#main tr[data-row="${id}"] input[type=text], #main tr[data-row="${id}"] select, #main tr[data-row="${id}"] input`);if(el)el.focus()}
 function ensureCfg(){if(!S.cfg)S.cfg=clone(DEFAULT_CFG)}
 
-function openProject(id){S.pid=id;S.view='proj';S.headOpen=false;S.armed=null;remember();subscribeSheets();render();window.scrollTo(0,0)}
-function nextNr(){const ns=Object.values(S.projects).map(p=>parseInt(p.nr,10)).filter(n=>isFinite(n));
-  if(ns.length)return String(Math.max(...ns)+1);const d=new Date();return d.getFullYear()+'01'}
-function newProject(){const id='p'+uid();S.projects[id]={nr:nextNr(),titel:'Neuer Auftrag',status:'angebot',name:'',strasse:'',ort:'',telefon:'',kontrolleur:'',unternehmen:'',rates:{},created:new Date().toISOString()};
+function openProject(id){const same=id===S.pid;S.pid=id;S.view='proj';S.headOpen=false;S.armed=null;if(!same)S.sub={};remember();if(!same||!unsubSheets)subscribeSheets();render();window.scrollTo(0,0)}
+
+/* ---------- Unterseiten ---------- */
+function newSubSheet(t,id,fields){const k=t.id+'~'+id;S.sheets[k]={project:S.pid,page:k,rows:[],notes:'',fields:fields||{},checks:{}};return k}
+function subAdd(t){const m=getSheet(t.id);const id=uid();const n=subsOf(t).length+1;const f0=(t.fields||[])[0];
+  m.subs=[...(m.subs||[]),id];const k=newSubSheet(t,id,f0?{[f0]:(t.subPrefix||'UV')+n}:{});
+  if(!f0)S.sheets[k].name=(t.subPrefix||'UV')+n;
+  saveSheet(t.id);saveSheet(k);S.sub[t.id]=id;renderMain();
+  const inp=$('#main .fgrid input');if(inp){inp.focus();inp.select()}}
+function subDup(t,cur=skey(t)){const src=getSheet(cur);const m=getSheet(t.id);const id=uid();const f0=(t.fields||[])[0];
+  const subs=[...(m.subs||[])];const ci=cur===t.id?-1:subs.indexOf(cur.split('~')[1]);subs.splice(ci+1,0,id);m.subs=subs;
+  const k=newSubSheet(t,id,clone(src.fields||{}));const d=S.sheets[k];
+  d.rows=(src.rows||[]).map(r=>({id:uid(),c:clone(r.c)}));d.notes=src.notes||'';d.checks=clone(src.checks||{});
+  const lbl=subLabel(t,cur,Math.max(0,ci+1))+' (Kopie)';if(f0)d.fields[f0]=lbl;else d.name=lbl;
+  saveSheet(t.id);saveSheet(k);S.sub[t.id]=id;renderMain();toast(`„${lbl}“ angelegt`)}
+function subDel(t,k){const m=getSheet(t.id);const i=subsOf(t).findIndex(s=>s.key===k);const lbl=subLabel(t,k,i);
+  if(k===t.id){/* erstes Blatt entfernen: das nächste rückt an seine Stelle */
+    const subs=m.subs||[];if(!subs.length)return;const nk=t.id+'~'+subs[0];const n=getSheet(nk);
+    Object.assign(m,{rows:n.rows||[],notes:n.notes||'',fields:clone(n.fields||{}),checks:clone(n.checks||{}),name:n.name,spk:n.spk,subs:subs.slice(1)});k=nk}
+  else m.subs=(m.subs||[]).filter(x=>x!==k.split('~')[1]);
+  const sid=sheetId(S.pid,k);clearTimeout(timers['s:'+sid]);delete timers['s:'+sid];delete S.sheets[k];
+  saveSheet(t.id);queue('s:'+sid,()=>B.delSheet(sid),0);S.sub[t.id]='';renderMain();toast(`„${lbl}“ entfernt`)}
+function subMove(t,id,d){const m=getSheet(t.id);const a=[...(m.subs||[])];const i=a.indexOf(id),j=i+d;if(i<0||j<0||j>=a.length)return;
+  [a[i],a[j]]=[a[j],a[i]];m.subs=a;saveSheet(t.id);renderMain()}
+function openSubMenu(btn,t,id){if(!t||!t.multi)return;const subs=subsOf(t);const i=subs.findIndex(s=>s.id===id);if(i<0)return;const k=subs[i].key;const nm=t.subName||'Blatt';
+  openMenu(btn,[
+    {label:'Umbenennen',run:()=>{S.sub[t.id]=id;renderMain();const inp=$('#main .fgrid input');if(inp){inp.focus();inp.select()}else toast('Name im ersten Feld oben eintragen')}},
+    {label:nm+' duplizieren',run:()=>subDup(t,k)},
+    {label:'Drucken',run:()=>{S.sub[t.id]=id;renderMain();printPages([{t,key:k}])}},
+    '-',
+    {label:'← Nach links',disabled:i<=1,run:()=>subMove(t,id,-1)},
+    {label:'Nach rechts →',disabled:i<1||i>=subs.length-1,run:()=>subMove(t,id,1)},
+    '-',
+    {label:nm+' entfernen',danger:true,disabled:subs.length<2,confirm:'Mit allen Zeilen entfernen?',run:()=>subDel(t,k)}])}
+
+/* ---------- Seiten-Menü (drei Punkte am Reiter) ---------- */
+function closeMenu(){const m=$('#menu');if(m)m.remove()}
+function openMenu(anchor,items){closeMenu();const m=document.createElement('div');m.className='menu';m.id='menu';m.setAttribute('role','menu');
+  m.innerHTML=items.map((it,i)=>it==='-'?'<hr>':`<button role="menuitem" data-mi="${i}" class="${it.danger?'danger':''}"${it.disabled?' disabled':''}>${esc(it.label)}</button>`).join('');
+  m.addEventListener('click',e=>{const b=e.target.closest('[data-mi]');if(!b||b.disabled)return;const it=items[+b.dataset.mi];
+    if(it.confirm&&!b.classList.contains('armed')){b.classList.add('armed');b.textContent=it.confirm;return}
+    closeMenu();it.run()});
+  document.body.appendChild(m);const r=anchor.getBoundingClientRect();
+  m.style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-m.offsetHeight-8))+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';
+  const f=m.querySelector('button:not(:disabled)');if(f)f.focus({preventScroll:true})}
+document.addEventListener('pointerdown',e=>{const m=$('#menu');if(m&&!m.contains(e.target))closeMenu()},true);
+window.addEventListener('resize',closeMenu);
+function openTabMenu(btn,id){const pages=cfg().pages;const t=tplById(id);if(!t)return;const i=pages.indexOf(t);
+  openMenu(btn,[
+    {label:'Seite duplizieren',run:()=>dupPage(id)},
+    {label:'Umbenennen / Spalten anpassen …',run:()=>openTplEditor(id)},
+    {label:'Drucken',run:()=>{S.page=id;remember();renderMain();printPages(printList([id],false))}},
+    '-',
+    {label:'← Nach links',disabled:i<=0,run:()=>movePage(id,-1)},
+    {label:'Nach rechts →',disabled:i>=pages.length-1,run:()=>movePage(id,1)},
+    '-',
+    {label:'Seite entfernen',danger:true,confirm:'In allen Aufträgen entfernen?',run:()=>delPage(id)}])}
+function dupPage(id){ensureCfg();const pages=cfg().pages;const t=tplById(id);const i=pages.indexOf(t);
+  const n=clone(t);n.id='pg'+uid();n.name=t.name+' (Kopie)';n.xl=[];if(n.kind==='notiz')n.text=t.text||'';
+  pages.splice(i+1,0,n);saveCfg();S.page=n.id;remember();renderMain();toast(`Seite „${n.name}“ in allen Aufträgen angelegt`)}
+function movePage(id,d){ensureCfg();const pages=cfg().pages;const i=pages.findIndex(p=>p.id===id);const j=i+d;if(i<0||j<0||j>=pages.length)return;
+  [pages[i],pages[j]]=[pages[j],pages[i]];saveCfg();renderMain()}
+function delPage(id){ensureCfg();const pages=cfg().pages;const i=pages.findIndex(p=>p.id===id);if(i<0)return;const n=pages[i].name;
+  pages.splice(i,1);saveCfg();renderMain();toast(`Seite „${n}“ entfernt`)}
+/* Auftrags-Nr.: Jahreszahl + zweistellig fortlaufend, z. B. 202601, 202602 … (ab 100 dreistellig) */
+function nextNr(){const y=String(new Date().getFullYear());
+  const ns=Object.values(S.projects).map(p=>String(p.nr||'').trim()).filter(n=>/^\d+$/.test(n)&&n.length>4&&n.startsWith(y)).map(n=>parseInt(n.slice(4),10)).filter(n=>isFinite(n));
+  return y+String((ns.length?Math.max(...ns):0)+1).padStart(2,'0')}
+function newProject(){const id='p'+uid();S.projects[id]={nr:nextNr(),titel:'Neuer Auftrag',status:'angebot',name:'',strasse:'',ort:'',telefon:'',email:'',kontrolleur:'',unternehmen:'',rates:{},created:new Date().toISOString()};
   saveProject(id);openProject(id);S.headOpen=true;renderMain();const el=$('#h-titel');if(el){el.focus();el.select()}}
 async function deleteProject(id){
   const name=S.projects[id]&&(S.projects[id].titel||S.projects[id].nr);
@@ -706,9 +1190,11 @@ async function deleteProject(id){
 
 /* ---------- Seiten anpassen ---------- */
 function openModal(fn,kind){S.modalRender=fn;S.modalKind=kind;$('#modal').hidden=false;fn()}
-function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML='';S.modalRender=null;S.armed=null;renderMain()}
+function closeModal(){if(S.modalKind==='dimp'&&S.dimp&&!S.dimp.running)S.dimp=null;$('#modal').hidden=true;$('#modal').innerHTML='';S.modalRender=null;S.armed=null;renderMain()}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if($('#menu')){closeMenu();return}if(!$('#modal').hidden)closeModal();return}
+  if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('tcard')){e.preventDefault();openTodo(e.target.dataset.todo)}});
 
 function openTplEditor(pid,focusCol){ensureCfg();S.editTpl=pid;openModal(()=>{renderTplEditor(focusCol);focusCol=null},'tpl')}
 function renderTplEditor(focusCol){
@@ -722,6 +1208,11 @@ function renderTplEditor(focusCol){
    <header><h3>Seite anpassen</h3><button class="btn" data-m="close">Fertig</button></header>
    <p class="banner">Änderungen gelten für alle Aufträge. Daten in den Aufträgen bleiben erhalten.</p>
    <label class="fld"><span>Name der Seite</span><input type="text" id="t-name" data-t="name" value="${esc(t.name)}"></label>
+   <label class="fld"><span>Überschrift im Druck</span><input type="text" id="t-ptitle" data-t="printTitle" value="${esc(t.printTitle||'')}" placeholder="${esc(t.name)}"></label>
+   ${(()=>{const kids=childrenOf(t);const opts=pages.filter(p=>p.id!==t.id&&!p.parent);
+     return kids.length?`<p class="hint">Unterpunkte dieser Seite: ${kids.map(k=>esc(k.name)).join(', ')}</p>`:`<label class="fld"><span>Anzeigen als</span><select id="t-parent" data-t="parent"><option value="">Eigener Reiter</option>${opts.map(o=>`<option value="${o.id}"${t.parent===o.id?' selected':''}>Unterpunkt von ${esc(o.name)}</option>`).join('')}</select></label>`})()}
+   ${t.kind==='tabelle'&&!t.source?`<div class="checks"><label class="${t.multi?'on':''}"><input type="checkbox" id="t-multi" data-t="multi"${t.multi?' checked':''}> Unterreiter: mehrere Blätter dieser Art pro Auftrag (z. B. UV1, UV2, …)</label></div>
+   ${t.multi?`<label class="fld"><span>Name für ein Unterblatt</span><input type="text" id="t-subname" data-t="subName" value="${esc(t.subName||'')}" placeholder="Unterverteilung"></label>`:''}`:''}
    ${t.kind==='notiz'?`<label class="fld"><span>Text (für alle Aufträge gleich)</span><textarea id="t-text" data-t="text" style="min-height:300px;font-family:var(--f-mono)">${esc(t.text||'')}</textarea></label>`:`
    ${t.source?`<label class="fld"><span>Zeilen kommen aus</span><select id="t-source" data-t="source">${others.filter(o=>!o.source).map(o=>`<option value="${o.id}"${o.id===t.source?' selected':''}>${esc(o.name)}</option>`).join('')}</select></label>`:''}
    <h4>Spalten</h4><div class="cols">${t.cols.map((c,i)=>`<div class="colrow">
@@ -731,7 +1222,8 @@ function renderTplEditor(focusCol){
      <div class="btns"><button data-m="up" data-ci="${i}" aria-label="nach links"${i?'':' disabled'}>↑</button><button data-m="down" data-ci="${i}" aria-label="nach rechts"${i<t.cols.length-1?'':' disabled'}>↓</button><button data-m="delcol" data-ci="${i}" aria-label="Spalte entfernen">×</button></div>
      ${(c.type==='zahl'||c.type==='euro'||c.type==='auswahl'||c.type==='ref'||c.type==='text')?`<div class="extra">
        ${c.type==='zahl'||c.type==='euro'?`<label><input type="checkbox" id="tc-s-${c.id}" data-ci="${i}" data-tc="sum"${c.sum?' checked':''}> Summe anzeigen</label>`:''}
-       ${c.type==='text'?`<label><input type="checkbox" id="tc-m-${c.id}" data-ci="${i}" data-tc="code"${c.code?' checked':''}> Kennzeichen-Schrift (z. B. 1F1)</label>`:''}
+       ${c.type==='text'?`<label><input type="checkbox" id="tc-m-${c.id}" data-ci="${i}" data-tc="code"${c.code?' checked':''}> Kennzeichen-Schrift (z. B. 1F1)</label>
+         <input type="text" id="tc-g-${c.id}" data-ci="${i}" data-tc="sugg" value="${esc(c.sugg||'')}" placeholder="Vorauswahl, durch ; getrennt (z. B. NYM-J 3x1,5 mm²; NYM-J 5x2,5 mm²)" aria-label="Vorauswahl">`:''}
        ${c.type==='auswahl'?`<input type="text" id="tc-o-${c.id}" data-ci="${i}" data-tc="opts" value="${esc(c.opts||'')}" placeholder="Optionen, durch Komma getrennt (z. B. B10, B16, C16)">`:''}
        ${c.type==='ref'?`Wert aus Spalte <select id="tc-r-${c.id}" data-ci="${i}" data-tc="ref">${srcCols.map(s=>`<option value="${s.id}"${s.id===c.ref?' selected':''}>${esc(s.label)}</option>`).join('')}</select>`:''}
      </div>`:''}</div>`).join('')}</div>
@@ -759,6 +1251,7 @@ $('#modal').addEventListener('input',e=>{const el=e.target;if(!S.editTpl)return;
     if(k==='fields'||k==='checks')t[k]=v.split('\n').map(s=>s.trim()).filter(Boolean);
     else if(k==='xl')t.xl=v.split(',').map(s=>s.trim()).filter(Boolean);
     else if(k==='persons')t.persons=v.split('\n').map(l=>{const m=l.split('=');return{name:m[0].trim(),rate:num(m[1])}}).filter(p=>p.name);
+    else if(el.type==='checkbox'){t[k]=el.checked;if(k==='multi'&&t.multi&&!t.subName)t.subName='Unterblatt';saveCfg();renderMain();renderTplEditor();return}
     else t[k]=v;
   } else return;
   saveCfg();clearTimeout(S.tplT);S.tplT=setTimeout(renderMain,250);
@@ -768,6 +1261,8 @@ $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if
   if(m==='close'){closeModal();return}
   if(S.modalKind==='add')return handleAddPageClick(b,m);
   if(S.modalKind==='imp')return handleImportClick(m);
+  if(S.modalKind==='dimp')return handleDirImportClick(b,m);
+  if(S.modalKind==='todo')return handleTodoClick(b,m);
   if(S.modalKind!=='tpl')return;
   const t=tplById(S.editTpl);const pages=cfg().pages;const i=+b.dataset.ci;const idx=pages.indexOf(t);
   if(m!=='deltpl')S.armed=null;
@@ -835,6 +1330,8 @@ function parseHead(g){
   const h={};const L=(re,key)=>{const p=findCell(g,re);if(!p)return null;const r=rightOf(g,p.R,p.C);if(r)h[key]=String(r.v).trim();return r&&{...p,c:r.c}};
   L(/^auftrags\s*nr/i,'nr');const n=L(/^name\s*:?$/i,'name');L(/^stra(ss|ß)e\s*:?$/i,'strasse');L(/^plz/i,'ort');
   if(n){const t=rightOf(g,n.R,n.c);if(t&&/[\d\s\/+-]{6,}/.test(String(t.v)))h.telefon=String(t.v).trim()}
+  L(/^e-?mail\s*:?$/i,'email');
+  if(!h.email){for(let R=0;R<Math.min(g.rows,12)&&!h.email;R++)for(let C=0;C<g.cols;C++){const v=String(g.get(R,C));const m=v.match(/[\w.+-]+@[\w-]+\.[\w.-]+/);if(m){h.email=m[0];break}}}
   return h;
 }
 function parseTable(g,t){
@@ -888,6 +1385,17 @@ function parseWorkbook(wb,fname){
   const used=new Set();
   for(const t of pages){if(t.kind==='notiz')continue;
     const names=(t.xl&&t.xl.length?t.xl:[t.name]).map(norm);
+    if(t.multi){
+      /* Alle passenden Blätter (UV1, UV2, UV10 …) werden Unterreiter */
+      const bases=[...new Set(names.map(n=>n.replace(/\d+$/,'')).filter(Boolean))].map(b=>new RegExp('^'+b.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\d+$'));
+      const sns=wb.SheetNames.filter(n=>!used.has(n)&&(names.includes(norm(n))||bases.some(re=>re.test(norm(n)))));
+      if(!sns.length)continue;const subIds=[];const f0=(t.fields||[])[0];
+      sns.forEach((sn,i)=>{used.add(sn);const g=sheetGrid(wb.Sheets[sn]);const tab=parseTable(g,t);const ex=parseExtras(g,t,tab?tab.hr:20);
+        if(f0&&!ex.fields[f0])ex.fields[f0]=sn.trim();
+        const d={rows:tab?tab.rows:[],notes:ex.notes,fields:ex.fields,checks:ex.checks};
+        let key=t.id;if(i){const id=uid();subIds.push(id);key=t.id+'~'+id}
+        res.sheets[key]=d;res.summary.push([t.name+(sns.length>1?' · '+(ex.fields[f0]||sn):''),sn,tab?tab.rows.length+' Zeilen':'keine Überschriftenzeile gefunden'])});
+      res.sheets[t.id].subs=subIds;continue}
     const sn=wb.SheetNames.find(n=>!used.has(n)&&names.includes(norm(n)));if(!sn)continue;used.add(sn);
     const g=sheetGrid(wb.Sheets[sn]);
     if(t.kind==='stunden'){const r=parseStunden(g,t);res.sheets[t.id]={rows:r.rows,notes:'',fields:{},checks:{}};Object.assign(res.rates,r.rates);res.summary.push([t.name,sn,r.rows.length+' Einträge']);continue}
@@ -898,8 +1406,9 @@ function parseWorkbook(wb,fname){
   }
   pages.filter(t=>t.kind==='notiz').forEach(t=>{const sn=wb.SheetNames.find(n=>(t.xl||[t.name]).map(norm).includes(norm(n)));if(sn)used.add(sn)});
   res.unmatched=wb.SheetNames.filter(n=>!used.has(n));
-  const m=String(fname).match(/^(\d{4,})\s*[-–]?\s*(.*?)\s*(projekt(ü|ue)bersicht)?\.xls[xm]?$/i);
-  res.head.titel=(m&&m[2]&&m[2].trim())||res.head.name||String(fname).replace(/\.xls[xm]?$/i,'');
+  const m=String(fname).normalize('NFC').match(/^(\d{4,})\s*[-–]?\s*(.*?)\.xls[xm]?$/i);
+  const ft=m?m[2].replace(/projekt(ü|ue)bersicht/i,'').replace(/^[\s\-–]+|[\s\-–]+$/g,''):'';
+  res.head.titel=ft||res.head.name||String(fname).replace(/\.xls[xm]?$/i,'');
   if(!res.head.nr&&m)res.head.nr=m[1];
   const ex=Object.entries(S.projects).find(([id,p])=>res.head.nr&&String(p.nr)===String(res.head.nr));
   res.existing=ex?ex[0]:null;res.mode=ex?'replace':'new';
@@ -916,6 +1425,7 @@ function renderImport(){const r=S.imp;const h=r.head;
     <label class="fld"><span>Straße</span><input type="text" id="im-strasse" data-im="strasse" value="${esc(h.strasse||'')}"></label>
     <label class="fld"><span>PLZ, Ort</span><input type="text" id="im-ort" data-im="ort" value="${esc(h.ort||'')}"></label>
     <label class="fld"><span>Telefon</span><input type="text" id="im-telefon" data-im="telefon" value="${esc(h.telefon||'')}"></label>
+    <label class="fld"><span>E-Mail</span><input type="email" id="im-email" data-im="email" value="${esc(h.email||'')}"></label>
    </div>
    <h4>Erkannte Seiten</h4>
    <ul class="imp-list">${r.summary.map(([a,b,c])=>`<li><b>${esc(a)}</b> ← Blatt „${esc(b)}“: ${esc(c)}</li>`).join('')||'<li>Keine passenden Blätter gefunden.</li>'}</ul>
@@ -926,29 +1436,116 @@ function renderImport(){const r=S.imp;const h=r.head;
    <div class="row-end"><button class="btn pri" data-m="doimport">Importieren</button></div></div>`;
 }
 $('#modal').addEventListener('input',e=>{const el=e.target;if(!el.dataset.im||!S.imp)return;if(el.dataset.im==='mode')S.imp.mode=el.value;else S.imp.head[el.dataset.im]=el.value});
-async function handleImportClick(m){if(m!=='doimport')return;const r=S.imp;
-  const id=r.mode==='replace'&&r.existing?r.existing:'p'+uid();
-  const old=S.projects[id]||{};
+/* Schreibt einen gelesenen Auftrag (Kopf + Seiten) in die Datenbank */
+async function writeImport(r,id,extra={}){
+  const old=S.projects[id]||{};const isOld=!!S.projects[id];
   const p=Object.assign({status:'arbeit',kontrolleur:'',unternehmen:'',created:new Date().toISOString()},old,
-    {nr:r.head.nr||'',titel:r.head.titel||'',name:r.head.name||'',strasse:r.head.strasse||'',ort:r.head.ort||'',telefon:r.head.telefon||old.telefon||''});
+    {nr:r.head.nr||'',titel:r.head.titel||'',name:r.head.name||'',strasse:r.head.strasse||'',ort:r.head.ort||'',telefon:r.head.telefon||old.telefon||'',email:r.head.email||old.email||''},extra);
   p.rates=Object.assign({},old.rates||{},r.rates);
   S.projects[id]=p;
+  await B.setProject(id,clone(p));
+  if(isOld){/* alte Unterblätter entfernen, die in der neuen Datei nicht mehr vorkommen */
+    const ex=await B.listSheets(id);
+    for(const sid of ex){const pg=sid.slice(id.length+2);if(pg.includes('~')&&!(pg in r.sheets)&&(pg.split('~')[0] in r.sheets))await B.delSheet(sid)}}
+  for(const [pg,sh] of Object.entries(r.sheets)){const d=Object.assign({project:id,page:pg},sh);await B.setSheet(sheetId(id,pg),d)}
+  if(id===S.pid)subscribeSheets();
+  return p;
+}
+async function handleImportClick(m){if(m!=='doimport')return;const r=S.imp;
+  const id=r.mode==='replace'&&r.existing?r.existing:'p'+uid();
   const btn=$('[data-m="doimport"]');if(btn){btn.disabled=true;btn.textContent='Importiert …'}
-  S.importing=true;
-  try{inflight++;updSync();
-    await B.setProject(id,clone(p));
-    for(const [pg,sh] of Object.entries(r.sheets)){const d=Object.assign({project:id,page:pg},sh);await B.setSheet(sheetId(id,pg),d)}
-  }catch(e){toast('Import fehlgeschlagen: '+(e.message||e.code))}finally{inflight--;S.importing=false;updSync()}
-  S.imp=null;$('#modal').hidden=true;S.modalRender=null;openProject(id);toast(`Auftrag ${p.nr} importiert`);
+  S.importing=true;let p=null;
+  try{inflight++;updSync();p=await writeImport(r,id)}
+  catch(e){toast('Import fehlgeschlagen: '+(e.message||e.code))}finally{inflight--;S.importing=false;updSync()}
+  S.imp=null;$('#modal').hidden=true;S.modalRender=null;openProject(id);if(p)toast(`Auftrag ${p.nr} importiert`);
+}
+
+/* ---------- Ordner-Import: alle Projektordner auf einmal ---------- */
+$('#xldir').addEventListener('change',e=>importDirFiles([...e.target.files]));
+async function importDirFiles(files){if(!files.length)return;
+  const groups=groupProjectFiles(files);
+  if(!groups.length){toast('In diesem Ordner wurde keine „Projektübersicht“-Excel-Datei gefunden.');return}
+  try{await loadXlsx()}catch(err){toast(err.message);return}
+  const root=((files[0].webkitRelativePath||'').split('/')[0])||'Ordner';
+  const D=S.dimp={root,items:[],total:groups.length,done:0,dup:'skip',running:false};openModal(renderDirImport,'dimp');
+  for(const g of groups){let r;if(S.dimp!==D)return;
+    try{const buf=await g.file.arrayBuffer();const wb=XLSX.read(buf,{cellFormula:true,cellDates:false});r=parseWorkbook(wb,g.file.name);applyFolderInfo(r,g);r.sel=true}
+    catch(err){r={fname:g.file.name,path:g.path,err:err.message||String(err),head:{},sheets:{},summary:[],rates:{},sel:false}}
+    if(S.dimp!==D)return;D.items.push(r);D.done++;if(S.modalKind==='dimp'&&!$('#modal').hidden)renderDirImport()}
+}
+/* Pro Projektordner die passende Datei wählen: möglichst weit oben im Ordner, Name beginnt mit der Nummer, neueste zuerst */
+function groupProjectFiles(files){
+  const map=new Map();
+  for(const f of files){const name=f.name.normalize('NFC');
+    if(!/\.xls[xm]$/i.test(name)||/^~\$/.test(name)||!/projekt\s*(ü|ue|u)bersicht/i.test(name))continue;
+    const segs=(f.webkitRelativePath||name).normalize('NFC').split('/');const root=segs.length>1?segs.shift():'';
+    let arch=false;if(segs.length>1&&/^archiv/i.test(segs[0])){arch=true;segs.shift()}
+    const folder=segs.length>1?segs[0]:(/^\d{4,}/.test(root)?root:'');
+    const key=(arch?'Archiv/':'')+(segs.length>1?segs[0]:name);
+    const score=[segs.length,/^\d/.test(name)?0:1,/messung/i.test(name)?1:0,-f.lastModified];
+    const cur=map.get(key);if(!cur||cmpArr(score,cur.score)<0)map.set(key,{key,file:f,folder,arch,score,path:(arch?'Archiv/':'')+segs.join('/')})}
+  return [...map.values()].sort((a,b)=>b.folder.localeCompare(a.folder,'de',{numeric:true})||a.key.localeCompare(b.key,'de'));
+}
+/* Ordnername „202604 - Vanessa Wohnhaus -“ → Nr. und Titel; „… - X“ oder Ordner „Archiv“ → abgeschlossen */
+function applyFolderInfo(r,g){
+  let s=g.folder.trim();const xDone=/(^|\s)-\s*x\s*$/i.test(s);
+  s=s.replace(/\s*-\s*x\s*$/i,'').replace(/\s*-\s*$/,'');
+  const m=s.match(/^(\d{4,})(?:\s*[-–]\s*(.*))?$/);
+  const fnr=m?m[1]:'',ftitle=m&&m[2]?m[2].trim():(m?'':s);
+  if(fnr.length>=6)r.head.nr=fnr;else if(!r.head.nr&&fnr)r.head.nr=fnr;
+  if(ftitle)r.head.titel=ftitle;
+  r.status=g.arch||xDone?'fertig':'arbeit';r.src=g.key;r.path=g.path;
+  const bySrc=Object.entries(S.projects).find(([id,p])=>p.src===g.key);
+  const byNr=String(r.head.nr||'').length>=6?Object.entries(S.projects).filter(([id,p])=>String(p.nr)===String(r.head.nr)):[];
+  r.existing=bySrc?bySrc[0]:byNr.length===1?byNr[0][0]:null;
+}
+function renderDirImport(){const d=S.dimp;if(!d)return;const ready=d.done>=d.total;
+  const items=d.items;const nNew=items.filter(r=>!r.err&&!r.existing).length,nEx=items.filter(r=>!r.err&&r.existing).length;
+  const willDo=items.filter(r=>r.sel&&!r.err&&(!r.existing||d.dup==='update')).length;
+  const sy=$('#modal .panel')?$('#modal .panel').scrollTop:0;
+  $('#modal').innerHTML=`<div class="panel" role="dialog" aria-label="Ordner-Import">
+   <header><h3>Ordner-Import</h3><button class="btn" data-m="close">${d.running?'Schließen':'Abbrechen'}</button></header>
+   <p class="hint">Ordner <b>${esc(d.root)}</b>: ${d.total} Projektübersicht${d.total===1?'':'en'} gefunden (je Projektordner eine). ${ready?'':`Lese ${d.done} von ${d.total} …`}</p>
+   ${ready?`<p class="banner">${nNew} neu${nEx?`, ${nEx} schon vorhanden`:''}. Ordner mit „- X“ am Ende oder im Ordner „Archiv“ werden als <b>Abgeschlossen</b> angelegt.</p>`:''}
+   ${nEx?`<div class="choice"><label><input type="radio" name="dup" value="skip" data-di-dup${d.dup==='skip'?' checked':''}><div><b>Vorhandene Aufträge überspringen</b><small>Nichts wird überschrieben.</small></div></label>
+     <label><input type="radio" name="dup" value="update" data-di-dup${d.dup==='update'?' checked':''}><div><b>Vorhandene Aufträge aktualisieren</b><small>Kopf und erkannte Seiten werden aus der Excel-Datei ersetzt.</small></div></label></div>`:''}
+   <div class="row-end"><button class="btn sm" data-m="diall">Alle auswählen</button><button class="btn sm" data-m="dinone">Keine</button></div>
+   <table class="dimp"><thead><tr><th></th><th>Nr.</th><th>Projekt</th><th>Status</th></tr></thead><tbody>
+   ${items.map((r,i)=>`<tr class="${r.sel&&!(r.existing&&d.dup==='skip')?'':'off'}"><td><input type="checkbox" data-di="${i}" aria-label="Importieren"${r.sel?' checked':''}${r.err?' disabled':''}></td>
+     <td class="mono">${esc(r.head.nr||'')}</td>
+     <td>${esc(r.head.titel||r.fname)}${r.existing?' <span class="tag">schon vorhanden</span>':''}${r.err?` <span class="tag err">Fehler: ${esc(r.err)}</span>`:''}<small>${esc(r.path||r.fname)}</small></td>
+     <td>${r.err?'':`<select data-dist="${i}" aria-label="Status">${STATUS.map(([v,t])=>`<option value="${v}"${r.status===v?' selected':''}>${t}</option>`).join('')}</select>`}</td></tr>`).join('')}
+   </tbody></table>
+   <div class="row-end"><button class="btn pri" data-m="dodir"${!ready||!willDo||d.running?' disabled':''}>${d.running?esc(d.running):`${willDo} Auftr${willDo===1?'ag':'äge'} importieren`}</button></div></div>`;
+  const pn=$('#modal .panel');if(pn)pn.scrollTop=sy;
+}
+$('#modal').addEventListener('change',e=>{const el=e.target;const d=S.dimp;if(!d||S.modalKind!=='dimp')return;
+  if(el.dataset.di!=null)d.items[+el.dataset.di].sel=el.checked;
+  else if(el.dataset.dist!=null)d.items[+el.dataset.dist].status=el.value;
+  else if(el.hasAttribute('data-di-dup'))d.dup=el.value;else return;
+  renderDirImport()});
+async function handleDirImportClick(b,m){const d=S.dimp;if(!d||d.running)return;
+  if(m==='diall'||m==='dinone'){d.items.forEach(r=>{if(!r.err)r.sel=m==='diall'});renderDirImport();return}
+  if(m!=='dodir')return;
+  const todo=d.items.filter(r=>r.sel&&!r.err&&(!r.existing||d.dup==='update'));
+  let ok=0,fail=0;S.importing=true;inflight++;updSync();
+  for(const r of todo){d.running=`Importiere ${ok+fail+1} von ${todo.length} …`;renderDirImport();
+    try{const id=r.existing||'p'+uid();await writeImport(r,id,{status:r.status,src:r.src});ok++}
+    catch(e){fail++;r.err=e.message||e.code||String(e)}}
+  inflight--;S.importing=false;updSync();
+  const skipped=d.items.filter(r=>r.sel&&r.existing&&d.dup==='skip').length;
+  S.dimp=null;$('#modal').hidden=true;$('#modal').innerHTML='';S.modalRender=null;render();
+  toast(`${ok} Aufträge importiert${skipped?`, ${skipped} übersprungen`:''}${fail?`, ${fail} fehlgeschlagen`:''}`);
 }
 
 async function exportXlsx(){
   const p=proj();if(!p)return;
   try{await loadXlsx()}catch(e){toast(e.message);return}
   const wb=XLSX.utils.book_new();const usedNames=new Set();
-  const headRows=t=>[[t.name,'','Auftrags Nr.',p.nr||''],['Auftraggeber:',p.name||''],['Straße:',p.strasse||''],['PLZ, Ort:',p.ort||''],...(p.telefon?[['Telefon:',p.telefon]]:[]),[]];
-  for(const t of cfg().pages){
-    const sh=S.sheets[t.id]||{rows:[],fields:{},checks:{},notes:''};let aoa=headRows(t);
+  const headRows=t=>[[t.name,'','Auftrags Nr.',p.nr||''],['Auftraggeber:',p.name||''],['Straße:',p.strasse||''],['PLZ, Ort:',p.ort||''],...(p.telefon?[['Telefon:',p.telefon]]:[]),...(p.email?[['E-Mail:',p.email]]:[]),[]];
+  const parts=[];cfg().pages.forEach(t=>subsOf(t).forEach((s,i)=>parts.push({t,key:s.key,name:t.multi?subLabel(t,s.key,i):t.name})));
+  for(const {t,key,name} of parts){
+    const sh=S.sheets[key]||{rows:[],fields:{},checks:{},notes:''};let aoa=headRows(t);
     if(t.kind==='notiz'){aoa=[[t.name],[],...String(t.text||'').split('\n').map(l=>[l])]}
     else{
       (t.fields||[]).forEach(f=>aoa.push([f+':',sh.fields&&sh.fields[f]||'']));
@@ -963,7 +1560,7 @@ async function exportXlsx(){
       if(t.cols.some(c=>c.sum))aoa.push(t.cols.map((c,i)=>c.sum?rows.reduce((a,{r})=>a+num(r.c[c.id]),0):i===0?'Summe':''));
       aoa.push([]);aoa.push(['Datum:','','Elektro-Kontrolleur:',p.kontrolleur||'','Unternehmen:',p.unternehmen||'']);
     }
-    let nm=t.name.replace(/[\[\]:*?\/\\]/g,' ').slice(0,31)||'Seite';let k=2;while(usedNames.has(nm))nm=nm.slice(0,28)+' '+k++;usedNames.add(nm);
+    let nm=name.replace(/[\[\]:*?\/\\]/g,' ').slice(0,31)||'Seite';let k=2;while(usedNames.has(nm))nm=nm.slice(0,28)+' '+k++;usedNames.add(nm);
     const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=(t.cols.length?t.cols:[{w:'xl'}]).map(c=>({wch:{s:9,m:18,l:30,xl:44}[c.w||'m']}));
     XLSX.utils.book_append_sheet(wb,ws,nm);
   }
@@ -974,7 +1571,244 @@ async function exportXlsx(){
   toast('Excel-Datei wird heruntergeladen');
 }
 
-window.__pu={S,LocalStore,parseWorkbook:(wb,n)=>parseWorkbook(wb,n),loadXlsx,openModal,renderImport,handleImportClick};
+/* ---------- Sparkify: Stromkreise hin, Messwerte zurück ----------
+   Sparkify hat keine offene Schnittstelle. Verknüpft wird über
+   1. den Bericht-Link (öffnet den Bericht in Sparkify),
+   2. eine CSV-Datei mit allen Stromkreisen (zum Anlegen in Sparkify),
+   3. den Import eines Messwert-Exports (CSV/Excel): Spalten werden über die Überschrift erkannt, Zeilen über Stromkreis oder Bezeichnung. */
+function spkUrl(v){v=String(v||'').trim();if(!v)return'';if(/^https?:\/\//i.test(v))return v;if(/^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(v))return'https://'+v;return''}
+function download(name,blob){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+function spkExport(t){if(!t||!t.source)return;const p=proj();const sh=getSheet(t.id);
+  const rows=derivedRows(t);if(!rows.length){toast('Keine Stromkreise vorhanden. Erst die '+((tplById(t.source)||{}).name||'Quellseite')+' füllen.');return}
+  const src=tplById(t.source)||{cols:[]};const lab=id=>{const c=t.cols.find(c=>c.ref===id);return c?c.label:id};
+  const q=v=>{v=String(v??'');return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const own=t.cols.filter(c=>c.type!=='ref'&&c.type!=='nr');
+  const head=['Nr.',...t.cols.filter(c=>c.type==='ref').map(c=>c.label),...own.map(c=>c.label)];
+  const lines=[head.map(q).join(';')];
+  rows.forEach((sr,i)=>{const r=sh.rows.find(x=>x.id===sr.id)||{c:{}};
+    lines.push([i+1,...t.cols.filter(c=>c.type==='ref').map(c=>sr.c[c.ref]||''),...own.map(c=>c.type==='haken'?(r.c[c.id]===true?'x':''):(r.c[c.id]??''))].map(q).join(';'))});
+  const info=[['Auftrag',p.nr||''],['Projekt',p.titel||''],['Auftraggeber',p.name||''],['Anschrift',[p.strasse,p.ort].filter(Boolean).join(', ')]];
+  const csv='﻿'+info.map(x=>x.map(q).join(';')).join('\r\n')+'\r\n\r\n'+lines.join('\r\n')+'\r\n';
+  download(`${p.nr||'Auftrag'} Stromkreise Sparkify.csv`,new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  toast(`${rows.length} Stromkreise exportiert`)}
+/* Mögliche Spaltenüberschriften im Export eines Prüfgeräts / von Sparkify */
+const SPK_ALIAS={
+  sk:['stromkreis','stromkreisnr','sk','circuit','circuitno','kreis','bmk','kennzeichnung','betriebsmittelkennzeichnung'],
+  bez:['bezeichnung','beschreibung','description','name','verbraucher','raum'],
+  ri:['ri','riso','rins','isolationswiderstand','isolation','insulationresistance','riso(mω)','ri(ω)'],
+  ik:['ik','ipsc','ipfc','kurzschlussstrom','ikmin','ik(a)'],
+  ircd:['ircd','iδn','idn','ia','auslösestrom','fi-auslösestrom','rcdauslösestrom','ircd(ma)'],
+  urcd:['urcd','ub','uc','berührungsspannung','fehlerspannung','urcd(v)'],
+  trcd:['trcd','ta','auslösezeit','tripzeit','triptime','trcd(ms)'],
+  rlow:['rlow','rpe','rlo','r-low','schutzleiterwiderstand','niederohm','durchgängigkeit','continuity','rlow(ω)'],
+  zs:['zs','zloop','schleifenimpedanz','loopimpedance'],
+  ok:['io','i.o.','ok','ergebnis','bewertung','result','status','bestanden']};
+const spkNorm=s=>String(s??'').toLowerCase().replace(/[\s_:.\-]/g,'').replace(/\(.*?\)/g,'');
+$('#spkfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const t=tplById(S.page);if(!t||!t.source)return;
+  try{await loadXlsx();const buf=await f.arrayBuffer();
+    let wb;if(/\.(csv|txt)$/i.test(f.name)){let txt=new TextDecoder('utf-8').decode(buf);if(txt.includes('�'))txt=new TextDecoder('windows-1252').decode(buf);txt=txt.replace(/^﻿/,'');const l0=txt.split('\n').find(l=>/[;,\t]/.test(l))||'';
+      wb=XLSX.read(txt,Object.assign({type:'string',raw:true},l0.includes(';')?{FS:';'}:l0.includes('\t')?{FS:'\t'}:{}))}
+    else wb=XLSX.read(buf,{cellDates:false});
+    const aoa=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''});
+    toast(spkApply(t,aoa))}
+  catch(err){toast('Import fehlgeschlagen: '+(err.message||err))}});
+function spkApply(t,aoa){
+  /* Überschriftenzeile suchen */
+  const aliasOf=h=>{const n=spkNorm(h);for(const [k,al] of Object.entries(SPK_ALIAS))if(al.some(a=>spkNorm(a)===n))return k;return null};
+  let hr=-1,map={};
+  for(let R=0;R<Math.min(aoa.length,30);R++){const m={};aoa[R].forEach((h,C)=>{const k=aliasOf(h);if(k&&!(k in m))m[k]=C});
+    if(('sk' in m||'bez' in m)&&Object.keys(m).length>=2){hr=R;map=m;break}}
+  if(hr<0)return 'Keine passende Überschriftenzeile gefunden (Stromkreis/Bezeichnung und Messwerte).';
+  const sh=getSheet(t.id);const rows=derivedRows(t);
+  const skCol=t.cols.find(c=>c.type==='ref'&&c.label.toLowerCase().startsWith('strom'));const bzCol=t.cols.find(c=>c.type==='ref'&&c.ref==='bez');
+  const find=rec=>{const sk=spkNorm(rec.sk),bz=spkNorm(rec.bez);
+    return rows.find(sr=>sk&&skCol&&spkNorm(sr.c[skCol.ref])===sk)||rows.find(sr=>bz&&bzCol&&spkNorm(sr.c[bzCol.ref])===bz)||null};
+  let hit=0,miss=0;
+  for(let R=hr+1;R<aoa.length;R++){const line=aoa[R];const rec={};Object.entries(map).forEach(([k,C])=>rec[k]=String(line[C]??'').trim());
+    if(!rec.sk&&!rec.bez)continue;const sr=find(rec);if(!sr){miss++;continue}
+    let r=sh.rows.find(x=>x.id===sr.id);if(!r){r={id:sr.id,c:{}};sh.rows.push(r)}
+    t.cols.forEach(c=>{if(c.type==='ref'||!(c.id in rec))return;const v=rec[c.id];if(v==='')return;
+      if(c.type==='haken')r.c[c.id]=/^(x|ja|ok|i\.?\s*o\.?|bestanden|pass(ed)?|1|true|✓)$/i.test(v);else r.c[c.id]=c.type==='zahl'&&!v.includes(',')?v.replace('.',','):v});
+    hit++}
+  saveSheet(t.id);renderMain();
+  return `${hit} Stromkreise mit Messwerten übernommen${miss?`, ${miss} nicht zugeordnet`:''}.`}
+
+/* ---------- Drucken ---------- */
+function printList(ids,allSubs){const out=[];
+  for(const id of ids){const t=tplById(id);if(!t)continue;
+    if(t.multi){const cur=skey(t);subsOf(t).forEach(s=>{if(allSubs||s.key===cur)out.push({t,key:s.key})})}else out.push({t,key:t.id})}
+  return out}
+async function printPages(list){const p=proj();if(!p||!list.length)return;
+  const el=$('#print');el.innerHTML=list.map(({t,key})=>printSheet(p,t,key)).join('');
+  await Promise.all([...el.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,3000)})));
+  const old=document.title;document.title=[p.nr,p.titel,list.length===1?(list[0].t.printTitle||list[0].t.name):'Projektübersicht'].filter(Boolean).join(' ');
+  window.print();setTimeout(()=>{document.title=old},500)}
+function printSheet(p,t,key){
+  const sh=S.sheets[key]||{rows:[],fields:{},checks:{},notes:''};
+  let title=t.printTitle||t.name;
+  if(t.multi){const i=subsOf(t).findIndex(s=>s.key===key);const lbl=subLabel(t,key,Math.max(0,i));if(lbl&&lbl!==title)title+=' · '+lbl}
+  const fv=f=>String(sh.fields&&sh.fields[f]||'').trim();
+  const bx=on=>`<span class="bx${on?' on':''}">${on?'✓':''}</span>`;
+  const dl=pairs=>`<dl>${pairs.map(([k,v,cls])=>`<dt>${esc(k)}</dt><dd class="${cls||''}">${v?esc(v):'&nbsp;'}</dd>`).join('')}</dl>`;
+  const isProt=!!t.source;
+  /* Formelzeichen (Un, fn, InA) mit tiefgestelltem Index */
+  const lab=f=>/^[UIfP]n[A-Z]{0,2}$/.test(f)?`${esc(f[0])}<sub>${esc(f.slice(1))}</sub>`:esc(f);
+  const cols=t.cols||[];const W={s:1,m:1.7,l:2.6,xl:4};const tw=cols.reduce((a,c)=>a+(W[c.w||'m']||1.7),0)||1;
+  const wide=cols.length>9||tw>17;
+  let h=`<section class="xs${wide?' quer':''}">
+   <header class="ph"><img class="pl" src="${LOGO}" alt="PD Elektrotechnik Riedl">
+    <div class="pt"><div class="pk">${isProt?'Prüfprotokoll':'Projektübersicht'}</div><h1>${esc(title)}</h1><div class="pp">${esc(p.titel||'')}</div></div>
+    <table class="pm"><tr><th>Auftrags-Nr.</th><td class="nrv">${esc(p.nr||'')}</td></tr><tr><th>Datum</th><td>${fmtD(today())}</td></tr>${p.status?`<tr><th>Status</th><td>${esc((STATUS.find(x=>x[0]===p.status)||['',''])[1])}</td></tr>`:''}</table></header>
+   <div class="pband"></div>`;
+  if(t.kind==='notiz')return h+`<div class="xnote">${esc(t.text||'')}</div></section>`;
+  /* Kopfangaben: Auftraggeber und Anlage */
+  h+=`<div class="pinfo"><div class="pbox"><h3>Auftraggeber</h3>${dl([['Name',p.name],['Straße',p.strasse],['PLZ, Ort',p.ort],['Telefon',p.telefon],['E-Mail',p.email]])}</div>
+   <div class="pbox"><h3>${isProt?'Anlage und Prüfer':'Ausführung'}</h3>${dl([['Projekt',p.titel],['Anlagenort',[p.strasse,p.ort].filter(Boolean).join(', ')],[isProt?'Prüfer (Elektrofachkraft)':'Elektro-Kontrolleur',p.kontrolleur],['Unternehmen',p.unternehmen||'PD Elektrotechnik Riedl']])}</div></div>`;
+  /* Prüfgrundlage und Prüfgrund (DIN VDE 0100-600 / DIN VDE 0105-100) */
+  let fields=t.fields||[];
+  if(isProt){const pg=fv('Prüfgrund').toLowerCase();fields=fields.filter(f=>f!=='Prüfgrund'&&f!=='Nächste Prüfung');
+    const art=[['Neuanlage',/neu/],['Erweiterung',/erweit/],['Änderung',/änder|aender/],['Instandsetzung',/instand|repar/],['Wiederholungsprüfung',/wiederhol|wiederkehr|e-?check|dguv/]];
+    h+=`<div class="pbox"><h3>Prüfung nach DIN VDE 0100-600 (Erstprüfung) bzw. DIN VDE 0105-100 (wiederkehrende Prüfung)</h3>
+     <div class="pchk">${art.map(([l,re])=>`<span>${bx(pg&&re.test(pg))}${l}</span>`).join('')}</div></div>`}
+  if(fields.length)h+=`<div class="pbox"><h3>${isProt?'Messgerät und Netz':t.multi?esc(t.subName||'Angaben'):'Angaben'}</h3><div class="pf">${fields.map(f=>`<div><span>${lab(f)}</span><b>${esc(fv(f))||'&nbsp;'}</b></div>`).join('')}</div></div>`;
+  if(t.checks&&t.checks.length)h+=`<div class="pbox"><h3>Besichtigen und Erproben</h3><div class="pchk two">${t.checks.map(c=>`<span>${bx(sh.checks&&sh.checks[c])}${esc(c)}</span>`).join('')}</div></div>`;
+  if(String(sh.notes||'').trim())h+=`<div class="pbox"><h3>Bemerkungen</h3><div class="pnote">${esc(sh.notes)}</div></div>`;
+  if(t.kind==='stunden'){const c=stundenCalc(t);
+    h+=`<table class="xsum"><thead><tr><th>Person</th><th class="r">Stunden</th><th class="r">Satz</th><th class="r">Betrag</th></tr></thead><tbody>
+      ${c.per.filter(x=>x.h).map(x=>`<tr><td>${esc(x.n)}</td><td class="r">${fmtN(x.h)} h</td><td class="r">${fmtE(x.r)}</td><td class="r">${fmtE(x.h*x.r)}</td></tr>`).join('')}
+      <tr><td>Material</td><td colspan="2">${c.mp?esc(c.mp.name)+' + Stundenliste':''}</td><td class="r">${fmtE(c.mat)}</td></tr>
+      <tr class="sum"><td>Summe</td><td class="r">${fmtN(c.per.reduce((a,x)=>a+x.h,0))} h</td><td></td><td class="r">${fmtE(c.lohn+c.mat)}</td></tr></tbody></table>`}
+  /* Tabelle */
+  const rows=t.source?derivedRows(t).map(sr=>({sr,r:sh.rows.find(x=>x.id===sr.id)||{c:{}}})):sh.rows.map(r=>({r}));
+  const al=c=>c.type==='zahl'||c.type==='euro'?'r':c.type==='nr'||c.type==='haken'||c.type==='datum'?'c':'';
+  const pv=(c,r,sr,i)=>{if(c.type==='nr')return i+1;if(c.type==='ref')return esc(sr?sr.c[c.ref]||'':'');const v=r.c[c.id];if(v==null||v==='')return'';
+    if(c.type==='haken')return v===true||v==='x'||v==='X'?'✓':'';if(c.type==='euro')return fmtE(num(v));if(c.type==='datum')return fmtD(v);return esc(v)};
+  if(cols.length){
+    h+=`<table class="xt${cols.length>9?' small':''}"><colgroup>${cols.map(c=>`<col style="width:${((W[c.w||'m']||1.7)/tw*100).toFixed(2)}%">`).join('')}</colgroup>
+     <thead><tr>${cols.map(c=>`<th class="${al(c)}">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>`;
+    rows.forEach(({r,sr},i)=>{h+=`<tr>${cols.map(c=>`<td class="${al(c)}${c.code?' code':''}">${pv(c,r,sr,i)}</td>`).join('')}</tr>`});
+    const pad=t.kind==='stunden'?Math.max(3,8-rows.length):t.source?2:Math.max(3,12-rows.length);
+    for(let i=0;i<pad;i++)h+=`<tr class="empty">${cols.map(c=>`<td class="${al(c)}">${c.type==='nr'?rows.length+i+1:''}</td>`).join('')}</tr>`;
+    h+='</tbody>';
+    if(cols.some(c=>c.sum)&&rows.length)h+=`<tfoot><tr class="sum">${cols.map((c,i)=>c.sum?`<td class="r">${c.type==='euro'?fmtE(rows.reduce((a,{r})=>a+num(r.c[c.id]),0)):fmtN(rows.reduce((a,{r})=>a+num(r.c[c.id]),0))}</td>`:`<td>${i===0?'Summe':''}</td>`).join('')}</tr></tfoot>`;
+    h+='</table>'}
+  /* Ergebnis und Unterschrift */
+  if(isProt){const okc=cols.find(c=>c.type==='haken');const all=okc&&rows.length&&rows.every(({r})=>r.c[okc.id]===true);
+    h+=`<div class="pbox res"><h3>Prüfergebnis</h3><div class="pchk">
+      <span>${bx(all)}Keine Mängel festgestellt</span><span>${bx(false)}Mängel festgestellt (siehe Bemerkungen)</span></div>
+      <p>Die geprüfte elektrische Anlage entspricht den anerkannten Regeln der Elektrotechnik (DIN VDE 0100-600). Der Auftraggeber wurde auf die Prüffristen hingewiesen.</p>
+      ${dl([['Nächster Prüftermin',fv('Nächste Prüfung')]])}</div>`}
+  if(isProt||(t.checks&&t.checks.length))h+=`<div class="sig"><div><i></i><span>Ort, Datum</span></div><div><i>${esc(p.kontrolleur||'')}</i><span>Elektrofachkraft (Name, Unterschrift)</span></div><div><i>${esc(p.unternehmen||'')}</i><span>Unternehmen (Stempel)</span></div></div>`;
+  return h+'</section>';
+}
+
+/* ---------- ToDo-Liste (wie Planner: Buckets, Karten zum Abhaken) ---------- */
+const ordOf=t=>t.ord!=null?t.ord:-Date.parse(t.created||0)||0;
+function projLabel(id){const p=S.projects[id];return p?[p.nr,p.titel||p.name].filter(Boolean).join(' '):''}
+function projOptions(sel,emptyLabel){
+  return `<option value="">${emptyLabel}</option>`+Object.entries(S.projects).sort((a,b)=>String(b[1].nr||'').localeCompare(String(a[1].nr||''),'de',{numeric:true}))
+    .filter(([id,p])=>p.status!=='fertig'||id===sel).map(([id,p])=>`<option value="${id}"${id===sel?' selected':''}>${esc(projLabel(id))}</option>`).join('')}
+function todoGroups(){
+  const bks=buckets();const first=bks[0].id;
+  if(S.todoGroup==='auftrag'){
+    const ids=new Set(['']);Object.values(S.todos).forEach(t=>{if(t.pid&&S.projects[t.pid])ids.add(t.pid)});if(S.todoPid)ids.add(S.todoPid);
+    return [...ids].filter(id=>!S.todoPid||id===S.todoPid).sort((a,b)=>!a?1:!b?-1:String(S.projects[b].nr||'').localeCompare(String(S.projects[a].nr||''),'de',{numeric:true}))
+      .map(id=>({id:'p:'+id,name:id?projLabel(id):'Ohne Auftrag',match:t=>(t.pid&&S.projects[t.pid]?t.pid:'')===id,apply:t=>{t.pid=id},fresh:{pid:id,bucket:first}}))}
+  return bks.map(b=>({id:'b:'+b.id,bucket:b,name:b.name,match:t=>(bks.some(x=>x.id===t.bucket)?t.bucket:first)===b.id,apply:t=>{t.bucket=b.id},fresh:{bucket:b.id,pid:S.todoPid||''}}))
+}
+function todoCard(id,t){const late=t.due&&!t.done&&t.due<today();const cl=t.checklist||[];const cd=cl.filter(x=>x.done).length;
+  const showP=S.todoGroup!=='auftrag'&&!S.todoPid&&t.pid&&S.projects[t.pid];
+  return `<div class="tcard${t.done?' done':''}${t.prio?' p-'+t.prio:''}" draggable="true" data-act="topen" data-id="${id}" data-todo="${id}" tabindex="0" role="button" aria-label="${esc(t.title||'Aufgabe')}">
+    <input type="checkbox" class="tchk" data-tchk="${id}"${t.done?' checked':''} aria-label="Erledigt" title="${t.done?'Wieder öffnen':'Als erledigt markieren'}">
+    <span class="tt">${esc(t.title||'Ohne Titel')}</span>
+    <span class="tm">${showP?`<span class="pr">${esc(projLabel(t.pid))}</span>`:''}${t.due?`<span class="${late?'late':''}">${late?'überfällig ':'fällig '}${fmtD(t.due)}</span>`:''}${t.who?`<span>${esc(t.who)}</span>`:''}${cl.length?`<span>☑ ${cd}/${cl.length}</span>`:''}${t.prio?`<span>${esc((PRIOS.find(x=>x[0]===t.prio)||['',''])[1])}</span>`:''}</span></div>`}
+function boardHtml(){
+  const all=Object.entries(S.todos).filter(([id,t])=>!S.todoPid||t.pid===S.todoPid);
+  const groups=todoGroups();const nOpen=all.filter(([id,t])=>!t.done).length;
+  return `<div class="board-head"><button class="btn sm ghost mobile-only" data-act="back">‹ Aufträge</button><h1>ToDo-Liste</h1><span class="meta">${nOpen} offen${S.todoPid?' · '+esc(projLabel(S.todoPid)):''}</span>
+    <div class="sp"><select id="todo-pid" aria-label="Nach Auftrag filtern">${projOptions(S.todoPid,'Alle Aufträge')}</select>
+    <select id="todo-group" aria-label="Gruppieren"><option value="bucket"${S.todoGroup!=='auftrag'?' selected':''}>Gruppiert nach Bucket</option><option value="auftrag"${S.todoGroup==='auftrag'?' selected':''}>Gruppiert nach Auftrag</option></select></div></div>
+   <div class="board">${groups.map(g=>{const ts=all.filter(([id,t])=>g.match(t));
+     const open=ts.filter(([id,t])=>!t.done).sort((a,b)=>ordOf(a[1])-ordOf(b[1]));const done=ts.filter(([id,t])=>t.done).sort((a,b)=>String(b[1].doneAt||'').localeCompare(String(a[1].doneAt||'')));
+     return `<div class="bucket" data-group="${esc(g.id)}">
+      <div class="bucket-h">${g.bucket?`<input type="text" data-bk="${g.bucket.id}" id="bk-${g.bucket.id}" value="${esc(g.name)}" aria-label="Name des Buckets"><span class="cnt">${open.length}</span><button class="tabdots" data-act="bmenu" data-id="${g.bucket.id}" aria-label="Bucket-Menü" title="Bucket-Menü">⋯</button>`
+        :`<span class="bn" title="${esc(g.name)}">${esc(g.name)}</span><span class="cnt">${open.length}</span>`}</div>
+      <form class="tadd" data-taddf="${esc(g.id)}"><input type="text" data-tadd="${esc(g.id)}" id="tadd-${esc(g.id.replace(/[^\w-]/g,'_'))}" placeholder="+ Aufgabe hinzufügen" aria-label="Neue Aufgabe in ${esc(g.name)}" enterkeyhint="done"></form>
+      ${open.map(([id,t])=>todoCard(id,t)).join('')}
+      ${done.length?`<button class="donebar" data-act="tdone">${S.showDone?'▾':'▸'} Erledigt (${done.length})</button>${S.showDone?done.map(([id,t])=>todoCard(id,t)).join(''):''}`:''}
+     </div>`}).join('')}${S.todoGroup!=='auftrag'?'<button class="bucket addb" data-act="addbucket">+ Neuer Bucket</button>':''}</div>
+   ${!all.length?'<p class="hint">Tipp: Aufgabe oben in einen Bucket eintippen und Enter drücken. Karten lassen sich am PC zwischen den Buckets verschieben, am Handy über die Karte.</p>':''}`;
+}
+function todoInput(el){
+  if(el.dataset.tchk){const t=S.todos[el.dataset.tchk];if(!t)return;t.done=el.checked;t.doneAt=el.checked?new Date().toISOString():null;saveTodo(el.dataset.tchk);
+    renderSide();setTimeout(()=>{if(S.view==='todo')renderMain()},250);if(el.checked)toast('Erledigt: '+(t.title||'Aufgabe'));return}
+  if(el.dataset.bk){ensureCfg();if(!S.cfg.buckets)S.cfg.buckets=clone(DEFAULT_BUCKETS);const b=S.cfg.buckets.find(x=>x.id===el.dataset.bk);if(b){b.name=el.value;saveCfg()}return}
+}
+document.addEventListener('submit',e=>{const f=e.target;if(!f.dataset||f.dataset.taddf==null)return;e.preventDefault();
+  const inp=f.querySelector('input');const v=inp.value.trim();if(!v)return;const g=todoGroups().find(x=>x.id===f.dataset.taddf);if(!g)return;
+  const id=uid();S.todos[id]=Object.assign({title:v,done:false,due:'',who:'',prio:'',notes:'',checklist:[],ord:-Date.now(),created:new Date().toISOString()},clone(g.fresh));
+  saveTodo(id);inp.value='';renderMain();renderSide();const ni=document.getElementById(inp.id);if(ni)ni.focus()});
+function addBucket(){ensureCfg();if(!S.cfg.buckets)S.cfg.buckets=clone(DEFAULT_BUCKETS);const id='b'+uid();S.cfg.buckets.push({id,name:'Neuer Bucket'});saveCfg();renderMain();
+  const el=$('#bk-'+id);if(el){el.focus();el.select()}}
+function openBucketMenu(btn,id){const bks=buckets();const i=bks.findIndex(b=>b.id===id);
+  const mv=d=>{ensureCfg();if(!S.cfg.buckets)S.cfg.buckets=clone(DEFAULT_BUCKETS);const a=S.cfg.buckets;const j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];saveCfg();renderMain()};
+  openMenu(btn,[{label:'← Nach links',disabled:i<=0,run:()=>mv(-1)},{label:'Nach rechts →',disabled:i>=bks.length-1,run:()=>mv(1)},'-',
+    {label:'Bucket löschen',danger:true,disabled:bks.length<2,confirm:'Löschen? Aufgaben wandern in den ersten Bucket',run:()=>{
+      ensureCfg();if(!S.cfg.buckets)S.cfg.buckets=clone(DEFAULT_BUCKETS);S.cfg.buckets=S.cfg.buckets.filter(b=>b.id!==id);const to=S.cfg.buckets[0].id;
+      Object.entries(S.todos).forEach(([tid,t])=>{if(t.bucket===id){t.bucket=to;saveTodo(tid)}});saveCfg();renderMain()}}])}
+/* Ziehen und Ablegen zwischen Buckets (PC) */
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.tcard');if(!c)return;S.drag=c.dataset.todo;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',S.drag)}catch(x){}c.classList.add('dragging')});
+document.addEventListener('dragend',()=>{S.drag=null;document.querySelectorAll('.dragging,.bucket.drop').forEach(x=>x.classList.remove('dragging','drop'))});
+document.addEventListener('dragover',e=>{if(!S.drag)return;const bk=e.target.closest&&e.target.closest('.bucket[data-group]');if(!bk)return;e.preventDefault();
+  document.querySelectorAll('.bucket.drop').forEach(x=>{if(x!==bk)x.classList.remove('drop')});bk.classList.add('drop')});
+document.addEventListener('drop',e=>{if(!S.drag)return;const bk=e.target.closest&&e.target.closest('.bucket[data-group]');if(!bk)return;e.preventDefault();
+  const id=S.drag;const t=S.todos[id];const g=todoGroups().find(x=>x.id===bk.dataset.group);if(!t||!g)return;g.apply(t);
+  const over=e.target.closest('.tcard');
+  if(over&&over.dataset.todo!==id&&S.todos[over.dataset.todo]){const o=S.todos[over.dataset.todo];const pe=over.previousElementSibling;
+    const prev=pe&&pe.classList.contains('tcard')&&pe.dataset.todo!==id?S.todos[pe.dataset.todo]:null;t.ord=prev?(ordOf(prev)+ordOf(o))/2:ordOf(o)-1}
+  else{const ts=Object.entries(S.todos).filter(([k,x])=>k!==id&&!x.done&&g.match(x));t.ord=ts.length?Math.max(...ts.map(([k,x])=>ordOf(x)))+1:ordOf(t)}
+  S.drag=null;saveTodo(id);renderMain()});
+
+/* Aufgabe im Detail (rechts) */
+function openTodo(id){if(!S.todos[id])return;S.todoEdit=id;S.armed=null;openModal(renderTodo,'todo')}
+function renderTodo(){const id=S.todoEdit;const t=S.todos[id];if(!t){closeModal();return}
+  const st=tplById('stunden')||cfg().pages.find(p=>p.kind==='stunden');const persons=st?(st.persons||[]).map(x=>x.name):[];
+  const cl=t.checklist||[];const armed=S.armed==='tdel:'+id;
+  $('#modal').innerHTML=`<div class="panel" role="dialog" aria-label="Aufgabe">
+   <header><h3>Aufgabe</h3><button class="btn" data-m="close">Fertig</button></header>
+   <div class="checks"><label class="${t.done?'on':''}"><input type="checkbox" id="td-done" data-td="done"${t.done?' checked':''}> ${t.done?'Erledigt'+(t.doneAt?' am '+fmtD(t.doneAt.slice(0,10)):''):'Als erledigt markieren'}</label></div>
+   <input type="text" class="ttitle" id="td-title" data-td="title" value="${esc(t.title||'')}" aria-label="Titel">
+   <div class="tgrid">
+    <label class="fld"><span>Bucket</span><select id="td-bucket" data-td="bucket">${buckets().map(b=>`<option value="${b.id}"${b.id===t.bucket?' selected':''}>${esc(b.name)}</option>`).join('')}</select></label>
+    <label class="fld"><span>Auftrag</span><select id="td-pid" data-td="pid">${projOptions(t.pid||'','Ohne Auftrag')}</select></label>
+    <label class="fld"><span>Fällig am</span><input type="date" id="td-due" data-td="due" value="${esc(t.due||'')}"></label>
+    <label class="fld"><span>Zuständig</span><input type="text" id="td-who" data-td="who" value="${esc(t.who||'')}" list="dl-persons"><datalist id="dl-persons">${persons.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
+    <label class="fld"><span>Priorität</span><select id="td-prio" data-td="prio">${PRIOS.map(([v,l])=>`<option value="${v}"${(t.prio||'')===v?' selected':''}>${l}</option>`).join('')}</select></label>
+   </div>
+   <label class="fld"><span>Notizen</span><textarea id="td-notes" data-td="notes" placeholder="Beschreibung, Material, Ansprechpartner …">${esc(t.notes||'')}</textarea></label>
+   <h4>Checkliste ${cl.length?`· ${cl.filter(x=>x.done).length}/${cl.length}`:''}</h4>
+   <div class="clist">${cl.map((c,i)=>`<div class="ci${c.done?' done':''}"><input type="checkbox" class="tchk" id="cl-d-${c.id}" data-cld="${i}"${c.done?' checked':''} aria-label="Erledigt"><input type="text" id="cl-t-${c.id}" data-clt="${i}" value="${esc(c.t||'')}" aria-label="Checklistenpunkt"><button data-m="cldel" data-i="${i}" aria-label="Punkt entfernen" title="Entfernen">×</button></div>`).join('')}
+    <div class="ci"><span style="width:19px"></span><input type="text" id="cl-new" placeholder="Punkt hinzufügen und Enter drücken" aria-label="Neuer Checklistenpunkt" enterkeyhint="done"></div></div>
+   <div class="row-end">${t.pid&&S.projects[t.pid]?`<button class="btn" data-m="topenp">Auftrag öffnen</button>`:''}<button class="btn danger${armed?' armed':''}" data-m="tdel">${armed?'Wirklich löschen?':'Aufgabe löschen'}</button></div>
+  </div>`;
+}
+$('#modal').addEventListener('input',e=>{if(S.modalKind!=='todo')return;const el=e.target;const id=S.todoEdit;const t=S.todos[id];if(!t)return;
+  if(el.dataset.td){const k=el.dataset.td;
+    if(k==='done'){t.done=el.checked;t.doneAt=el.checked?new Date().toISOString():null;saveTodo(id);renderTodo();renderSide();return}
+    t[k]=el.value;saveTodo(id);if(el.tagName==='SELECT')renderTodo();return}
+  if(el.dataset.cld!=null){const c=t.checklist[+el.dataset.cld];c.done=el.checked;saveTodo(id);renderTodo();return}
+  if(el.dataset.clt!=null){t.checklist[+el.dataset.clt].t=el.value;saveTodo(id);return}
+});
+$('#modal').addEventListener('keydown',e=>{if(S.modalKind!=='todo'||e.target.id!=='cl-new'||e.key!=='Enter')return;e.preventDefault();
+  const v=e.target.value.trim();if(!v)return;const t=S.todos[S.todoEdit];t.checklist=t.checklist||[];t.checklist.push({id:uid(),t:v,done:false});saveTodo(S.todoEdit);renderTodo();const n=$('#cl-new');if(n)n.focus()});
+function handleTodoClick(b,m){const id=S.todoEdit;const t=S.todos[id];if(!t)return;
+  if(m!=='tdel')S.armed=null;
+  if(m==='cldel'){t.checklist.splice(+b.dataset.i,1);saveTodo(id);renderTodo();return}
+  if(m==='topenp'){const pid=t.pid;$('#modal').hidden=true;$('#modal').innerHTML='';S.modalRender=null;openProject(pid);return}
+  if(m==='tdel'){if(S.armed==='tdel:'+id){S.armed=null;const n=t.title;removeTodo(id);closeModal();renderSide();toast(`Aufgabe „${n}“ gelöscht`);return}S.armed='tdel:'+id;renderTodo()}
+}
+
+window.__pu={importDirFiles,printSheet,spkApply,nextNr,tplById,printPages,S,LocalStore,parseWorkbook:(wb,n)=>parseWorkbook(wb,n),loadXlsx,openModal,renderImport,handleImportClick};
 boot();
 </script>
 </body>
