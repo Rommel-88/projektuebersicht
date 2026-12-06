@@ -323,6 +323,8 @@ table.grid{border-collapse:collapse;width:100%;font-size:13.5px;table-layout:fix
 .top{background:var(--chrome);color:var(--chrome-ink);border-bottom:4px solid var(--gelb);padding-block:8px}
 body::before{background:var(--chrome)}
 .brand{gap:10px;color:#fff}
+.appback{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.appback[hidden]{display:none}.appback:disabled{opacity:.35;cursor:default}.appback:not(:disabled):hover{background:rgba(255,255,255,.12)}
 .brand img{width:auto;height:40px;background:#fff;border-radius:6px;padding:2px 4px;flex:none}
 .brand span{font-family:var(--f-head);font-size:16px;letter-spacing:.02em;line-height:1.1;font-weight:900}
 .brand small{display:block;font-family:var(--f-ui);font-size:11.5px;font-weight:400;color:#bdbdbd;letter-spacing:0}
@@ -515,6 +517,7 @@ aside{background:var(--panel)}
 <body>
 
 <header class="top">
+  <button class="appback" id="appback" type="button" title="Zurück (Alt+←)" aria-label="Zurück" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="brand">
     <img src="logo.png" alt="" width="36" height="37">
     <span>Projektübersicht<small>PD Elektrotechnik Riedl</small></span>
@@ -872,10 +875,24 @@ function remember(){try{sessionStorage.setItem('pu-last',JSON.stringify({pid:S.p
   if(navRestoring)return;
   try{const st=navState(),cur=history.state;
     if(!cur||!cur.pu)history.replaceState(st,'');
-    else if(navKey(cur)!==navKey(st)){st.d=st.view==='list'?0:(cur.d||0)+1;history.pushState(st,'')}}catch(e){}}
+    else if(navKey(cur)!==navKey(st)){st.d=st.view==='list'?0:(cur.d||0)+1;history.pushState(st,'')}}catch(e){}
+  navUpd()}
 /* Start: unter einem geöffneten Auftrag liegt immer die Auftragsliste */
-function navInit(){try{const st=navState();history.replaceState({pu:1,view:'list',pid:null,page:S.page,todoPid:'',d:0},'');
-  if(st.view!=='list'){st.d=1;history.pushState(st,'')}}catch(e){}}
+/* Chrome überspringt beim Zurück Verlaufseinträge, die ohne Antippen/Klick angelegt wurden –
+   deshalb wird der Listen-Eintrag erst beim ersten Antippen daruntergelegt. */
+let navBase=false;
+function navInit(){try{const st=navState();st.d=0;history.replaceState(st,'');navBase=st.view!=='list'}catch(e){}
+  const first=()=>{removeEventListener('pointerdown',first,true);removeEventListener('keydown',first,true);
+    if(!navBase)return;navBase=false;
+    try{const cur=history.state;if(!cur||!cur.pu||cur.d!==0||cur.view==='list')return;
+      history.replaceState({pu:1,view:'list',pid:null,page:S.page,todoPid:'',d:0},'');history.pushState({...cur,d:1},'');navUpd()}catch(e){}};
+  addEventListener('pointerdown',first,true);addEventListener('keydown',first,true);
+  const ab=$('#appback');if(ab.dataset.on){navUpd();return}ab.dataset.on='1';
+  const sa=matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay)');
+  const show=()=>{ab.hidden=!(sa.matches||navigator.standalone)};show();try{sa.addEventListener('change',show)}catch(e){}
+  ab.addEventListener('click',()=>{const c=history.state;if(c&&c.pu&&c.d>0)history.back();else if(S.view!=='list')navBack()});
+  navUpd()}
+function navUpd(){const ab=$('#appback');if(!ab)return;const c=history.state;ab.disabled=!((c&&c.pu&&c.d>0)||S.view!=='list'||navBase)}
 /* „‹ Aufträge“: im Verlauf zurück bis zur Liste */
 function navBack(){const cur=history.state;
   if(cur&&cur.pu&&cur.d>0){history.go(-cur.d);return}
@@ -887,7 +904,7 @@ window.addEventListener('popstate',e=>{const v=e.state;if(!v||!v.pu)return;
   try{S.view=v.view==='todo'?'todo':v.view==='proj'&&v.pid&&S.projects[v.pid]?'proj':'list';
     S.todoPid=v.todoPid||'';if(v.pid&&S.projects[v.pid])S.pid=v.pid;if(S.view==='proj')S.page=v.page||null;
     S.armed=null;if(S.pid!==oldPid){S.sub={};S.headOpen=false;subscribeSheets()}
-    remember();render();window.scrollTo(0,0)}finally{navRestoring=false}});
+    remember();render();window.scrollTo(0,0)}finally{navRestoring=false}navUpd()});
 
 /* ---------- Rendern ---------- */
 function render(){S.renderedOnce=true;document.body.className=(S.view==='proj'&&S.pid)||S.view==='todo'?'v-proj':'v-list';renderSide();renderMain();updSync()}
