@@ -125,3 +125,8 @@ Funktioniert in Chrome oder Edge am PC; am Handy die OneDrive-App benutzen.
 - Dateien hineinziehen (auch ganze Ordner, auch auf die beiden Knöpfe) oder „hinzufügen“: sie werden im Projektordner
   unter **Fotos** bzw. **Dokumentation** gespeichert und von OneDrive wie gewohnt abgeglichen. Gleiche Dateien werden übersprungen.
 - Löschen entfernt die Datei im Projektordner (wiederherstellbar über den OneDrive-Papierkorb).
+
+**Am Handy** öffnen die Knöpfe Fotos ↗ / Dokumentation ↗ den Projektordner in OneDrive (OneDrive-App).
+Dafür einmal in der Fotos-Ansicht unter „OneDrive-Verknüpfung“ die Adresse des Ordners 01_Projekte aus onedrive.com
+(Adressleiste im Browser) eintragen. Bei OneDrive for Business führt der Link direkt in den Projektordner, bei privatem
+OneDrive in 01_Projekte. Für einen genauen Link pro Auftrag: im Auftragskopf „OneDrive-Link“ (Link aus OneDrive „Link kopieren“).

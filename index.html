@@ -263,7 +263,8 @@ td.hartl input{box-shadow:inset 3px 0 0 var(--gelb)}
 .fbtn.over,.fdrop.over{outline:3px dashed var(--rot);outline-offset:2px}
 .fdimp{width:100%}.fdimp.ok{border-color:var(--gelb)}
 .fsconnect{border:1px solid var(--line);border-left:4px solid var(--gelb);border-radius:8px;background:var(--panel);padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.fsconnect p{flex:1 1 100%;margin:0 0 4px}
+.fsconnect p{flex:1 1 100%;margin:0 0 4px}.fsconnect a.btn,.pagebar a.btn{text-decoration:none}
+.odset{margin-top:14px;font-size:13px}.odset summary{cursor:pointer;color:var(--muted);font-weight:600}.odset .fld{margin-top:8px}.odset .hint{margin:6px 0 0}
 .fgalw{display:flex;flex-direction:column;gap:6px}
 .fgh{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
 .fdrop{border:2px dashed var(--line);border-radius:10px;padding:18px 14px;text-align:center;color:var(--muted);font-size:13.5px;background:var(--panel)}
@@ -705,7 +706,7 @@ const LOGO='logo.png';
 const FILTERS=[['offen','Offen'],['fertig','Abgeschlossen'],['alle','Alle']];
 const PRIOS=[['','Normal'],['hoch','Wichtig'],['dringend','Dringend']];
 const STATUS=[['angebot','Angebot'],['arbeit','In Arbeit'],['fertig','Abgeschlossen']];
-const HEAD=[['nr','Auftrags-Nr.'],['titel','Projekt'],['status','Status'],['name','Auftraggeber'],['strasse','Straße'],['ort','PLZ, Ort'],['telefon','Telefon'],['email','E-Mail'],['kontrolleur','Elektro-Kontrolleur'],['unternehmen','Unternehmen']];
+const HEAD=[['nr','Auftrags-Nr.'],['titel','Projekt'],['status','Status'],['name','Auftraggeber'],['strasse','Straße'],['ort','PLZ, Ort'],['telefon','Telefon'],['email','E-Mail'],['kontrolleur','Elektro-Kontrolleur'],['unternehmen','Unternehmen'],['onedrive','OneDrive-Link (optional)']];
 const TYPES=[['text','Text'],['zahl','Zahl'],['euro','Betrag (€)'],['haken','Haken'],['datum','Datum'],['auswahl','Auswahl'],['nr','Laufende Nr.']];
 const WIDTHS=[['s','schmal'],['m','mittel'],['l','breit'],['xl','sehr breit']];
 
@@ -996,7 +997,7 @@ function renderSide(){
 }
 const statusChip=s=>{const f=STATUS.find(x=>x[0]===s);return f?`<span class="chip s-${f[0]}">${f[1]}</span>`:'<span></span>'};
 
-const FOCUS_ATTRS=['data-r','data-c','data-f','data-k','data-h','data-notes','data-rate','data-gtext','data-tadd','data-bk'];
+const FOCUS_ATTRS=['data-odbase','data-r','data-c','data-f','data-k','data-h','data-notes','data-rate','data-gtext','data-tadd','data-bk'];
 function focusKey(){const a=document.activeElement;if(!a||!$('#main').contains(a))return null;
   const k={};FOCUS_ATTRS.forEach(n=>{if(a.hasAttribute(n))k[n]=a.getAttribute(n)});if(!Object.keys(k).length)return null;
   let sel=null;try{sel=[a.selectionStart,a.selectionEnd]}catch(e){}return{k,sel}}
@@ -1036,13 +1037,13 @@ function headHtml(p){
    <div class="pactions"><select class="hsel" data-h="status" id="hq-status" aria-label="Status">${STATUS.map(([v,t])=>`<option value="${v}"${(p.status||'')===v?' selected':''}>${t}</option>`).join('')}${p.status?'':'<option value="" selected>Status wählen</option>'}</select>
      <button class="btn sm" data-act="head">${S.headOpen?'Kopf schließen':'Kopf bearbeiten'}</button>
      <button class="btn sm" data-act="ptodos">ToDos (${openTodoCount(S.pid)})</button>
-     ${Object.entries(FILE_PAGES).map(([k,f])=>`<button class="btn sm fbtn${S.page===k?' on':''}" data-act="files" data-id="${k}" data-fdrop="${k}" aria-pressed="${S.page===k}" title="${esc(f.title)}">${f.label}${fileCount(k)?' ('+fileCount(k)+')':''}</button>`).join('')}
+     ${Object.entries(FILE_PAGES).map(([k,f])=>`<button class="btn sm fbtn${S.page===k?' on':''}" data-act="files" data-id="${k}" data-fdrop="${k}" aria-pressed="${S.page===k}" title="${esc(!fsOk()&&odLink(p)?'Projektordner in OneDrive öffnen':f.title)}">${f.label}${fileCount(k)?' ('+fileCount(k)+')':''}${!fsOk()&&odLink(p)?' ↗':''}</button>`).join('')}
      <button class="btn sm" data-act="printall" title="Alle Seiten im Excel-Layout drucken oder als PDF speichern">Alles drucken</button>
      <button class="btn sm" data-act="export">Als Excel speichern</button>
      <button class="btn sm danger${armed?' armed':''}" data-act="delp">${armed?'Wirklich löschen?':'Auftrag löschen'}</button></div>
    ${S.headOpen?`<div class="hform">${HEAD.map(([k,l])=>k==='status'
      ?`<label class="fld"><span>${l}</span><select data-h="status" id="h-status"><option value="">–</option>${STATUS.map(([v,t])=>`<option value="${v}"${p.status===v?' selected':''}>${t}</option>`).join('')}</select></label>`
-     :`<label class="fld"><span>${l}</span><input type="${k==='email'?'email':k==='telefon'?'tel':'text'}" id="h-${k}" data-h="${k}" value="${esc(p[k]||'')}"${k==='nr'?' inputmode="numeric" placeholder="JJJJNN, z. B. '+new Date().getFullYear()+'01"':''}></label>`).join('')}</div>`:''}
+     :`<label class="fld"><span>${l}</span><input type="${k==='email'?'email':k==='telefon'?'tel':k==='onedrive'?'url':'text'}" id="h-${k}" data-h="${k}" value="${esc(p[k]||'')}"${k==='nr'?' inputmode="numeric" placeholder="JJJJNN, z. B. '+new Date().getFullYear()+'01"':k==='onedrive'?' placeholder="nur nötig, wenn der Ordner nicht automatisch gefunden wird"':''}></label>`).join('')}</div>`:''}
   </div>`;
 }
 
@@ -1188,6 +1189,7 @@ document.addEventListener('input',e=>{
   if(S.view==='todo'){todoInput(el);return}
   const t=tplById(S.page);
   if(el.dataset.h){proj()[el.dataset.h]=el.value;saveProject();if(el.dataset.h!=='status')renderSideSoon();return}
+  if(el.dataset.odbase!=null){ensureCfg();cfg().onedriveBase=el.value.trim();saveCfg();clearTimeout(S.odT);S.odT=setTimeout(()=>{const f=focusKey();renderMain();restoreFocus(f)},700);return}
   if(el.dataset.gtext){const tp=tplById(el.dataset.gtext);tp.text=el.value;ensureCfg();saveCfg();return}
   if(!t)return;
   if(el.dataset.rate!=null){const p=proj();p.rates=p.rates||{};p.rates[el.dataset.rate]=el.value;saveProject();clearTimeout(S.rt);S.rt=setTimeout(()=>refreshSums(t),600);return}
@@ -1222,7 +1224,8 @@ document.addEventListener('click',async e=>{
   const t=tplById(S.page);
   switch(a){
     case 'submenu':openSubMenu(b,t,b.dataset.id);break;
-    case 'files':if(S.page===b.dataset.id){S.page=S.lastPage||cfg().pages[0].id}else{if(!FILE_PAGES[S.page])S.lastPage=S.page;S.page=b.dataset.id}remember();renderMain();break;
+    case 'files':if(!fsOk()&&odLink(proj())&&S.page!==b.dataset.id){window.open(odLink(proj()),'_blank','noopener');break}
+      if(S.page===b.dataset.id){S.page=S.lastPage||cfg().pages[0].id}else{if(!FILE_PAGES[S.page])S.lastPage=S.page;S.page=b.dataset.id}remember();renderMain();break;
     case 'fadd':{if(!fsReady()){toast('Erst den Projektordner verbinden.');break}const i=$('#ffile');i.value='';i.accept=S.page==='_fotos'?'image/*,video/*':'';i.click();break}
     case 'fopen':openFile(S.page,b.dataset.id);break;
     case 'fmenu':openFileMenu(b,S.page,b.dataset.id);break;
@@ -1710,9 +1713,26 @@ function pumpThumbs(){while(thumbRun<3&&thumbQ.length){const img=thumbQ.shift();
   makeThumb(pid,f).then(u=>{if(img.isConnected){img.src=u;img.removeAttribute('data-th')}}).catch(()=>{img.replaceWith(Object.assign(document.createElement('span'),{className:'fext',textContent:extOf(f.n).toUpperCase()}))})
     .finally(()=>{thumbRun--;pumpThumbs()})}}
 
+/* Verknüpfung zum Projektordner in OneDrive (öffnet am Handy die OneDrive-App)
+   1. eigener Link im Auftragskopf (p.onedrive)
+   2. sonst Adresse des Ordners 01_Projekte (einmal für alle Aufträge) + Ordnername des Auftrags (p.dir/p.src).
+      Das klappt bei OneDrive for Business (Adresse mit „id=/personal/…“); bei privatem OneDrive öffnet sich 01_Projekte. */
+function odLink(p){if(!p)return '';if(p.onedrive&&/^https?:\/\//i.test(p.onedrive.trim()))return p.onedrive.trim();
+  const base=String(cfg().onedriveBase||'').trim();if(!/^https?:\/\//i.test(base))return '';
+  const folder=p.dir||p.src||'';if(!folder)return base;
+  try{const u=new URL(base);const id=u.searchParams.get('id');
+    if(id&&id.startsWith('/')){u.searchParams.set('id',id.replace(/\/+$/,'')+'/'+folder);u.searchParams.delete('viewid');u.search=u.searchParams.toString().replace(/\+/g,'%20');return u.toString()}}catch(e){}
+  return base}
+const odExact=p=>!!p&&(!!(p.onedrive||'').trim()||(()=>{try{const id=new URL(cfg().onedriveBase).searchParams.get('id');return !!(id&&id.startsWith('/')&&(p.dir||p.src))}catch(e){return false}})());
+function odHtml(){const p=proj();const l=odLink(p);
+  return `<details class="odset"${cfg().onedriveBase?'':' open'}><summary>OneDrive-Verknüpfung${l?'':' einrichten'}</summary>
+   <label class="fld"><span>Adresse des Ordners mit allen Projektordnern (z. B. 01_Projekte) in OneDrive im Browser</span><input type="url" data-odbase="1" id="od-base" value="${esc(cfg().onedriveBase||'')}" placeholder="https://…sharepoint.com/…/onedrive.aspx?id=/personal/…/01_Projekte"></label>
+   <p class="hint">So geht's: onedrive.com im Browser öffnen, in den Ordner <b>01_Projekte</b> gehen und die Adresse aus der Adressleiste hier einfügen. Gilt für alle Aufträge und Geräte.
+   ${l&&!odExact(p)?'<br>Für diesen Auftrag öffnet sich nur der Hauptordner. Ein genauer Link kann im Auftragskopf unter „OneDrive-Link“ eingetragen werden.':''}</p></details>`}
+
 /* Ansicht */
 function fsInfoHtml(k){
-  if(!fsOk())return `<div class="banner">Fotos und Dokumentation liegen in den OneDrive-Projektordnern. Anzeigen und Ablegen geht in Chrome oder Edge am PC; am Handy über die OneDrive-App.</div>`;
+  if(!fsOk()){const l=odLink(proj());return `<div class="fsconnect"><p>Fotos und Dokumentation liegen im OneDrive-Projektordner.${l?'':' Dafür einmal unten die OneDrive-Verknüpfung einrichten.'}</p>${l?`<a class="btn pri" href="${esc(l)}" target="_blank" rel="noopener">In OneDrive öffnen ↗</a>`:''}</div>${odHtml()}`}
   if(!S.fs.root)return `<div class="fsconnect"><p>Die Fotos und Dokumente bleiben in deinen <b>OneDrive-Projektordnern</b>. Einmal den Ordner mit allen Projektordnern wählen (z. B. <b>OneDrive\\01_Projekte</b>), dann zeigt die App sie hier an.</p><button class="btn pri" data-act="fsconnect">Projektordner verbinden</button></div>`;
   if(S.fs.perm!=='granted')return `<div class="fsconnect"><p>Der Browser braucht deine Erlaubnis, auf <b>${esc(S.fs.root.name)}</b> zuzugreifen.</p><button class="btn pri" data-act="fsgrant">Zugriff erlauben</button> <button class="btn" data-act="fsconnect">Anderen Ordner wählen</button></div>`;
   const sc=scanOf(S.pid);if(!sc)return `<div class="fempty">Projektordner wird durchsucht …</div>`;
@@ -1721,10 +1741,11 @@ function fsInfoHtml(k){
     <button class="btn pri" data-act="fsmkdir">Ordner „${esc(projDirName(p))}“ anlegen</button> <button class="btn" data-act="fspick">Vorhandenen Ordner wählen</button></div>`}
   return ''}
 const projDirName=p=>(String(p.nr||'').trim()+' - '+String(p.titel||p.name||'Auftrag').trim()).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
-function filesHtml(k){const fp=FILE_PAGES[k];const foto=k==='_fotos';const info=fsInfoHtml(k);const sc=scanOf(S.pid);
-  const files=info?[]:sortedFiles(k);const tot=files.reduce((a,f)=>a+(f.s||0),0);
+function filesHtml(k){return filesBody(k)+(fsOk()?odHtml():'')}
+function filesBody(k){const fp=FILE_PAGES[k];const foto=k==='_fotos';const info=fsInfoHtml(k);const sc=scanOf(S.pid);
+  const files=info?[]:sortedFiles(k);const tot=files.reduce((a,f)=>a+(f.s||0),0);const ol=odLink(proj());
   let h=`<div class="pagebar"><h2>${fp.label}</h2><span class="meta">${info?'':`${files.length} ${foto?(files.length===1?'Foto':'Fotos'):(files.length===1?'Datei':'Dateien')}${tot?' · '+fsize(tot):''} · OneDrive: ${esc(S.fs.root.name+'/'+sc.path)}`}</span>
-    <div class="sp">${info?'':`<button class="btn sm" data-act="fsrescan" title="Projektordner neu einlesen">Aktualisieren</button><button class="btn sm pri" data-act="fadd">+ ${foto?'Fotos':'Dateien'} hinzufügen</button>`}</div></div>`;
+    <div class="sp">${ol&&fsOk()?`<a class="btn sm" href="${esc(ol)}" target="_blank" rel="noopener">In OneDrive öffnen ↗</a>`:''}${info?'':`<button class="btn sm" data-act="fsrescan" title="Projektordner neu einlesen">Aktualisieren</button><button class="btn sm pri" data-act="fadd">+ ${foto?'Fotos':'Dateien'} hinzufügen</button>`}</div></div>`;
   if(info)return h+info;
   const up=S.up&&S.up[S.pid+k];
   if(up)h+=`<div class="upbar"><span>Speichert: ${up.done} von ${up.total}</span><progress max="${up.total}" value="${up.done}"></progress></div>`;
