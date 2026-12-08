@@ -1,10 +1,26 @@
 # Projektübersicht – Einrichtung (Supabase + GitHub Pages)
 
+**Eingerichtet am 19.11.2026:** https://rommel-88.github.io/projektuebersicht/
+Daten im Supabase-Projekt „Auftragsabwicklung“, Code im GitHub-Repo `Rommel-88/projektuebersicht`.
+Neue Benutzer: Supabase → Authentication → Users → Add user (Auto Confirm). Updates: geänderte Datei im Repo hochladen.
+Die Schritte unten sind nur für eine Neueinrichtung nötig.
+
 Einmalig ca. 15 Minuten. Danach läuft das Tool im Browser auf PC und Handy, ohne Claude.
 Beide Dienste sind im kostenlosen Tarif ausreichend.
 
 Dateien in diesem Ordner, die hochgeladen werden:
-`index.html`, `config.js`, `manifest.webmanifest`, `icon.svg`, `icon-180.png`, `icon-512.png`
+`index.html`, `config.js`, `logo.png` (Firmenlogo für den Druck), `manifest.webmanifest`, `icon.svg`, `icon-180.png`, `icon-512.png`
+
+**Funktionen (Stand 06.12.2026):**
+- **Ordner-Import:** Ordner `OneDrive\01_Projekte` auswählen. Pro Projektordner wird die „Projektübersicht“-Datei gelesen.
+  Ordner mit „- X“ am Ende oder im Unterordner „Archiv“ kommen als *Abgeschlossen* rein. Vorhandene Aufträge werden übersprungen oder aktualisiert.
+- **Drucken:** „Drucken“ auf jeder Seite oder „Alles drucken“ im Kopf. Layout wie die Excel mit Logo. Im Druckdialog „Als PDF speichern“ geht auch.
+- **⋯ am Reiter:** Seite duplizieren, umbenennen, verschieben, drucken, entfernen. Das gilt für alle Aufträge.
+- **Filter links:** Offen / Abgeschlossen / Alle. Den Status stellst du im Kopf des Auftrags ein.
+- **Unterverteilung:** Unterreiter UV1, UV2, … pro Auftrag. Beim Import werden die Blätter UV1, UV2, UV10 … automatisch zugeordnet.
+- **ToDo-Liste:** Buckets wie im Planner, Karten abhaken, Fälligkeit, Zuständig, Priorität, Checkliste, Zuordnung zu einem Auftrag.
+  Die Aufgaben liegen in derselben Tabelle `docs` (id `todos/…`), es ist keine Datenbankänderung nötig.
+- Testen ohne Datenbank: `index.html?lokal` öffnen. Dann wird nur im Browser gespeichert.
 (`projektuebersicht.html` ist die alte Claude-Version und wird nicht gebraucht.)
 
 ---
@@ -72,3 +88,40 @@ Supabase sichert im Gratis-Tarif nicht automatisch dauerhaft. Pro Auftrag kann m
 **Als Excel speichern** nutzen. Komplett-Export: Supabase → Table Editor → `docs` → Export als CSV.
 Hinweis: Gratis-Projekte werden nach 7 Tagen ohne Nutzung pausiert und lassen sich im Dashboard
 mit einem Klick wieder starten.
+
+## Sparkify (Messprotokoll)
+
+Sparkify hat keine offene Schnittstelle. Die Verknüpfung läuft über die Sparkify-Leiste auf der Seite Messprotokoll:
+- **Bericht-Link oder Nr.**: Link zum Bericht aus Sparkify einfügen → Knopf „In Sparkify öffnen“.
+- **Stromkreise exportieren**: CSV mit allen Stromkreisen aus der Kabelliste (zum Anlegen in Sparkify).
+- **Messwerte importieren**: CSV- oder Excel-Export mit Messwerten. Spalten werden über die Überschrift erkannt
+  (Stromkreis, Bezeichnung, Riso, Ik, IΔn/Ia, Ub, ta, RLOW, Ergebnis), Zeilen über Stromkreis oder Bezeichnung.
+
+## Auftrags-Nr.
+
+Neue Aufträge bekommen automatisch Jahr + laufende Nummer, z. B. 202601, 202602 …
+
+## Hartl-Preise (Materialliste)
+
+1. Tampermonkey-Skript `Userscripts/hartl-bestellte-artikel.user.js` (ab Version 1.2) installieren bzw. aktualisieren.
+2. Bei Hartl anmelden, **Strg+Y** → **„Preise → Projektübersicht“**. Das Skript liest für jeden bestellten Artikel
+   den persönlichen Netto-Preis inkl. Zuschläge (z. B. Kupfer) und rechnet auf 1 Stück bzw. 1 Meter um (dauert ca. 1 Minute).
+3. Projektübersicht im selben Browser öffnen oder neu laden → Meldung „Hartl-Preise übernommen“.
+   Die Preise liegen dann in der Datenbank und gelten auf allen Geräten.
+
+In der Materialliste bei **Website „Hartl“** die Bezeichnung aus der Liste wählen. Preis = EK × 1,19 × 1,2 × Anzahl.
+Wird der Preis von Hand geändert, rechnet die Zeile nicht mehr automatisch.
+
+## Fotos und Dokumentation
+
+Fotos und Dokumente bleiben in den **OneDrive-Projektordnern** – nichts wird in Supabase hochgeladen.
+Funktioniert in Chrome oder Edge am PC; am Handy die OneDrive-App benutzen.
+
+- Einmalig links **„OneDrive-Projektordner verbinden“** und den Ordner mit allen Projektordnern wählen
+  (z. B. OneDrive\01_Projekte). Der Browser merkt sich das; ggf. fragt er später einmal „Zugriff erlauben“.
+- Im Auftragskopf **Fotos** bzw. **Dokumentation** öffnen. Der Projektordner wird über den Ordnernamen
+  (Auftrags-Nr. am Anfang, auch im Ordner „Archiv“) gefunden. Gibt es keinen, kann er angelegt oder gewählt werden.
+- **Fotos** = alle Bilder/Videos im Projektordner (nach Unterordnern), **Dokumentation** = alle anderen Dateien.
+- Dateien hineinziehen (auch ganze Ordner, auch auf die beiden Knöpfe) oder „hinzufügen“: sie werden im Projektordner
+  unter **Fotos** bzw. **Dokumentation** gespeichert und von OneDrive wie gewohnt abgeglichen. Gleiche Dateien werden übersprungen.
+- Löschen entfernt die Datei im Projektordner (wiederherstellbar über den OneDrive-Papierkorb).

@@ -253,6 +253,55 @@ table.grid{border-collapse:collapse;width:100%;font-size:13.5px;table-layout:fix
 .spk .spk-l{font-family:var(--f-head);font-weight:900;font-size:14px;align-self:center;margin-right:4px}
 .spk .fld{flex:1 1 240px;min-width:0}
 .spk a.btn{text-decoration:none}
+/* Hartl-Preise */
+.hartlbar{font-size:12.5px;padding:7px 10px;border:1px solid var(--line);border-left:4px solid var(--gelb);border-radius:8px;background:var(--panel)}
+.hartlbar.warn{border-left-color:var(--rot)}
+.hartlbar b{font-family:var(--f-head);font-weight:900;margin-right:6px}
+td.hartl input{box-shadow:inset 3px 0 0 var(--gelb)}
+/* Fotos & Dokumentation */
+.fbtn.on{background:var(--gelb);color:#111;border-color:var(--gelb)}
+.fbtn.over,.fdrop.over{outline:3px dashed var(--rot);outline-offset:2px}
+.fdimp{width:100%}.fdimp.ok{border-color:var(--gelb)}
+.fsconnect{border:1px solid var(--line);border-left:4px solid var(--gelb);border-radius:8px;background:var(--panel);padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fsconnect p{flex:1 1 100%;margin:0 0 4px}
+.fgalw{display:flex;flex-direction:column;gap:6px}
+.fgh{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
+.fdrop{border:2px dashed var(--line);border-radius:10px;padding:18px 14px;text-align:center;color:var(--muted);font-size:13.5px;background:var(--panel)}
+.fdrop b{color:var(--ink)}
+body.dragging .fdrop{border-color:var(--gelb);background:var(--signal-soft,var(--panel))}
+.linkbtn{border:0;background:none;padding:0;color:var(--rot);text-decoration:underline;font:inherit;cursor:pointer}
+.upbar{display:flex;align-items:center;gap:10px;font-size:13px}.upbar progress{flex:1;height:10px;accent-color:var(--rot)}
+.fempty{padding:14px 4px;color:var(--muted)}
+.fgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fcell{margin:0;display:flex;flex-direction:column;gap:3px;min-width:0}
+.fthumb{aspect-ratio:4/3;border:1px solid var(--line);border-radius:8px;overflow:hidden;padding:0;background:var(--cell);cursor:zoom-in;display:flex;align-items:center;justify-content:center}
+.fthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.fthumb:hover{border-color:var(--gelb)}
+.fext{font-weight:800;font-size:13px;color:var(--muted)}
+.fcell figcaption{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted);min-height:22px}
+.fcell figcaption .tabdots,.drow .tabdots{opacity:1;position:static}
+.dlist{display:flex;flex-direction:column;gap:2px}
+.dlist h3{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:12px;padding:4px 6px;border-bottom:1px solid var(--line-soft,var(--line))}
+.drow:hover{background:var(--cell)}
+.dopen{display:flex;align-items:center;gap:10px;border:0;background:none;padding:2px 0;text-align:left;min-width:0;cursor:pointer;color:inherit;font:inherit}
+.dopen .dn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dopen:hover .dn{text-decoration:underline}
+.dico{flex:none;width:38px;height:30px;border-radius:5px;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;color:#fff;background:#6b7280}
+.dico.x-pdf{background:#c0392b}.dico.x-doc,.dico.x-docx{background:#2b579a}.dico.x-xls,.dico.x-xlsx,.dico.x-xlsm,.dico.x-csv{background:#217346}.dico.x-dwg,.dico.x-dxf{background:#8e44ad}.dico.x-zip{background:#7f6000}
+.drow .ds,.drow .dd{font-size:12px;color:var(--muted);white-space:nowrap}
+@media (max-width:760px){.drow{grid-template-columns:minmax(0,1fr) auto auto}.drow .dd{display:none}.fgal{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px}}
+/* Bildansicht */
+#modal .lb{position:fixed;inset:0;background:#0b0b0c;display:flex;flex-direction:column;color:#fff;z-index:21}
+.lbtop{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top,0px)) 12px 8px;flex-wrap:wrap}
+.lbtop .lbn{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;padding:0 8px 8px}
+.lbimg img,.lbimg video{max-width:100%;max-height:100%;object-fit:contain}
+.lbarr{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:64px;border:0;border-radius:8px;background:rgb(255 255 255 / .12);color:#fff;font-size:34px;cursor:pointer}
+.lbarr:hover{background:rgb(255 255 255 / .25)}.lbarr.l{left:8px}.lbarr.r{right:8px}
+.panel.wide{width:min(900px,100%)}
+.fdc{display:flex;align-items:center;gap:6px;white-space:nowrap}.fdc small{display:inline;margin-left:4px}
+.fdrun{font-size:13px;color:var(--muted);margin-right:auto}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 
 /* Filter und Navigation links */
 .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
@@ -534,7 +583,7 @@ aside{background:var(--panel)}
 <input type="file" id="xlfile" accept=".xlsx,.xlsm" hidden>
 <input type="file" id="xldir" webkitdirectory directory multiple hidden>
 <input type="file" id="spkfile" accept=".csv,.txt,.xlsx,.xls" hidden>
-<div id="print" aria-hidden="true"></div>
+<input type="file" id="ffile" multiple hidden><div id="print" aria-hidden="true"></div>
 
 <script src="config.js"></script>
 <script>
@@ -554,7 +603,7 @@ const DEFAULT_CFG={version:1,pages:[
    col('rcd','RCD','text','s',{sugg:SUGG_RCD}),col('ls','LS','text','s',{sugg:SUGG_LS}),col('sk','Bemerkung','text','m',{code:true})]},
  {id:'material',name:'Materialliste',kind:'tabelle',xl:['Materialliste'],fields:[],checks:[],cols:[
    col('pos','Position','nr','s'),col('preis','Preis','euro','s',{sum:true}),col('bez','Bezeichnung','text','xl'),
-   col('web','Website','text','m'),col('anz','Anzahl','text','s'),col('bem','Bemerkung','text','m')]},
+   col('web','Website','text','m',{sugg:'Hartl'}),col('anz','Anzahl','text','s'),col('bem','Bemerkung','text','m')],hartlV:1},
  {id:'stunden',name:'Stunden',kind:'stunden',xl:['Stunden'],fields:[],checks:[],
    persons:[{name:'Ich',rate:25},{name:'Porto',rate:23},{name:'2.0',rate:20},{name:'Stiefl',rate:20}],
    materialFrom:'material',cols:[
@@ -647,7 +696,9 @@ function migrateCfg(c){c=clone(c);
     if(p.id==='mess'&&!p.vdeV){p.vdeV=1;p.fields=p.fields||[];
       if(!p.fields.includes('Prüfgrund'))p.fields.unshift('Prüfgrund');
       const ti=p.fields.indexOf('Typ');if(!p.fields.includes('Seriennummer'))p.fields.splice(ti>=0?ti+1:p.fields.length,0,'Seriennummer');
-      if(!p.fields.includes('Nächste Prüfung'))p.fields.push('Nächste Prüfung')}}
+      if(!p.fields.includes('Nächste Prüfung'))p.fields.push('Nächste Prüfung')}
+    /* Materialliste: „Hartl“ als Vorauswahl bei Website */
+    if(p.id==='material'&&!p.hartlV){p.hartlV=1;const w=(p.cols||[]).find(c=>c.id==='web');if(w&&!suggOf(w).some(s=>/^hartl$/i.test(s)))w.sugg=['Hartl',...suggOf(w)].join('; ')}}
   if(!c.buckets||!c.buckets.length)c.buckets=DEFAULT_BUCKETS.map(b=>({...b}));
   return c}
 const LOGO='logo.png';
@@ -704,7 +755,10 @@ const LocalStore={mode:'local',d:null,
   async delProject(id){delete this.d.projects[id];this.save()},
   async setSheet(id,o){this.d.sheets[id]=clone(o);this.save()},
   async delSheet(id){delete this.d.sheets[id];this.save()},
-  async listSheets(pid){return Object.keys(this.d.sheets).filter(k=>this.d.sheets[k].project===pid)}
+  async listSheets(pid){return Object.keys(this.d.sheets).filter(k=>this.d.sheets[k].project===pid)},
+  async getSheet(id){return clone(this.d.sheets[id]||null)},
+  async getHartl(){return clone(this.d.hartl||null)},
+  async setHartl(o){this.d.hartl=clone(o);this.save()}
 };
 /* Supabase: eine Tabelle "docs" (id, kind, project, data). Live-Abgleich über Realtime; beim Zurückkehren in die App wird neu geladen. */
 function SupaStore(sb){
@@ -743,7 +797,10 @@ function SupaStore(sb){
     onTodos(cb){subs.todo=cb;loadTodos().catch(reportErr);return()=>{subs.todo=null}},
     setTodo:(id,o)=>put('todos/'+id,'sheet',TP,o),
     delTodo:id=>del('todos/'+id),
-    async listSheets(pid){const d=chk(await sb.from(T).select('id').eq('kind','sheet').eq('project',pid));return d.map(r=>r.id.slice(7))}
+    async listSheets(pid){const d=chk(await sb.from(T).select('id').eq('kind','sheet').eq('project',pid));return d.map(r=>r.id.slice(7))},
+    async getSheet(id){const d=chk(await sb.from(T).select('data').eq('id','sheets/'+id).maybeSingle());return d?d.data:null},
+    async getHartl(){const d=chk(await sb.from(T).select('data').eq('id','config/hartl').maybeSingle());return d?d.data:null},
+    setHartl:o=>put('config/hartl','config',null,o)
   };
 }
 
@@ -844,6 +901,10 @@ async function start(local){
     const {data}=await SB.auth.getUser();const mail=data&&data.user&&data.user.email||'';
     const u=$('#user');u.hidden=false;u.innerHTML=`<span>${esc(mail)}</span><button class="btn sm ghost" data-gate="logout">Abmelden</button>`;}
   const t=setTimeout(()=>{if(!S.loaded){S.loaded=true;S.netWarn=true;render()}},10000);
+  /* Hartl-Preise laden, danach beim Tampermonkey-Skript nach neueren fragen */
+  B.getHartl().then(h=>{if(h&&h.items&&(!S.hartl||h.ts>S.hartl.ts)){S.hartl=h;hartlMap=null;if(S.page==='material')renderMain()}})
+    .catch(()=>{}).finally(()=>window.postMessage({hartlPUreq:1},location.origin));
+  fsInit();
   B.onConfig(c=>{if(locked('cfg'))return;const m=c&&c.pages?migrateCfg(c):null;if(m&&S.cfg&&canon(m)===canon(S.cfg))return;S.cfg=m;renderSoft();if(S.view==='todo')renderSide()});
   B.onTodos(o=>{let ch=false;
     for(const id of Object.keys(o)){if(locked('t:'+id))continue;if(canon(o[id])===canon(S.todos[id]))continue;S.todos[id]=o[id];ch=true}
@@ -923,6 +984,7 @@ function renderSide(){
   $('#side').innerHTML=`
    <div class="side-actions"><button class="btn pri" data-act="newp">+ Neuer Auftrag</button></div>
    <div class="side-actions"><button class="btn" data-act="import" title="Eine Projektübersicht.xlsx importieren">Excel-Import</button><button class="btn" data-act="importdir" title="Einen Ordner mit allen Projektordnern importieren, z. B. OneDrive\\01_Projekte">Ordner-Import</button></div>
+   ${fsOk()?`<button class="btn fdimp${fsReady()?' ok':''}" data-act="${S.fs.root&&S.fs.perm!=='granted'?'fsgrant':'fsconnect'}" title="Ordner mit allen Projektordnern (z. B. OneDrive\\01_Projekte) für Fotos und Dokumentation">${!S.fs.root?'OneDrive-Projektordner verbinden':fsReady()?'Fotos &amp; Doku: '+esc(S.fs.root.name)+' ✓':'Zugriff auf '+esc(S.fs.root.name)+' erlauben'}</button>`:''}
    <button class="navbtn${S.view==='todo'?' on':''}" data-act="todo"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.5"/><path d="M4.5 8.2l2.2 2.2 4.6-4.8" fill="none" stroke="var(--ok)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>ToDo-Liste<span class="cnt">${nTodo} offen</span></button>
    <input class="search" id="search" type="search" placeholder="Aufträge durchsuchen" value="${esc(S.search)}" aria-label="Aufträge durchsuchen">
    <div class="seg" role="group" aria-label="Aufträge filtern">${FILTERS.map(([v,l])=>`<button data-act="filter" data-v="${v}" class="${S.filter===v?'on':''}" aria-pressed="${S.filter===v}">${l} <small>${cnt[v]}</small></button>`).join('')}</div>
@@ -947,12 +1009,13 @@ function renderMain(){
   const p=proj();
   if(!S.pid||!p){m.innerHTML=welcome();return}
   const pages=cfg().pages;
-  if(!pages.find(x=>x.id===S.page))S.page=pages[0]&&pages[0].id;
-  const tpl=tplById(S.page);const top=tpl?rootOf(tpl).id:'';
+  const fp=FILE_PAGES[S.page];
+  if(!fp&&!pages.find(x=>x.id===S.page))S.page=pages[0]&&pages[0].id;
+  const tpl=fp?null:tplById(S.page);const top=tpl?rootOf(tpl).id:'';
   m.innerHTML=`${headHtml(p)}
    <nav class="tabs" aria-label="Seiten">${pages.filter(pg=>!isChild(pg)).map(pg=>`<div class="tabw${pg.id===top?' on':''}"><button class="tab" data-act="tab" data-id="${pg.id}">${esc(pg.name)}</button><button class="tabdots" data-act="tabmenu" data-id="${pg.id}" title="Seitenmenü" aria-label="Menü für ${esc(pg.name)}" aria-haspopup="menu">⋯</button></div>`).join('')}<button class="tab add" data-act="addpage" title="Neue Seite für alle Aufträge">+ Seite</button></nav>
-   <section class="page">${tpl?pageHtml(tpl):'<div class="empty">Keine Seiten vorhanden. Lege mit „+ Seite“ die erste an.</div>'}</section>`;
-  restoreFocus(f);growAll();
+   <section class="page">${fp?filesHtml(S.page):tpl?pageHtml(tpl):'<div class="empty">Keine Seiten vorhanden. Lege mit „+ Seite“ die erste an.</div>'}</section>`;
+  restoreFocus(f);growAll();if(fp){hydrateFiles();if(fsReady()&&!scanOf(S.pid))fsScan(S.pid)}
   const on=m.querySelector('.tabw.on');if(on&&!f){const tb=on.parentElement;tb.scrollLeft=Math.max(0,on.offsetLeft-tb.clientWidth/2+on.offsetWidth/2)}
 }
 function welcome(){return `<div class="welcome"><h1>Projektübersicht</h1>
@@ -973,6 +1036,7 @@ function headHtml(p){
    <div class="pactions"><select class="hsel" data-h="status" id="hq-status" aria-label="Status">${STATUS.map(([v,t])=>`<option value="${v}"${(p.status||'')===v?' selected':''}>${t}</option>`).join('')}${p.status?'':'<option value="" selected>Status wählen</option>'}</select>
      <button class="btn sm" data-act="head">${S.headOpen?'Kopf schließen':'Kopf bearbeiten'}</button>
      <button class="btn sm" data-act="ptodos">ToDos (${openTodoCount(S.pid)})</button>
+     ${Object.entries(FILE_PAGES).map(([k,f])=>`<button class="btn sm fbtn${S.page===k?' on':''}" data-act="files" data-id="${k}" data-fdrop="${k}" aria-pressed="${S.page===k}" title="${esc(f.title)}">${f.label}${fileCount(k)?' ('+fileCount(k)+')':''}</button>`).join('')}
      <button class="btn sm" data-act="printall" title="Alle Seiten im Excel-Layout drucken oder als PDF speichern">Alles drucken</button>
      <button class="btn sm" data-act="export">Als Excel speichern</button>
      <button class="btn sm danger${armed?' armed':''}" data-act="delp">${armed?'Wirklich löschen?':'Auftrag löschen'}</button></div>
@@ -1002,6 +1066,7 @@ function pageHtml(t){
   if(t.fields&&t.fields.length)h+=`<div class="fgrid">${t.fields.map((f,i)=>`<label class="fld"><span>${esc(f)}</span><input type="text" id="f-${t.id}-${i}" data-f="${esc(f)}" value="${esc(sh.fields&&sh.fields[f]||'')}"></label>`).join('')}</div>`;
   if(t.checks&&t.checks.length)h+=`<div class="checks">${t.checks.map((c,i)=>{const on=sh.checks&&sh.checks[c];return `<label class="${on?'on':''}"><input type="checkbox" id="k-${t.id}-${i}" data-k="${esc(c)}"${on?' checked':''}> ${esc(c)}</label>`}).join('')}</div>`;
   if(t.kind==='stunden')h+=stundenCards(t);
+  if(t.id==='material')h+=hartlBar();
   h+=`<div class="notes"><label class="fld"><span>Bemerkungen</span><textarea id="n-${t.id}" data-notes="1" rows="1">${esc(sh.notes||'')}</textarea></label></div>`;
   h+=tableHtml(t,sh);
   return h;
@@ -1047,7 +1112,10 @@ function cellHtml(t,c,r,i,derived){
   if(c.type==='auswahl'||c.type==='person'){const opts=c.type==='person'?personsOf(t):String(c.opts||'').split(',').map(s=>s.trim()).filter(Boolean);
     if(v&&!opts.includes(v))opts.push(v);return `<td data-l="${L}"><select ${da} aria-label="${L}"><option value=""></option>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></td>`}
   const isNum=c.type==='zahl'||c.type==='euro';
-  return `<td class="${isNum?'num':''}${c.code?' code':''}${wide}" data-l="${L}"><input type="text" ${da} value="${esc(v??'')}"${isNum?' inputmode="decimal"':` list="dl-${t.id}-${c.id}"`} aria-label="${L}"></td>`;
+  const hartl=t.id==='material'&&r&&isHartl(r);
+  const list=hartl&&c.id==='bez'?'dl-hartl':`dl-${t.id}-${c.id}`;
+  const tip=hartl&&c.id==='preis'&&r.c.hek!=null?` title="${esc(hartlTip(r))}"`:'';
+  return `<td class="${isNum?'num':''}${c.code?' code':''}${wide}${tip?' hartl':''}" data-l="${L}"><input type="text" ${da} value="${esc(v??'')}"${isNum?' inputmode="decimal"':` list="${list}"`} aria-label="${L}"${tip}></td>`;
 }
 function tableHtml(t,sh){
   const derived=!!t.source;let rows;
@@ -1062,7 +1130,7 @@ function tableHtml(t,sh){
   rows.forEach(({r,sr},i)=>{h+=`<tr data-row="${r.id}">${cols.map(c=>cellHtml(t,c,r,i,sr)).join('')}<td class="act">${derived?'':`<button data-act="insrow" data-id="${r.id}" title="Zeile darunter einfügen" aria-label="Zeile darunter einfügen">+</button><button class="del" data-act="delrow" data-id="${r.id}" title="Zeile löschen" aria-label="Zeile löschen">×</button>`}</td></tr>`});
   h+='</tbody>';
   if(sums&&rows.length)h+=`<tfoot><tr>${cols.map(c=>c.sum?`<td data-sum="${c.id}">${sumText(t,c)}</td>`:'<td></td>').join('')}<td></td></tr></tfoot>`;
-  h+=`</table></div>${dls}`;
+  h+=`</table></div>${dls}${t.id==='material'?hartlDatalist():''}`;
   if(!derived)h+=`<button class="btn rowadd" data-act="addrow">+ Zeile</button>`;
   return h;
 }
@@ -1072,6 +1140,45 @@ function refreshSums(t){
   document.querySelectorAll('#main [data-sum]').forEach(td=>{const c=t.cols.find(x=>x.id===td.dataset.sum);if(c)td.textContent=sumText(t,c)});
   if(t.kind==='stunden'){const f=focusKey();const old=$('#main .cards');if(old){const d=document.createElement('div');d.innerHTML=stundenCards(t);old.replaceWith(d.firstElementChild);restoreFocus(f)}}
 }
+
+/* ---------- Hartl-Preise (Materialliste) ----------
+   Das Tampermonkey-Skript „Hartl – Bestellte Artikel“ holt bei Hartl die Netto-Preise aller bestellten Artikel
+   (inkl. Zuschläge, umgerechnet auf 1 Stück bzw. 1 Meter) und übergibt sie hier per postMessage.
+   Sie werden in der Datenbank (config/hartl) abgelegt, damit sie auf allen Geräten verfügbar sind.
+   VK = EK × 1,19 × 1,2. Bei Website „Hartl“ füllt die Wahl der Bezeichnung den Preis (VK × Anzahl). */
+const HARTL_F=1.19*1.2;
+const isHartl=r=>/^\s*hartl/i.test(String(r.c.web||''));
+const hartlLabel=it=>it.d+(it.t&&!it.d.toLowerCase().includes(it.t.toLowerCase())?' – '+it.t:'');
+let hartlMap=null;
+function hartlIndex(){if(hartlMap)return hartlMap;hartlMap=new Map();const items=(S.hartl&&S.hartl.items)||[];
+  for(const it of items){hartlMap.set(hartlLabel(it).toLowerCase(),it);hartlMap.set(String(it.a),it)}return hartlMap}
+function hartlFind(txt){const s=String(txt||'').trim();if(!s)return null;const m=hartlIndex();
+  return m.get(s.toLowerCase())||m.get((s.match(/(?:Nr\.?|Art\.?-?Nr\.?)\s*(\d{5,})/i)||[])[1])||m.get(s)||null}
+const eur4=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:4});
+const unitTxt=u=>u==='m'?'m':u==='Stk'?'Stk.':u||'Stk.';
+function hartlTip(r){const vk=r.c.hek*HARTL_F;const q=num(r.c.anz)||1;
+  return `Hartl${r.c.han?' Nr. '+r.c.han:''}: EK ${eur4(r.c.hek)} € × 1,19 × 1,2 = ${eur4(vk)} €/${unitTxt(r.c.hu)} × ${fmtN(q)} = ${fmtE(Math.round(vk*q*100)/100)}`}
+function hartlDatalist(){const items=(S.hartl&&S.hartl.items)||[];if(!items.length)return '';
+  return `<datalist id="dl-hartl">${items.map(it=>`<option value="${esc(hartlLabel(it))}">${esc(eur4(Math.round(it.ek*HARTL_F*100)/100)+' €/'+unitTxt(it.u)+' · Nr. '+it.a)}</option>`).join('')}</datalist>`}
+function hartlBar(){const h=S.hartl;const n=h&&h.items?h.items.length:0;
+  return `<div class="hartlbar${n?'':' warn'}"><b>Hartl-Preise</b> ${n?`${n} Artikel · Stand ${new Date(h.ts).toLocaleDateString('de-DE')} · VK = EK × 1,19 × 1,2. Bei Website „Hartl“ die Bezeichnung aus der Liste wählen, der Preis (VK × Anzahl) wird eingetragen.`
+    :'Noch keine Preise. Bei Hartl mit Strg+Y die Liste öffnen und auf „Preise → Projektübersicht“ klicken (Tampermonkey-Skript ab Version 1.2), danach diese Seite neu laden.'}</div>`}
+function hartlRow(row,cid){
+  if(cid==='preis'){delete row.c.hek;delete row.c.hu;delete row.c.han;return}/* Preis von Hand geändert: nicht mehr automatisch */
+  if(!isHartl(row)){if(cid==='web'){const bi=document.getElementById(`c-${row.id}-bez`);if(bi)bi.setAttribute('list','dl-material-bez')}return}
+  if(cid==='web'){const bi=document.getElementById(`c-${row.id}-bez`);if(bi)bi.setAttribute('list','dl-hartl')}
+  if(cid==='bez'||cid==='web'){const it=hartlFind(row.c.bez);
+    if(it){row.c.hek=it.ek;row.c.hu=it.u;row.c.han=it.a}else if(cid==='bez'){delete row.c.hek;delete row.c.hu;delete row.c.han}}
+  if(row.c.hek==null||!['bez','web','anz'].includes(cid))return;
+  const q=num(row.c.anz)||1;row.c.preis=(Math.round(row.c.hek*HARTL_F*q*100)/100).toFixed(2).replace('.',',');
+  const pi=document.getElementById(`c-${row.id}-preis`);if(pi){pi.value=row.c.preis;pi.title=hartlTip(row);pi.parentElement.classList.add('hartl')}
+  const t=tplById('material');if(t)setTimeout(()=>refreshSums(t),0)}
+async function hartlReceive(d){if(!d||!Array.isArray(d.items)||!d.items.length)return;
+  if(S.hartl&&S.hartl.ts>=d.ts)return;
+  S.hartl={ts:d.ts,items:d.items.map(it=>({a:String(it.a||''),d:String(it.d||''),t:String(it.t||''),u:String(it.u||''),ek:+it.ek||0})).filter(it=>it.a&&it.ek>0)};hartlMap=null;
+  try{await B.setHartl(S.hartl)}catch(e){toast('Hartl-Preise konnten nicht gespeichert werden: '+(e.message||e))}
+  toast(`Hartl-Preise übernommen: ${S.hartl.items.length} Artikel`);if(S.page==='material')renderMain()}
+window.addEventListener('message',e=>{if(e.source===window&&e.data&&e.data.hartlPU&&B)hartlReceive(e.data)});
 
 /* ---------- Eingaben ---------- */
 document.addEventListener('input',e=>{
@@ -1093,6 +1200,7 @@ document.addEventListener('input',e=>{
   if(el.dataset.c){let row=sh.rows.find(r=>r.id===el.dataset.r);
     if(!row){row={id:el.dataset.r,c:{}};sh.rows.push(row)}
     row.c[el.dataset.c]=el.type==='checkbox'?el.checked:el.value;
+    if(t.id==='material')hartlRow(row,el.dataset.c);
     saveSheet(key);
     const c=t.cols.find(x=>x.id===el.dataset.c);
     if(c&&(c.sum||t.kind==='stunden'))refreshSums(t);
@@ -1114,6 +1222,19 @@ document.addEventListener('click',async e=>{
   const t=tplById(S.page);
   switch(a){
     case 'submenu':openSubMenu(b,t,b.dataset.id);break;
+    case 'files':if(S.page===b.dataset.id){S.page=S.lastPage||cfg().pages[0].id}else{if(!FILE_PAGES[S.page])S.lastPage=S.page;S.page=b.dataset.id}remember();renderMain();break;
+    case 'fadd':{if(!fsReady()){toast('Erst den Projektordner verbinden.');break}const i=$('#ffile');i.value='';i.accept=S.page==='_fotos'?'image/*,video/*':'';i.click();break}
+    case 'fopen':openFile(S.page,b.dataset.id);break;
+    case 'fmenu':openFileMenu(b,S.page,b.dataset.id);break;
+    case 'lbnav':lbShow(+b.dataset.d);break;
+    case 'lbdl':{const f=lbCur();if(f)downloadFile(f);break}
+    case 'lbdel':{const f=lbCur();if(!f)break;if(b.classList.contains('armed')){removeFiles(S.lb.kind,[f.id]);lbAfterDelete()}else{b.classList.add('armed');b.textContent='Wirklich löschen?'}break}
+    case 'lbclose':closeModal();break;
+    case 'fsconnect':fsConnect();break;
+    case 'fsgrant':fsGrant();break;
+    case 'fsrescan':S.fs.scans[S.pid]=null;renderMain();fsScan(S.pid);break;
+    case 'fsmkdir':fsMkdir();break;
+    case 'fspick':fsPick();break;
     case 'spkexp':spkExport(t);break;
     case 'spkimp':$('#spkfile').value='';$('#spkfile').click();break;
     case 'open':openProject(b.dataset.id);break;
@@ -1150,7 +1271,7 @@ document.addEventListener('click',async e=>{
 function focusRow(id){const el=$(`#main tr[data-row="${id}"] input[type=text], #main tr[data-row="${id}"] select, #main tr[data-row="${id}"] input`);if(el)el.focus()}
 function ensureCfg(){if(!S.cfg)S.cfg=clone(DEFAULT_CFG)}
 
-function openProject(id){const same=id===S.pid;S.pid=id;S.view='proj';S.headOpen=false;S.armed=null;if(!same)S.sub={};remember();if(!same||!unsubSheets)subscribeSheets();render();window.scrollTo(0,0)}
+function openProject(id){const same=id===S.pid;S.pid=id;S.view='proj';S.headOpen=false;S.armed=null;if(!same)S.sub={};remember();if(!same||!unsubSheets)subscribeSheets();render();window.scrollTo(0,0);if(fsReady()&&!scanOf(id))fsScan(id)}
 
 /* ---------- Unterseiten ---------- */
 function newSubSheet(t,id,fields){const k=t.id+'~'+id;S.sheets[k]={project:S.pid,page:k,rows:[],notes:'',fields:fields||{},checks:{}};return k}
@@ -1223,7 +1344,8 @@ function newProject(){const id='p'+uid();S.projects[id]={nr:nextNr(),titel:'Neue
 async function deleteProject(id){
   const name=S.projects[id]&&(S.projects[id].titel||S.projects[id].nr);
   delete S.projects[id];clearTimeout(timers['p:'+id]);delete timers['p:'+id];
-  try{const ids=await B.listSheets(id);for(const sid of ids)await B.delSheet(sid);await B.delProject(id)}catch(e){toast('Löschen fehlgeschlagen: '+(e.message||e.code))}
+  try{const ids=await B.listSheets(id);
+    for(const sid of ids)await B.delSheet(sid);await B.delProject(id)}catch(e){toast('Löschen fehlgeschlagen: '+(e.message||e.code))}
   S.pid=null;S.view='list';remember();if(unsubSheets){unsubSheets();unsubSheets=null}render();toast(`Auftrag „${name}“ gelöscht`);
 }
 
@@ -1233,6 +1355,7 @@ function closeModal(){if(S.modalKind==='dimp'&&S.dimp&&!S.dimp.running)S.dimp=nu
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if($('#menu')){closeMenu();return}if(!$('#modal').hidden)closeModal();return}
+  if(S.modalKind==='lb'&&!$('#modal').hidden&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();lbShow(e.key==='ArrowLeft'?-1:1);return}
   if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('tcard')){e.preventDefault();openTodo(e.target.dataset.todo)}});
 
 function openTplEditor(pid,focusCol){ensureCfg();S.editTpl=pid;openModal(()=>{renderTplEditor(focusCol);focusCol=null},'tpl')}
@@ -1498,6 +1621,218 @@ async function handleImportClick(m){if(m!=='doimport')return;const r=S.imp;
   catch(e){toast('Import fehlgeschlagen: '+(e.message||e.code))}finally{inflight--;S.importing=false;updSync()}
   S.imp=null;$('#modal').hidden=true;S.modalRender=null;openProject(id);if(p)toast(`Auftrag ${p.nr} importiert`);
 }
+
+/* ---------- Fotos und Dokumentation (OneDrive-Projektordner) ----------
+   Keine Cloud-Datenbank: Die App greift im Browser (Chrome/Edge am PC) direkt auf den Ordner mit allen Projektordnern zu,
+   z. B. OneDrive\01_Projekte. Der Zugriff wird einmal erteilt und im Browser gemerkt (IndexedDB).
+   Je Auftrag wird der Projektordner über den Ordnernamen aus dem Ordner-Import (p.src) bzw. die Auftrags-Nr. gefunden
+   und im Auftrag als p.dir gemerkt. Fotos = alle Bilder/Videos im Projektordner, Dokumentation = alle anderen Dateien
+   und alles im Unterordner „Dokumentation“. Neu hineingezogene Dateien landen in <Projektordner>/Fotos bzw. /Dokumentation;
+   OneDrive gleicht sie wie gewohnt ab. */
+const FILE_PAGES={_fotos:{label:'Fotos',title:'Fotos aus dem Projektordner – Bilder hierher ziehen, um sie im Ordner „Fotos“ abzulegen',dir:'Fotos'},
+  _doku:{label:'Dokumentation',title:'Dokumente aus dem Projektordner – Dateien hierher ziehen, um sie im Ordner „Dokumentation“ abzulegen',dir:'Dokumentation'}};
+const IMG_RE=/\.(jpe?g|png|webp|gif|bmp|heic|heif|tiff?|avif)$/i,VID_RE=/\.(mp4|mov|m4v|webm|3gp|avi)$/i;
+const SKIP_RE=/^(~\$|\.)|^(thumbs\.db|desktop\.ini)$|\.(tmp|lnk|url|ini|db|lock)$/i;
+const fsize=n=>n<1024?n+' B':n<1048576?Math.round(n/1024)+' KB':(n/1048576).toLocaleString('de-DE',{maximumFractionDigits:1})+' MB';
+const extOf=n=>((String(n).match(/\.([a-z0-9]{1,6})$/i)||[])[1]||'').toLowerCase();
+const fdate=v=>{if(!v)return '';const d=new Date(v);return isNaN(d)?'':d.toLocaleDateString('de-DE')};
+const fsOk=()=>typeof window.showDirectoryPicker==='function';
+S.fs={root:null,perm:'none',scans:{},busy:{}};
+
+/* gemerkter Ordner-Zugriff + Vorschaubilder im Browser (IndexedDB) */
+const FsDb={db:null,
+  open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('pu-onedrive',1);r.onupgradeneeded=()=>{r.result.createObjectStore('h');r.result.createObjectStore('t')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+  async op(store,mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction(store,mode);const r=fn(t.objectStore(store));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})},
+  get(store,k){return this.op(store,'readonly',s=>s.get(k))},put(store,k,v){return this.op(store,'readwrite',s=>s.put(v,k))}};
+async function fsInit(){if(!fsOk())return;try{const h=await FsDb.get('h','root');if(!h)return;S.fs.root=h;S.fs.perm=await h.queryPermission({mode:'readwrite'});
+  renderSide();if(S.fs.perm==='granted'&&S.pid)fsScan(S.pid)}catch(e){}}
+async function fsConnect(){if(!fsOk()){toast('Das geht nur in Chrome oder Edge am PC.');return}
+  let h;try{h=await window.showDirectoryPicker({id:'pu-projekte',mode:'readwrite'})}catch(e){return}
+  S.fs.root=h;S.fs.perm='granted';S.fs.scans={};try{await FsDb.put('h','root',h)}catch(e){}
+  toast(`Projektordner „${h.name}“ verbunden`);renderSide();if(S.pid)fsScan(S.pid);else renderMain()}
+async function fsGrant(){if(!S.fs.root)return fsConnect();try{S.fs.perm=await S.fs.root.requestPermission({mode:'readwrite'})}catch(e){S.fs.perm='denied'}
+  renderSide();if(S.fs.perm==='granted'&&S.pid)fsScan(S.pid);else renderMain()}
+const fsReady=()=>fsOk()&&S.fs.root&&S.fs.perm==='granted';
+
+/* Projektordner eines Auftrags finden */
+async function dirAt(path){let h=S.fs.root;for(const seg of String(path).split('/').filter(Boolean))h=await h.getDirectoryHandle(seg);return h}
+async function listDirs(h){const out=[];for await(const [n,e] of h.entries())if(e.kind==='directory')out.push(n);return out}
+async function fsFindDir(pid){const p=S.projects[pid];if(!p||!fsReady())return null;
+  for(const path of [p.dir,p.src].filter(Boolean)){try{return{h:await dirAt(path),path}}catch(e){}}
+  const nr=String(p.nr||'').trim();if(!/^\d{4,}$/.test(nr))return null;
+  const cands=[];const top=await listDirs(S.fs.root);
+  for(const n of top)if(n.normalize('NFC').startsWith(nr))cands.push(n);
+  for(const a of top.filter(n=>/^archiv/i.test(n))){try{for(const n of await listDirs(await S.fs.root.getDirectoryHandle(a)))if(n.normalize('NFC').startsWith(nr))cands.push(a+'/'+n)}catch(e){}}
+  const exact=cands.filter(c=>{const n=c.split('/').pop();return n===nr||/^\d+\s*[-–_ ]/.test(n)&&n.match(/^\d+/)[0]===nr});
+  const hit=exact.length===1?exact[0]:cands.length===1?cands[0]:null;if(!hit)return null;
+  p.dir=hit;saveProject(pid);return{h:await dirAt(hit),path:hit}}
+
+/* Projektordner durchsuchen */
+async function fsScan(pid,quiet){if(!fsReady()||S.fs.busy[pid])return;S.fs.busy[pid]=true;
+  const sc={t:Date.now(),fotos:[],doku:[],path:null,err:null};
+  try{const d=await fsFindDir(pid);
+    if(d){sc.path=d.path;sc.h=d.h;let n=0;
+      const walk=async(h,rel,depth)=>{for await(const [name,e] of h.entries()){if(SKIP_RE.test(name)||n>8000)continue;
+        if(e.kind==='directory'){if(depth<8)await walk(e,rel?rel+'/'+name:name,depth+1);continue}
+        let file;try{file=await e.getFile()}catch(x){continue}n++;
+        const en={id:(rel?rel+'/':'')+name,n:name,f:rel,s:file.size,m:file.lastModified,h:e,dh:h};
+        const inDoku=/^dokumentation(\/|$)/i.test(rel);
+        ((IMG_RE.test(name)||VID_RE.test(name))&&!inDoku?sc.fotos:sc.doku).push(en)}};
+      await walk(d.h,'',0)}}
+  catch(e){sc.err=e.message||String(e);if(e.name==='NotAllowedError'){S.fs.perm='prompt'}}
+  S.fs.busy[pid]=false;S.fs.scans[pid]=sc;if(S.pid===pid&&!quiet)renderMain()}
+const scanOf=pid=>S.fs.scans[pid];
+function filesOf(k,pid=S.pid){const sc=scanOf(pid);return sc?(k==='_fotos'?sc.fotos:sc.doku):[]}
+const isVid=f=>VID_RE.test(f.n);
+const showable=f=>IMG_RE.test(f.n)&&!/hei[cf]|tiff?/i.test(extOf(f.n));
+function sortedFiles(k){const fs=[...filesOf(k)];
+  if(k==='_fotos')return fs.sort((a,b)=>String(a.f).localeCompare(String(b.f),'de',{numeric:true})||b.m-a.m);
+  return fs.sort((a,b)=>String(a.f).localeCompare(String(b.f),'de',{numeric:true})||a.n.localeCompare(b.n,'de',{numeric:true}))}
+function fileCount(k){const sc=scanOf(S.pid);return sc?String(filesOf(k).length):''}
+
+/* Vorschaubilder: verkleinert erzeugen und im Browser zwischenspeichern */
+const THUMBS=new Map();let thumbQ=[],thumbRun=0;
+function drawJpeg(bmp,max,q){const s=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(bmp.width*s));c.height=Math.max(1,Math.round(bmp.height*s));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0,c.width,c.height);
+  return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('Bild konnte nicht umgewandelt werden')),'image/jpeg',q))}
+const thumbKey=(pid,f)=>pid+'|'+f.id+'|'+f.s+'|'+f.m;
+async function makeThumb(pid,f){const key=thumbKey(pid,f);if(THUMBS.has(key))return THUMBS.get(key);
+  let b=null;try{b=await FsDb.get('t',key)}catch(e){}
+  if(!b){const file=await f.h.getFile();const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});try{b=await drawJpeg(bmp,360,.72)}finally{if(bmp.close)bmp.close()}
+    try{await FsDb.put('t',key,b)}catch(e){}}
+  const u=URL.createObjectURL(b);THUMBS.set(key,u);return u}
+let thumbObs=null;
+function hydrateFiles(){const imgs=[...document.querySelectorAll('#main img[data-th]')];if(!imgs.length)return;
+  if(!thumbObs)thumbObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){thumbObs.unobserve(e.target);thumbQ.push(e.target);pumpThumbs()}}),{rootMargin:'300px'});
+  imgs.forEach(i=>{const f=filesOf(S.page).find(x=>x.id===i.dataset.th);const u=f&&THUMBS.get(thumbKey(S.pid,f));if(u){i.src=u;i.removeAttribute('data-th')}else thumbObs.observe(i)})}
+function pumpThumbs(){while(thumbRun<3&&thumbQ.length){const img=thumbQ.shift();if(!img.isConnected)continue;const pid=S.pid;
+  const f=[...filesOf('_fotos'),...filesOf('_doku')].find(x=>x.id===img.dataset.th);if(!f)continue;thumbRun++;
+  makeThumb(pid,f).then(u=>{if(img.isConnected){img.src=u;img.removeAttribute('data-th')}}).catch(()=>{img.replaceWith(Object.assign(document.createElement('span'),{className:'fext',textContent:extOf(f.n).toUpperCase()}))})
+    .finally(()=>{thumbRun--;pumpThumbs()})}}
+
+/* Ansicht */
+function fsInfoHtml(k){
+  if(!fsOk())return `<div class="banner">Fotos und Dokumentation liegen in den OneDrive-Projektordnern. Anzeigen und Ablegen geht in Chrome oder Edge am PC; am Handy über die OneDrive-App.</div>`;
+  if(!S.fs.root)return `<div class="fsconnect"><p>Die Fotos und Dokumente bleiben in deinen <b>OneDrive-Projektordnern</b>. Einmal den Ordner mit allen Projektordnern wählen (z. B. <b>OneDrive\\01_Projekte</b>), dann zeigt die App sie hier an.</p><button class="btn pri" data-act="fsconnect">Projektordner verbinden</button></div>`;
+  if(S.fs.perm!=='granted')return `<div class="fsconnect"><p>Der Browser braucht deine Erlaubnis, auf <b>${esc(S.fs.root.name)}</b> zuzugreifen.</p><button class="btn pri" data-act="fsgrant">Zugriff erlauben</button> <button class="btn" data-act="fsconnect">Anderen Ordner wählen</button></div>`;
+  const sc=scanOf(S.pid);if(!sc)return `<div class="fempty">Projektordner wird durchsucht …</div>`;
+  if(sc.err)return `<div class="banner warn">Fehler beim Lesen: ${esc(sc.err)} <button class="btn sm" data-act="fsrescan">Erneut versuchen</button></div>`;
+  if(!sc.path){const p=proj()||{};return `<div class="fsconnect"><p>Für Auftrag <b>${esc(p.nr||'')} ${esc(p.titel||'')}</b> wurde in <b>${esc(S.fs.root.name)}</b> kein Projektordner gefunden (gesucht: Ordnername beginnt mit der Auftrags-Nr.).</p>
+    <button class="btn pri" data-act="fsmkdir">Ordner „${esc(projDirName(p))}“ anlegen</button> <button class="btn" data-act="fspick">Vorhandenen Ordner wählen</button></div>`}
+  return ''}
+const projDirName=p=>(String(p.nr||'').trim()+' - '+String(p.titel||p.name||'Auftrag').trim()).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
+function filesHtml(k){const fp=FILE_PAGES[k];const foto=k==='_fotos';const info=fsInfoHtml(k);const sc=scanOf(S.pid);
+  const files=info?[]:sortedFiles(k);const tot=files.reduce((a,f)=>a+(f.s||0),0);
+  let h=`<div class="pagebar"><h2>${fp.label}</h2><span class="meta">${info?'':`${files.length} ${foto?(files.length===1?'Foto':'Fotos'):(files.length===1?'Datei':'Dateien')}${tot?' · '+fsize(tot):''} · OneDrive: ${esc(S.fs.root.name+'/'+sc.path)}`}</span>
+    <div class="sp">${info?'':`<button class="btn sm" data-act="fsrescan" title="Projektordner neu einlesen">Aktualisieren</button><button class="btn sm pri" data-act="fadd">+ ${foto?'Fotos':'Dateien'} hinzufügen</button>`}</div></div>`;
+  if(info)return h+info;
+  const up=S.up&&S.up[S.pid+k];
+  if(up)h+=`<div class="upbar"><span>Speichert: ${up.done} von ${up.total}</span><progress max="${up.total}" value="${up.done}"></progress></div>`;
+  h+=`<div class="fdrop" data-fdrop="${k}"><b>${foto?'Fotos':'Dateien oder ganze Ordner'} hierher ziehen</b> oder <button class="linkbtn" data-act="fadd">auswählen</button> – sie werden im Projektordner unter „${fp.dir}“ gespeichert</div>`;
+  if(!files.length)return h+`<div class="empty fempty">Noch keine ${fp.label} im Projektordner.</div>`;
+  let last=null;
+  if(foto){h+='<div class="fgalw">';
+    for(const f of files){if(f.f!==last){if(last!==null)h+='</div>';h+=`<h3 class="fgh">${esc(f.f||'Projektordner')}</h3><div class="fgal">`;last=f.f}
+      h+=`<figure class="fcell"><button class="fthumb" data-act="fopen" data-id="${esc(f.id)}" title="${esc(f.n)}">${showable(f)?`<img data-th="${esc(f.id)}" alt="${esc(f.n)}">`:`<span class="fext">${esc(isVid(f)?'▶ Video':extOf(f.n).toUpperCase()||'?')}</span>`}</button>
+        <figcaption><span title="${esc(f.n)}">${esc(fdate(f.m))}</span><button class="tabdots" data-act="fmenu" data-id="${esc(f.id)}" aria-label="Menü für ${esc(f.n)}" aria-haspopup="menu">⋯</button></figcaption></figure>`}
+    return h+'</div></div>'}
+  h+='<div class="dlist">';
+  for(const f of files){if(f.f!==last){h+=`<h3>${esc(f.f||'Projektordner')}</h3>`;last=f.f}
+    h+=`<div class="drow"><button class="dopen" data-act="fopen" data-id="${esc(f.id)}">${showable(f)?`<img class="dico" data-th="${esc(f.id)}" alt="">`:`<span class="dico x-${esc(extOf(f.n))}">${esc(extOf(f.n).slice(0,4).toUpperCase()||'?')}</span>`}<span class="dn">${esc(f.n)}</span></button>
+      <span class="ds">${fsize(f.s||0)}</span><span class="dd">${esc(fdate(f.m))}</span><button class="tabdots" data-act="fmenu" data-id="${esc(f.id)}" aria-label="Menü für ${esc(f.n)}" aria-haspopup="menu">⋯</button></div>`}
+  return h+'</div>'}
+
+/* Ordner anlegen / wählen */
+async function fsMkdir(){const p=proj();if(!p||!fsReady())return;const name=projDirName(p);
+  try{await S.fs.root.getDirectoryHandle(name,{create:true});p.dir=name;saveProject();toast(`Ordner „${name}“ angelegt`);fsScan(S.pid)}catch(e){toast('Ordner konnte nicht angelegt werden: '+(e.message||e))}}
+async function fsPick(){const p=proj();if(!p||!fsReady())return;let h;
+  try{h=await window.showDirectoryPicker({id:'pu-projekte',mode:'readwrite',startIn:S.fs.root})}catch(e){return}
+  const rel=await S.fs.root.resolve(h);if(!rel||!rel.length){toast(`Bitte einen Ordner innerhalb von „${S.fs.root.name}“ wählen.`);return}
+  p.dir=rel.join('/');saveProject();fsScan(S.pid)}
+
+/* Dateien im Projektordner ablegen: items [{file, folder}] – gleiche Datei (Name + Größe) im Zielordner wird übersprungen */
+async function addFiles(pid,k,items){if(!fsReady()){toast('Erst den Projektordner verbinden.');return}
+  const sc=scanOf(pid);const d=sc&&sc.h?{h:sc.h}:await fsFindDir(pid);if(!d){toast('Kein Projektordner gefunden.');return}
+  const res={total:items.length,done:0,fail:0,skip:0};const uk=pid+k;S.up=S.up||{};S.up[uk]=res;if(S.pid===pid)renderMain();
+  try{const base=await d.h.getDirectoryHandle(FILE_PAGES[k].dir,{create:true});
+    for(const {file,folder} of items){
+      try{if(SKIP_RE.test(file.name)){res.skip++;continue}
+        let dir=base;for(const seg of String(folder||'').split('/').filter(Boolean))dir=await dir.getDirectoryHandle(seg.replace(/[\\:*?"<>|]+/g,' '),{create:true});
+        let name=file.name.replace(/[\\/:*?"<>|]+/g,' '),i=1;
+        for(;;){let ex=null;try{ex=await dir.getFileHandle(name)}catch(e){}if(!ex)break;const ef=await ex.getFile();if(ef.size===file.size){name=null;break}
+          i++;name=file.name.replace(/(\.[^.]+)?$/,m=>` (${i})`+m)}
+        if(!name){res.skip++;continue}
+        const fh=await dir.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(file);await w.close()}
+      catch(e){res.fail++;toast('Fehler bei „'+file.name+'“: '+(e.message||e))}
+      finally{res.done++;const b=$('#main .upbar span');if(b)b.textContent=`Speichert: ${res.done} von ${res.total}`;const pr=$('#main .upbar progress');if(pr)pr.value=res.done}}}
+  catch(e){toast('Speichern fehlgeschlagen: '+(e.message||e))}
+  delete S.up[uk];await fsScan(pid);const ok=res.done-res.fail-res.skip;
+  toast(`${ok} ${k==='_fotos'?(ok===1?'Foto':'Fotos'):(ok===1?'Datei':'Dateien')} im Ordner „${FILE_PAGES[k].dir}“ gespeichert${res.skip?`, ${res.skip} schon vorhanden`:''}${res.fail?`, ${res.fail} fehlgeschlagen`:''}`)}
+$('#ffile').addEventListener('change',e=>{const fs=[...e.target.files];const k=FILE_PAGES[S.page]?S.page:'_fotos';if(fs.length&&S.pid)addFiles(S.pid,k,fs.map(file=>({file,folder:''})))});
+
+/* Drag & Drop: auf die Fotos-/Dokumentation-Ansicht oder auf die Knöpfe im Auftragskopf */
+function dropKind(e){if(S.view!=='proj'||!S.pid||!proj())return null;const dt=e.dataTransfer;if(!dt||![...dt.types].includes('Files'))return null;
+  const el=e.target.closest&&e.target.closest('[data-fdrop]');if(el)return el.dataset.fdrop;
+  if(FILE_PAGES[S.page]&&$('#main').contains(e.target))return S.page;return null}
+let dragEl=null;
+function dragMark(el){if(dragEl===el)return;if(dragEl)dragEl.classList.remove('over');dragEl=el;if(el)el.classList.add('over')}
+document.addEventListener('dragover',e=>{const dt=e.dataTransfer;if(!dt||![...dt.types].includes('Files'))return;e.preventDefault();
+  const k=dropKind(e);dt.dropEffect=k?'copy':'none';document.body.classList.toggle('dragging',!!k);
+  dragMark(k?(e.target.closest('[data-fdrop]')||$('#main .fdrop')):null)});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget){document.body.classList.remove('dragging');dragMark(null)}});
+document.addEventListener('drop',e=>{const dt=e.dataTransfer;if(!dt||![...dt.types].includes('Files'))return;e.preventDefault();
+  document.body.classList.remove('dragging');dragMark(null);const k=dropKind(e);if(!k)return;
+  if(!fsReady()){if(S.page!==k){if(!FILE_PAGES[S.page])S.lastPage=S.page;S.page=k;remember();renderMain()}toast('Erst den Projektordner verbinden.');return}
+  const entries=[...(dt.items||[])].map(i=>i.webkitGetAsEntry?i.webkitGetAsEntry():null).filter(Boolean);const plain=[...dt.files];const pid=S.pid;
+  (async()=>{let items=[];
+    if(entries.length){const walk=async(en,path)=>{if(en.isFile){const file=await new Promise((res,rej)=>en.file(res,rej));items.push({file,folder:path})}
+        else if(en.isDirectory){const rd=en.createReader();let batch;do{batch=await new Promise((res,rej)=>rd.readEntries(res,rej));for(const c of batch)await walk(c,path?path+'/'+en.name:en.name)}while(batch.length)}};
+      for(const en of entries)await walk(en,'')}
+    else items=plain.map(file=>({file,folder:''}));
+    if(k==='_fotos')items=items.filter(({file})=>IMG_RE.test(file.name)||VID_RE.test(file.name)||/^(image|video)\//.test(file.type)).map(x=>({file:x.file,folder:''}));
+    if(!items.length){toast(k==='_fotos'?'Keine Bilder gefunden.':'Keine Dateien gefunden.');return}
+    if(S.page!==k&&S.pid===pid){if(!FILE_PAGES[S.page])S.lastPage=S.page;S.page=k;remember();renderMain()}
+    addFiles(pid,k,items)})().catch(err=>toast('Fehler: '+(err.message||err)))});
+
+/* Öffnen, Herunterladen, Löschen, Verschieben */
+const fileById=(k,id)=>filesOf(k).find(f=>f.id===id);
+const INLINE_RE=/\.(pdf|jpe?g|png|gif|webp|bmp|svg|txt|mp4|webm|mov)$/i;
+async function openFile(k,id){const f=fileById(k,id);if(!f)return;
+  if(showable(f)||isVid(f)){const ids=sortedFiles(k).filter(x=>showable(x)||isVid(x)).map(x=>x.id);S.lb={kind:k,ids,i:Math.max(0,ids.indexOf(id))};openModal(renderLb,'lb');return}
+  if(!INLINE_RE.test(f.n))return downloadFile(f);
+  const w=window.open('about:blank','_blank');
+  try{const file=await f.h.getFile();const u=URL.createObjectURL(file);if(w)w.location.href=u;else location.href=u}catch(e){if(w)w.close();toast('Datei kann nicht geöffnet werden: '+(e.message||e))}}
+async function downloadFile(f){try{const file=await f.h.getFile();const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=f.n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+  catch(e){toast('Fehler: '+(e.message||e))}}
+async function removeFiles(k,ids){const rm=filesOf(k).filter(f=>ids.includes(f.id));if(!rm.length)return;let ok=0;
+  for(const f of rm){try{await f.dh.removeEntry(f.n);ok++}catch(e){toast('Löschen fehlgeschlagen: '+(e.message||e))}}
+  if(ok)toast(rm.length===1?`„${rm[0].n}“ gelöscht (OneDrive-Papierkorb)`:`${ok} Dateien gelöscht`);
+  await fsScan(S.pid,S.modalKind==='lb'&&!$('#modal').hidden)}
+async function moveFile(k,id){const to=k==='_fotos'?'_doku':'_fotos';const f=fileById(k,id);const sc=scanOf(S.pid);if(!f||!sc||!sc.h)return;
+  try{const dir=await sc.h.getDirectoryHandle(FILE_PAGES[to].dir,{create:true});
+    if(typeof f.h.move==='function')await f.h.move(dir);
+    else{const file=await f.h.getFile();const nh=await dir.getFileHandle(f.n,{create:true});const w=await nh.createWritable();await w.write(file);await w.close();await f.dh.removeEntry(f.n)}
+    toast(`„${f.n}“ in den Ordner „${FILE_PAGES[to].dir}“ verschoben`)}catch(e){toast('Verschieben fehlgeschlagen: '+(e.message||e))}
+  fsScan(S.pid)}
+function openFileMenu(btn,k,id){const f=fileById(k,id);if(!f)return;const to=k==='_fotos'?'_doku':'_fotos';
+  openMenu(btn,[{label:'Öffnen',run:()=>openFile(k,id)},{label:'Herunterladen / Kopie speichern',run:()=>downloadFile(f)},
+    {label:`In Ordner „${FILE_PAGES[to].dir}“ verschieben`,run:()=>moveFile(k,id)},'-',
+    {label:'Löschen',danger:true,confirm:'Wirklich aus OneDrive löschen?',run:()=>removeFiles(k,[id])}])}
+
+/* Bildansicht (Lightbox) */
+let lbUrl=null;
+const lbCur=()=>S.lb&&fileById(S.lb.kind,S.lb.ids[S.lb.i]);
+function lbShow(d){if(!S.lb||!S.lb.ids.length)return;const n=S.lb.ids.length;S.lb.i=(S.lb.i+d+n)%n;renderLb()}
+function lbAfterDelete(){const L=S.lb;if(!L)return;L.ids.splice(L.i,1);if(!L.ids.length){closeModal();return}L.i=Math.min(L.i,L.ids.length-1);renderLb()}
+function renderLb(){const f=lbCur();if(!f){closeModal();return}const n=S.lb.ids.length;
+  const th=THUMBS.get(thumbKey(S.pid,f));
+  const src=isVid(f)?`<video controls playsinline></video>`:`<img alt="${esc(f.n)}"${th?` src="${th}"`:''}>`;
+  $('#modal').innerHTML=`<div class="lb" role="dialog" aria-label="${esc(f.n)}">
+   <div class="lbtop"><span class="lbn"><b>${esc(f.n)}</b> · ${S.lb.i+1} von ${n}${f.m?' · '+esc(fdate(f.m)):''}${f.f?' · '+esc(f.f):''}</span>
+    <button class="btn sm" data-act="lbdl">Kopie speichern</button><button class="btn sm danger" data-act="lbdel">Löschen</button><button class="btn sm" data-act="lbclose">Schließen ✕</button></div>
+   <div class="lbimg">${n>1?'<button class="lbarr l" data-act="lbnav" data-d="-1" aria-label="Vorheriges">‹</button>':''}${src}${n>1?'<button class="lbarr r" data-act="lbnav" data-d="1" aria-label="Nächstes">›</button>':''}</div></div>`;
+  f.h.getFile().then(file=>{if(lbCur()!==f)return;if(lbUrl)URL.revokeObjectURL(lbUrl);lbUrl=URL.createObjectURL(file);const el=$('#modal .lbimg img, #modal .lbimg video');if(el)el.src=lbUrl}).catch(e=>toast('Fehler: '+(e.message||e)));
+  const box=$('#modal .lbimg');let x0=null;if(box){box.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});box.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)lbShow(dx<0?1:-1)})}}
 
 /* ---------- Ordner-Import: alle Projektordner auf einmal ---------- */
 $('#xldir').addEventListener('change',e=>importDirFiles([...e.target.files]));
