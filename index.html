@@ -1211,6 +1211,8 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{const el=e.target;
   if(el.id==='todo-pid'){S.todoPid=el.value;remember();renderMain();return}
   if(el.id==='todo-group'){S.todoGroup=el.value;renderMain();return}
+  /* neuer Auftrag: nach Eingabe von Projektname/Nr. den OneDrive-Ordner anlegen */
+  if(el.dataset&&(el.dataset.h==='titel'||el.dataset.h==='nr')){maybeCreateDir();return}
   if(el.tagName==='SELECT'&&$('#main').contains(el)){
   if(el.dataset.h==='status'){renderSide();renderMain()}else if(tplById(S.page)&&tplById(S.page).kind==='stunden')refreshSums(tplById(S.page))}});
 let sideT;function renderSideSoon(){clearTimeout(sideT);sideT=setTimeout(()=>{renderSide();const p=proj();const h=$('#main .ptitle h1');if(h&&p)h.textContent=p.titel||p.name||'Ohne Titel'},400)}
@@ -1224,7 +1226,7 @@ document.addEventListener('click',async e=>{
   const t=tplById(S.page);
   switch(a){
     case 'submenu':openSubMenu(b,t,b.dataset.id);break;
-    case 'files':if(!fsOk()&&odLink(proj())&&S.page!==b.dataset.id){window.open(odLink(proj()),'_blank','noopener');break}
+    case 'files':if(!fsOk()&&odLink(proj())&&S.page!==b.dataset.id){window.open(odLink(proj(),FILE_PAGES[b.dataset.id].dir),'_blank','noopener');break}
       if(S.page===b.dataset.id){S.page=S.lastPage||cfg().pages[0].id}else{if(!FILE_PAGES[S.page])S.lastPage=S.page;S.page=b.dataset.id}remember();renderMain();break;
     case 'fadd':{if(!fsReady()){toast('Erst den Projektordner verbinden.');break}const i=$('#ffile');i.value='';i.accept=S.page==='_fotos'?'image/*,video/*':'';i.click();break}
     case 'fopen':openFile(S.page,b.dataset.id);break;
@@ -1258,7 +1260,7 @@ document.addEventListener('click',async e=>{
     case 'addbucket':addBucket();break;
     case 'bmenu':openBucketMenu(b,b.dataset.id);break;
     case 'tab':S.page=b.dataset.id;remember();renderMain();break;
-    case 'head':S.headOpen=!S.headOpen;renderMain();break;
+    case 'head':S.headOpen=!S.headOpen;renderMain();if(!S.headOpen)maybeCreateDir();break;
     case 'newp':newProject();break;
     case 'import':$('#xlfile').value='';$('#xlfile').click();break;
     case 'export':exportXlsx();break;
@@ -1274,7 +1276,7 @@ document.addEventListener('click',async e=>{
 function focusRow(id){const el=$(`#main tr[data-row="${id}"] input[type=text], #main tr[data-row="${id}"] select, #main tr[data-row="${id}"] input`);if(el)el.focus()}
 function ensureCfg(){if(!S.cfg)S.cfg=clone(DEFAULT_CFG)}
 
-function openProject(id){const same=id===S.pid;S.pid=id;S.view='proj';S.headOpen=false;S.armed=null;if(!same)S.sub={};remember();if(!same||!unsubSheets)subscribeSheets();render();window.scrollTo(0,0);if(fsReady()&&!scanOf(id))fsScan(id)}
+function openProject(id){const same=id===S.pid;if(S.pid&&!same)maybeCreateDir(S.pid);S.pid=id;S.view='proj';S.headOpen=false;S.armed=null;if(!same)S.sub={};remember();if(!same||!unsubSheets)subscribeSheets();render();window.scrollTo(0,0);if(fsReady()&&!scanOf(id))fsScan(id)}
 
 /* ---------- Unterseiten ---------- */
 function newSubSheet(t,id,fields){const k=t.id+'~'+id;S.sheets[k]={project:S.pid,page:k,rows:[],notes:'',fields:fields||{},checks:{}};return k}
@@ -1342,7 +1344,7 @@ function delPage(id){ensureCfg();const pages=cfg().pages;const i=pages.findIndex
 function nextNr(){const y=String(new Date().getFullYear());
   const ns=Object.values(S.projects).map(p=>String(p.nr||'').trim()).filter(n=>/^\d+$/.test(n)&&n.length>4&&n.startsWith(y)).map(n=>parseInt(n.slice(4),10)).filter(n=>isFinite(n));
   return y+String((ns.length?Math.max(...ns):0)+1).padStart(2,'0')}
-function newProject(){const id='p'+uid();S.projects[id]={nr:nextNr(),titel:'Neuer Auftrag',status:'angebot',name:'',strasse:'',ort:'',telefon:'',email:'',kontrolleur:'',unternehmen:'',rates:{},created:new Date().toISOString()};
+function newProject(){const id='p'+uid();S.projects[id]={nr:nextNr(),titel:'Neuer Auftrag',status:'angebot',name:'',strasse:'',ort:'',telefon:'',email:'',kontrolleur:'',unternehmen:'',rates:{},created:new Date().toISOString(),needDir:true,made:'app'};
   saveProject(id);openProject(id);S.headOpen=true;renderMain();const el=$('#h-titel');if(el){el.focus();el.select()}}
 async function deleteProject(id){
   const name=S.projects[id]&&(S.projects[id].titel||S.projects[id].nr);
@@ -1632,7 +1634,7 @@ async function handleImportClick(m){if(m!=='doimport')return;const r=S.imp;
    und im Auftrag als p.dir gemerkt. Fotos = alle Bilder/Videos im Projektordner, Dokumentation = alle anderen Dateien
    und alles im Unterordner „Dokumentation“. Neu hineingezogene Dateien landen in <Projektordner>/Fotos bzw. /Dokumentation;
    OneDrive gleicht sie wie gewohnt ab. */
-const FILE_PAGES={_fotos:{label:'Fotos',title:'Fotos aus dem Projektordner – Bilder hierher ziehen, um sie im Ordner „Fotos“ abzulegen',dir:'Fotos'},
+const FILE_PAGES={_fotos:{label:'Fotos',title:'Fotos aus dem Projektordner – Bilder hierher ziehen, um sie im Ordner „Bilder“ abzulegen',dir:'Bilder'},
   _doku:{label:'Dokumentation',title:'Dokumente aus dem Projektordner – Dateien hierher ziehen, um sie im Ordner „Dokumentation“ abzulegen',dir:'Dokumentation'}};
 const IMG_RE=/\.(jpe?g|png|webp|gif|bmp|heic|heif|tiff?|avif)$/i,VID_RE=/\.(mp4|mov|m4v|webm|3gp|avi)$/i;
 const SKIP_RE=/^(~\$|\.)|^(thumbs\.db|desktop\.ini)$|\.(tmp|lnk|url|ini|db|lock)$/i;
@@ -1648,13 +1650,13 @@ const FsDb={db:null,
   async op(store,mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction(store,mode);const r=fn(t.objectStore(store));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})},
   get(store,k){return this.op(store,'readonly',s=>s.get(k))},put(store,k,v){return this.op(store,'readwrite',s=>s.put(v,k))}};
 async function fsInit(){if(!fsOk())return;try{const h=await FsDb.get('h','root');if(!h)return;S.fs.root=h;S.fs.perm=await h.queryPermission({mode:'readwrite'});
-  renderSide();if(S.fs.perm==='granted'&&S.pid)fsScan(S.pid)}catch(e){}}
+  renderSide();if(S.fs.perm==='granted'){if(S.pid)fsScan(S.pid);setTimeout(fsCreatePending,4000)}}catch(e){}}
 async function fsConnect(){if(!fsOk()){toast('Das geht nur in Chrome oder Edge am PC.');return}
   let h;try{h=await window.showDirectoryPicker({id:'pu-projekte',mode:'readwrite'})}catch(e){return}
   S.fs.root=h;S.fs.perm='granted';S.fs.scans={};try{await FsDb.put('h','root',h)}catch(e){}
-  toast(`Projektordner „${h.name}“ verbunden`);renderSide();if(S.pid)fsScan(S.pid);else renderMain()}
+  toast(`Projektordner „${h.name}“ verbunden`);renderSide();if(S.pid)fsScan(S.pid);else renderMain();fsCreatePending()}
 async function fsGrant(){if(!S.fs.root)return fsConnect();try{S.fs.perm=await S.fs.root.requestPermission({mode:'readwrite'})}catch(e){S.fs.perm='denied'}
-  renderSide();if(S.fs.perm==='granted'&&S.pid)fsScan(S.pid);else renderMain()}
+  renderSide();if(S.fs.perm==='granted'){if(S.pid)fsScan(S.pid);fsCreatePending()}else renderMain()}
 const fsReady=()=>fsOk()&&S.fs.root&&S.fs.perm==='granted';
 
 /* Projektordner eines Auftrags finden */
@@ -1717,11 +1719,11 @@ function pumpThumbs(){while(thumbRun<3&&thumbQ.length){const img=thumbQ.shift();
    1. eigener Link im Auftragskopf (p.onedrive)
    2. sonst Adresse des Ordners 01_Projekte (einmal für alle Aufträge) + Ordnername des Auftrags (p.dir/p.src).
       Das klappt bei OneDrive for Business (Adresse mit „id=/personal/…“); bei privatem OneDrive öffnet sich 01_Projekte. */
-function odLink(p){if(!p)return '';if(p.onedrive&&/^https?:\/\//i.test(p.onedrive.trim()))return p.onedrive.trim();
+function odLink(p,sub){if(!p)return '';if(p.onedrive&&/^https?:\/\//i.test(p.onedrive.trim()))return p.onedrive.trim();
   const base=String(cfg().onedriveBase||'').trim();if(!/^https?:\/\//i.test(base))return '';
   const folder=p.dir||p.src||'';if(!folder)return base;
   try{const u=new URL(base);const id=u.searchParams.get('id');
-    if(id&&id.startsWith('/')){u.searchParams.set('id',id.replace(/\/+$/,'')+'/'+folder);u.searchParams.delete('viewid');u.search=u.searchParams.toString().replace(/\+/g,'%20');return u.toString()}}catch(e){}
+    if(id&&id.startsWith('/')){u.searchParams.set('id',id.replace(/\/+$/,'')+'/'+folder+(sub?'/'+sub:''));u.searchParams.delete('viewid');u.search=u.searchParams.toString().replace(/\+/g,'%20');return u.toString()}}catch(e){}
   return base}
 const odExact=p=>!!p&&(!!(p.onedrive||'').trim()||(()=>{try{const id=new URL(cfg().onedriveBase).searchParams.get('id');return !!(id&&id.startsWith('/')&&(p.dir||p.src))}catch(e){return false}})());
 function odHtml(){const p=proj();const l=odLink(p);
@@ -1737,10 +1739,33 @@ function fsInfoHtml(k){
   if(S.fs.perm!=='granted')return `<div class="fsconnect"><p>Der Browser braucht deine Erlaubnis, auf <b>${esc(S.fs.root.name)}</b> zuzugreifen.</p><button class="btn pri" data-act="fsgrant">Zugriff erlauben</button> <button class="btn" data-act="fsconnect">Anderen Ordner wählen</button></div>`;
   const sc=scanOf(S.pid);if(!sc)return `<div class="fempty">Projektordner wird durchsucht …</div>`;
   if(sc.err)return `<div class="banner warn">Fehler beim Lesen: ${esc(sc.err)} <button class="btn sm" data-act="fsrescan">Erneut versuchen</button></div>`;
-  if(!sc.path){const p=proj()||{};return `<div class="fsconnect"><p>Für Auftrag <b>${esc(p.nr||'')} ${esc(p.titel||'')}</b> wurde in <b>${esc(S.fs.root.name)}</b> kein Projektordner gefunden (gesucht: Ordnername beginnt mit der Auftrags-Nr.).</p>
+  if(!sc.path&&proj()&&proj().needDir){setTimeout(()=>maybeCreateDir(S.pid,true),0);return `<div class="fempty">OneDrive-Ordner wird angelegt …</div>`}
+  if(!sc.path){const p=proj()||{};return `<div class="fsconnect"><p>Für Auftrag <b>${esc(p.nr||'')} ${esc(p.titel||'')}</b> wurde in <b>${esc(S.fs.root.name)}</b> kein Projektordner gefunden (gesucht: Ordnername beginnt mit der Auftrags-Nr.). Beim Anlegen wird die Vorlage (z. B. „202901 - X“) kopiert.</p>
     <button class="btn pri" data-act="fsmkdir">Ordner „${esc(projDirName(p))}“ anlegen</button> <button class="btn" data-act="fspick">Vorhandenen Ordner wählen</button></div>`}
   return ''}
-const projDirName=p=>(String(p.nr||'').trim()+' - '+String(p.titel||p.name||'Auftrag').trim()).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
+/* Ordnername wie bisher von Hand: „202617 - Stefan Fleischmann Halle -“ */
+const projDirName=p=>(String(p.nr||'').trim()+' - '+String(p.titel||p.name||'Auftrag').trim().replace(/\s*-\s*$/,'')+' -').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
+/* Vorlage-Ordner (bisher von Hand kopiert): z. B. „202901 - X“ oder ein Ordner mit „Vorlage“ im Namen */
+const TPL_DIR_RE=/^\d{4,}\s*-\s*x\s*-?\s*$|vorlage/i;
+async function fsFindTemplate(){for await(const [n,e] of S.fs.root.entries())if(e.kind==='directory'&&TPL_DIR_RE.test(n.normalize('NFC')))return e;return null}
+async function copyDir(src,dst,nr){
+  for await(const [n,e] of src.entries()){if(SKIP_RE.test(n))continue;
+    if(e.kind==='directory'){await copyDir(e,await dst.getDirectoryHandle(n,{create:true}),nr);continue}
+    let name=n;if(/\.xls[xm]$/i.test(n)&&/projekt\s*(ü|ue|u)bersicht/i.test(n.normalize('NFC')))name=nr+' '+n.normalize('NFC').replace(/^\d+\s*/,'');
+    let ex=null;try{ex=await dst.getFileHandle(name)}catch(x){}if(ex)continue;
+    const f=await e.getFile();const fh=await dst.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(f);await w.close()}}
+/* Projektordner für einen Auftrag anlegen – als Kopie der Vorlage (sonst mit „Bilder“ und „Dokumentation“) */
+async function fsCreateProjDir(pid,quiet){const p=S.projects[pid];if(!p||!fsReady())return false;const name=projDirName(p);
+  try{let h=null;try{h=await S.fs.root.getDirectoryHandle(name)}catch(e){}
+    if(!h){h=await S.fs.root.getDirectoryHandle(name,{create:true});const tpl=await fsFindTemplate();
+      if(tpl)await copyDir(tpl,h,String(p.nr||'').trim());else for(const d of ['Bilder','Dokumentation'])await h.getDirectoryHandle(d,{create:true});
+      if(!quiet)toast(`OneDrive-Ordner „${name}“ angelegt${tpl?' (Kopie von „'+tpl.name+'“)':''}`)}
+    p.dir=name;delete p.needDir;saveProject(pid);S.fs.scans[pid]=null;if(S.pid===pid){renderMain();fsScan(pid)}return true}
+  catch(e){toast('OneDrive-Ordner konnte nicht angelegt werden: '+(e.message||e));return false}}
+/* neue Aufträge: Ordner anlegen, sobald Projektname eingetragen ist (oder beim Verbinden, z. B. am Handy angelegte Aufträge) */
+const dirTitleOk=p=>p&&String(p.nr||'').trim()&&String(p.titel||'').trim()&&!/^neuer auftrag$/i.test(String(p.titel).trim());
+function maybeCreateDir(pid=S.pid,force){const p=S.projects[pid];if(!p||!p.needDir||!fsReady())return;if(force||dirTitleOk(p))fsCreateProjDir(pid)}
+async function fsCreatePending(){if(!fsReady())return;for(const [id,p] of Object.entries(S.projects))if(p.needDir&&dirTitleOk(p)&&id!==S.pid)await fsCreateProjDir(id,true)}
 function filesHtml(k){return filesBody(k)+(fsOk()?odHtml():'')}
 function filesBody(k){const fp=FILE_PAGES[k];const foto=k==='_fotos';const info=fsInfoHtml(k);const sc=scanOf(S.pid);
   const files=info?[]:sortedFiles(k);const tot=files.reduce((a,f)=>a+(f.s||0),0);const ol=odLink(proj());
@@ -1764,8 +1789,7 @@ function filesBody(k){const fp=FILE_PAGES[k];const foto=k==='_fotos';const info=
   return h+'</div>'}
 
 /* Ordner anlegen / wählen */
-async function fsMkdir(){const p=proj();if(!p||!fsReady())return;const name=projDirName(p);
-  try{await S.fs.root.getDirectoryHandle(name,{create:true});p.dir=name;saveProject();toast(`Ordner „${name}“ angelegt`);fsScan(S.pid)}catch(e){toast('Ordner konnte nicht angelegt werden: '+(e.message||e))}}
+async function fsMkdir(){if(proj())await fsCreateProjDir(S.pid)}
 async function fsPick(){const p=proj();if(!p||!fsReady())return;let h;
   try{h=await window.showDirectoryPicker({id:'pu-projekte',mode:'readwrite',startIn:S.fs.root})}catch(e){return}
   const rel=await S.fs.root.resolve(h);if(!rel||!rel.length){toast(`Bitte einen Ordner innerhalb von „${S.fs.root.name}“ wählen.`);return}
@@ -1876,6 +1900,7 @@ function groupProjectFiles(files){
     const segs=(f.webkitRelativePath||name).normalize('NFC').split('/');const root=segs.length>1?segs.shift():'';
     let arch=false;if(segs.length>1&&/^archiv/i.test(segs[0])){arch=true;segs.shift()}
     const folder=segs.length>1?segs[0]:(/^\d{4,}/.test(root)?root:'');
+    if(TPL_DIR_RE.test(folder))continue;/* Vorlage-Ordner (z. B. „202901 - X“) ist kein Auftrag */
     const key=(arch?'Archiv/':'')+(segs.length>1?segs[0]:name);
     const score=[segs.length,/^\d/.test(name)?0:1,/messung/i.test(name)?1:0,-f.lastModified];
     const cur=map.get(key);if(!cur||cmpArr(score,cur.score)<0)map.set(key,{key,file:f,folder,arch,score,path:(arch?'Archiv/':'')+segs.join('/')})}
@@ -1961,6 +1986,9 @@ async function exportXlsx(){
   }
   const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
   const fname=`${p.nr||'Auftrag'} Projektübersicht.xlsx`;
+  /* in der App angelegte Aufträge: Excel-Kopie direkt in den OneDrive-Projektordner (ersetzt die Kopie aus der Vorlage) */
+  if(p.made==='app'&&fsReady()){try{const d=await fsFindDir(S.pid);if(d){const fh=await d.h.getFileHandle(fname,{create:true});const w=await fh.createWritable();await w.write(new Blob([buf]));await w.close();
+    toast(`Excel-Kopie in OneDrive gespeichert: ${d.path}/${fname}`);return}}catch(e){toast('Speichern in OneDrive fehlgeschlagen, Datei wird heruntergeladen: '+(e.message||e))}}
   const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   const a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
   toast('Excel-Datei wird heruntergeladen');

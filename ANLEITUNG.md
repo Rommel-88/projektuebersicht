@@ -125,6 +125,11 @@ Funktioniert in Chrome oder Edge am PC; am Handy die OneDrive-App benutzen.
 - Dateien hineinziehen (auch ganze Ordner, auch auf die beiden Knöpfe) oder „hinzufügen“: sie werden im Projektordner
   unter **Fotos** bzw. **Dokumentation** gespeichert und von OneDrive wie gewohnt abgeglichen. Gleiche Dateien werden übersprungen.
 - Löschen entfernt die Datei im Projektordner (wiederherstellbar über den OneDrive-Papierkorb).
+- **Neuer Auftrag:** Sobald Projektname eingetragen ist (Feld verlassen oder „Kopf schließen“), legt die App den
+  OneDrive-Ordner „<Nr> - <Projekt> -“ an – als Kopie des Vorlage-Ordners **„202901 - X“** (Bilder, Dokumentation,
+  Projektübersicht.xlsx, umbenannt auf die neue Nr.). Am Handy angelegte Aufträge bekommen ihren Ordner, sobald die App
+  am PC geöffnet wird. Bei diesen Aufträgen speichert „Als Excel speichern“ die Excel-Kopie direkt in den Projektordner.
+- Fotos = alle Bilder im Projektordner (v. a. „Bilder“), neue Fotos landen in „Bilder“.
 
 **Am Handy** öffnen die Knöpfe Fotos ↗ / Dokumentation ↗ den Projektordner in OneDrive (OneDrive-App).
 Dafür einmal in der Fotos-Ansicht unter „OneDrive-Verknüpfung“ die Adresse des Ordners 01_Projekte aus onedrive.com
