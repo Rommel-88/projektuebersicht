@@ -985,7 +985,7 @@ function renderSide(){
   $('#side').innerHTML=`
    <div class="side-actions"><button class="btn pri" data-act="newp">+ Neuer Auftrag</button></div>
    <div class="side-actions"><button class="btn" data-act="import" title="Eine Projektübersicht.xlsx importieren">Excel-Import</button><button class="btn" data-act="importdir" title="Einen Ordner mit allen Projektordnern importieren, z. B. OneDrive\\01_Projekte">Ordner-Import</button></div>
-   ${fsOk()?`<button class="btn fdimp${fsReady()?' ok':''}" data-act="${S.fs.root&&S.fs.perm!=='granted'?'fsgrant':'fsconnect'}" title="Ordner mit allen Projektordnern (z. B. OneDrive\\01_Projekte) für Fotos und Dokumentation">${!S.fs.root?'OneDrive-Projektordner verbinden':fsReady()?'Fotos &amp; Doku: '+esc(S.fs.root.name)+' ✓':'Zugriff auf '+esc(S.fs.root.name)+' erlauben'}</button>`:''}
+   ${fsOk()?`<button class="btn fdimp${fsReady()?' ok':''}" data-act="${S.fs.root&&S.fs.perm!=='granted'?'fsgrant':'fsconnect'}" title="Ordner mit allen Projektordnern (z. B. OneDrive\\01_Projekte) für Fotos und Dokumentation">${!S.fs.root?'OneDrive-Projektordner verbinden':fsReady()?'Projektordner: '+esc(S.fs.root.name)+' ✓ (ändern)':'Zugriff auf '+esc(S.fs.root.name)+' erlauben'}</button>`:''}
    <button class="navbtn${S.view==='todo'?' on':''}" data-act="todo"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.5"/><path d="M4.5 8.2l2.2 2.2 4.6-4.8" fill="none" stroke="var(--ok)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>ToDo-Liste<span class="cnt">${nTodo} offen</span></button>
    <input class="search" id="search" type="search" placeholder="Aufträge durchsuchen" value="${esc(S.search)}" aria-label="Aufträge durchsuchen">
    <div class="seg" role="group" aria-label="Aufträge filtern">${FILTERS.map(([v,l])=>`<button data-act="filter" data-v="${v}" class="${S.filter===v?'on':''}" aria-pressed="${S.filter===v}">${l} <small>${cnt[v]}</small></button>`).join('')}</div>
@@ -1649,10 +1649,21 @@ const FsDb={db:null,
   open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('pu-onedrive',1);r.onupgradeneeded=()=>{r.result.createObjectStore('h');r.result.createObjectStore('t')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
   async op(store,mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction(store,mode);const r=fn(t.objectStore(store));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})},
   get(store,k){return this.op(store,'readonly',s=>s.get(k))},put(store,k,v){return this.op(store,'readwrite',s=>s.put(v,k))}};
-async function fsInit(){if(!fsOk())return;try{const h=await FsDb.get('h','root');if(!h)return;S.fs.root=h;S.fs.perm=await h.queryPermission({mode:'readwrite'});
+/* Der verbundene Ordner muss der Sammelordner aller Aufträge sein (z. B. OneDrive\01_Projekte),
+   nicht ein Auftrag selbst oder dessen „Bilder“/„Dokumentation“ – sonst landen neue Ordner an der falschen Stelle. */
+const PROJ_DIR_RE=/^\d{4,}\s*-/;
+const rootNameBad=n=>/^(bilder|fotos|dokumentation|archiv.*)$/i.test(n)||PROJ_DIR_RE.test(n);
+async function fsRootProblem(h){if(rootNameBad(h.name))return `„${h.name}“ ist ein Unterordner eines Auftrags.`;
+  let n=0;try{for await(const [nm,e] of h.entries())if(e.kind==='directory'&&PROJ_DIR_RE.test(nm)&&++n>=2)break}catch(e){}
+  return n>=2||/projekt/i.test(h.name)?'':`In „${h.name}“ liegen keine Projektordner („JJJJNN - …“).`}
+async function fsInit(){if(!fsOk())return;try{const h=await FsDb.get('h','root');if(!h)return;
+  if(rootNameBad(h.name)){await FsDb.put('h','root',null).catch(()=>{});renderSide();toast(`Falscher Ordner „${h.name}“ war verbunden – bitte in der Seitenleiste neu mit „01_Projekte“ verbinden.`);return}
+  S.fs.root=h;S.fs.perm=await h.queryPermission({mode:'readwrite'});
   renderSide();if(S.fs.perm==='granted'){if(S.pid)fsScan(S.pid);setTimeout(fsCreatePending,4000)}}catch(e){}}
 async function fsConnect(){if(!fsOk()){toast('Das geht nur in Chrome oder Edge am PC.');return}
-  let h;try{h=await window.showDirectoryPicker({id:'pu-projekte',mode:'readwrite'})}catch(e){return}
+  let h;try{h=await window.showDirectoryPicker({id:'pu-root',mode:'readwrite'})}catch(e){return}
+  const bad=await fsRootProblem(h);
+  if(bad&&!confirm(bad+'\n\nBitte den Ordner wählen, in dem ALLE Auftragsordner liegen (OneDrive\\01_Projekte).\n\nTrotzdem diesen Ordner verwenden?'))return;
   S.fs.root=h;S.fs.perm='granted';S.fs.scans={};try{await FsDb.put('h','root',h)}catch(e){}
   toast(`Projektordner „${h.name}“ verbunden`);renderSide();if(S.pid)fsScan(S.pid);else renderMain();fsCreatePending()}
 async function fsGrant(){if(!S.fs.root)return fsConnect();try{S.fs.perm=await S.fs.root.requestPermission({mode:'readwrite'})}catch(e){S.fs.perm='denied'}
