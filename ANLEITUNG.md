@@ -105,10 +105,11 @@ Neue Aufträge bekommen automatisch Jahr + laufende Nummer, z. B. 202601, 202602
 
 Im Auftragskopf **Verknüpfen** → älteren Auftrag wählen → **Verknüpfen und Unterverteilungen übernehmen**.
 - Alle Unterverteilungen (UV1, UV2 …) des alten Auftrags werden in den neuen übernommen.
-- Übernommene Zeilen sind gesperrt (🔒, gelblich hinterlegt). Im neuen Auftrag kann nur erweitert werden:
-  neue Zeilen (auch zwischen den übernommenen) und neue Unterverteilungen. Der alte Auftrag bleibt unverändert.
-- **Neu übernehmen** holt Änderungen aus dem alten Auftrag nach; eigene Zeilen bleiben an ihrer Stelle.
-- **Verknüpfung lösen**: Zeilen bleiben, sind danach aber frei bearbeitbar.
+- Übernommene Zeilen sind gelblich markiert. Im neuen Auftrag kannst du alles bearbeiten: Zeilen ändern,
+  Stromkreise löschen (falls einer wegfällt), neue Zeilen und Unterverteilungen ergänzen. Der alte Auftrag bleibt unverändert.
+- **Neu übernehmen** holt Änderungen aus dem alten Auftrag nach. Hier geänderte Zeilen (roter Rand) bleiben wie sie sind,
+  hier gelöschte Stromkreise und Unterverteilungen kommen nicht wieder, eigene Zeilen bleiben an ihrer Stelle.
+- **Verknüpfung lösen**: Zeilen bleiben, die Markierung entfällt.
 
 ## Hartl-Preise (Materialliste)
 
