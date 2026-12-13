@@ -101,6 +101,15 @@ Sparkify hat keine offene Schnittstelle. Die Verknüpfung läuft über die Spark
 
 Neue Aufträge bekommen automatisch Jahr + laufende Nummer, z. B. 202601, 202602 …
 
+## Verknüpfen (Unterverteilungen aus einem älteren Auftrag)
+
+Im Auftragskopf **Verknüpfen** → älteren Auftrag wählen → **Verknüpfen und Unterverteilungen übernehmen**.
+- Alle Unterverteilungen (UV1, UV2 …) des alten Auftrags werden in den neuen übernommen.
+- Übernommene Zeilen sind gesperrt (🔒, gelblich hinterlegt). Im neuen Auftrag kann nur erweitert werden:
+  neue Zeilen (auch zwischen den übernommenen) und neue Unterverteilungen. Der alte Auftrag bleibt unverändert.
+- **Neu übernehmen** holt Änderungen aus dem alten Auftrag nach; eigene Zeilen bleiben an ihrer Stelle.
+- **Verknüpfung lösen**: Zeilen bleiben, sind danach aber frei bearbeitbar.
+
 ## Hartl-Preise (Materialliste)
 
 1. Tampermonkey-Skript `Userscripts/hartl-bestellte-artikel.user.js` (ab Version 1.2) installieren bzw. aktualisieren.
