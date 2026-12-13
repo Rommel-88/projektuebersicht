@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Projekte">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-180.png?v=alt" type="image/png">
-<link rel="apple-touch-icon" href="icon-180.png?v=alt">
+<link rel="icon" href="icon-180.png?v=neu" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png?v=neu">
 <style>
 /* Layout: Auftragsliste links (nach unten), Seiten als Reiter oben (nach rechts), Tabelle darunter. Am Handy: Liste und Auftrag als eigene Ansichten, Tabellen als Karten.
    Design wie die Website von PD Elektrotechnik Riedl: Schwarz, Signalgelb, Rot; nur Systemschriften (keine externen Fonts). */
@@ -574,7 +574,7 @@ aside{background:var(--panel)}
 <header class="top">
   <button class="appback" id="appback" type="button" title="Zurück (Alt+←)" aria-label="Zurück" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="brand">
-    <img src="logo.png" alt="" width="36" height="37">
+    <img src="logo.png?v=neu" alt="" width="59" height="40">
     <span>Projektübersicht<small>PD Elektrotechnik Riedl</small></span>
   </div>
   <div class="sync local" id="sync"><i></i><span>Lädt …</span></div>
@@ -707,7 +707,7 @@ function migrateCfg(c){c=clone(c);
     if(p.id==='material'&&!p.hartlV){p.hartlV=1;const w=(p.cols||[]).find(c=>c.id==='web');if(w&&!suggOf(w).some(s=>/^hartl$/i.test(s)))w.sugg=['Hartl',...suggOf(w)].join('; ')}}
   if(!c.buckets||!c.buckets.length)c.buckets=DEFAULT_BUCKETS.map(b=>({...b}));
   return c}
-const LOGO='logo.png';
+const LOGO='logo.png?v=neu';
 const FILTERS=[['offen','Offen'],['fertig','Abgeschlossen'],['alle','Alle']];
 const PRIOS=[['','Normal'],['hoch','Wichtig'],['dringend','Dringend']];
 const STATUS=[['angebot','Angebot'],['arbeit','In Arbeit'],['fertig','Abgeschlossen']];
