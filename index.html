@@ -261,6 +261,13 @@ td.hartl input{box-shadow:inset 3px 0 0 var(--gelb)}
 /* Fotos & Dokumentation */
 .fbtn.on{background:var(--gelb);color:#111;border-color:var(--gelb)}
 .fbtn.over,.fdrop.over{outline:3px dashed var(--rot);outline-offset:2px}
+.linkp{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;padding:10px 12px;margin-top:8px;border:1px solid var(--line);border-left:4px solid var(--gelb);border-radius:8px;background:var(--panel)}
+.linkp .fld{min-width:260px;flex:0 1 360px}.linkp small{flex-basis:100%;color:var(--muted)}
+.linkinfo{grid-column:1/-1;margin-top:6px;font-size:13px;color:var(--muted)}
+tr.lk td{background:color-mix(in srgb,var(--gelb) 10%,transparent)}
+tr.lk input:disabled,tr.lk select:disabled{opacity:1;color:inherit;-webkit-text-fill-color:currentColor;cursor:not-allowed;background:transparent}
+.lkico{display:inline-block;width:26px;text-align:center;font-size:12px;opacity:.7}
+.fgrid input[readonly]{background:transparent;cursor:not-allowed}
 .fdimp{width:100%}.fdimp.ok{border-color:var(--gelb)}
 .fsconnect{border:1px solid var(--line);border-left:4px solid var(--gelb);border-radius:8px;background:var(--panel);padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .fsconnect p{flex:1 1 100%;margin:0 0 4px}.fsconnect a.btn,.pagebar a.btn{text-decoration:none}
@@ -1036,11 +1043,13 @@ function headHtml(p){
    <div class="paddr">${addr.length?addr.map(a=>`<span>${a}</span>`).join(''):'<span>Kein Auftraggeber eingetragen</span>'}</div>
    <div class="pactions"><select class="hsel" data-h="status" id="hq-status" aria-label="Status">${STATUS.map(([v,t])=>`<option value="${v}"${(p.status||'')===v?' selected':''}>${t}</option>`).join('')}${p.status?'':'<option value="" selected>Status wählen</option>'}</select>
      <button class="btn sm" data-act="head">${S.headOpen?'Kopf schließen':'Kopf bearbeiten'}</button>
+     <button class="btn sm${p.link||S.linkOpen?' on':''}" data-act="link" title="Mit einem älteren Auftrag verknüpfen – dessen Unterverteilungen werden übernommen und können hier nur erweitert werden">${p.link?'Verknüpft: '+esc(p.link.nr||'?'):'Verknüpfen'}</button>
      <button class="btn sm" data-act="ptodos">ToDos (${openTodoCount(S.pid)})</button>
      ${Object.entries(FILE_PAGES).map(([k,f])=>`<button class="btn sm fbtn${S.page===k?' on':''}" data-act="files" data-id="${k}" data-fdrop="${k}" aria-pressed="${S.page===k}" title="${esc(!fsOk()&&odLink(p)?'Projektordner in OneDrive öffnen':f.title)}">${f.label}${fileCount(k)?' ('+fileCount(k)+')':''}${!fsOk()&&odLink(p)?' ↗':''}</button>`).join('')}
      <button class="btn sm" data-act="printall" title="Alle Seiten im Excel-Layout drucken oder als PDF speichern">Alles drucken</button>
      <button class="btn sm" data-act="export">Als Excel speichern</button>
      <button class="btn sm danger${armed?' armed':''}" data-act="delp">${armed?'Wirklich löschen?':'Auftrag löschen'}</button></div>
+   ${linkHtml(p)}
    ${S.headOpen?`<div class="hform">${HEAD.map(([k,l])=>k==='status'
      ?`<label class="fld"><span>${l}</span><select data-h="status" id="h-status"><option value="">–</option>${STATUS.map(([v,t])=>`<option value="${v}"${p.status===v?' selected':''}>${t}</option>`).join('')}</select></label>`
      :`<label class="fld"><span>${l}</span><input type="${k==='email'?'email':k==='telefon'?'tel':k==='onedrive'?'url':'text'}" id="h-${k}" data-h="${k}" value="${esc(p[k]||'')}"${k==='nr'?' inputmode="numeric" placeholder="JJJJNN, z. B. '+new Date().getFullYear()+'01"':k==='onedrive'?' placeholder="nur nötig, wenn der Ordner nicht automatisch gefunden wird"':''}></label>`).join('')}</div>`:''}
@@ -1064,7 +1073,7 @@ function pageHtml(t){
      <a class="btn sm" href="${esc(u||'#')}" target="_blank" rel="noopener"${u?'':' hidden'}>In Sparkify öffnen</a>
      <button class="btn sm" data-act="spkexp" title="Stromkreise als CSV-Datei für Sparkify speichern">Stromkreise exportieren</button>
      <button class="btn sm" data-act="spkimp" title="Messwerte aus einem Sparkify-Export (CSV oder Excel) übernehmen">Messwerte importieren</button></div>`}
-  if(t.fields&&t.fields.length)h+=`<div class="fgrid">${t.fields.map((f,i)=>`<label class="fld"><span>${esc(f)}</span><input type="text" id="f-${t.id}-${i}" data-f="${esc(f)}" value="${esc(sh.fields&&sh.fields[f]||'')}"></label>`).join('')}</div>`;
+  if(t.fields&&t.fields.length)h+=`<div class="fgrid">${t.fields.map((f,i)=>`<label class="fld"><span>${esc(f)}</span><input type="text" id="f-${t.id}-${i}" data-f="${esc(f)}" value="${esc(sh.fields&&sh.fields[f]||'')}"${sh.link&&String(sh.fields&&sh.fields[f]||'').trim()?' readonly title="aus verknüpftem Auftrag übernommen"':''}></label>`).join('')}</div>`;
   if(t.checks&&t.checks.length)h+=`<div class="checks">${t.checks.map((c,i)=>{const on=sh.checks&&sh.checks[c];return `<label class="${on?'on':''}"><input type="checkbox" id="k-${t.id}-${i}" data-k="${esc(c)}"${on?' checked':''}> ${esc(c)}</label>`}).join('')}</div>`;
   if(t.kind==='stunden')h+=stundenCards(t);
   if(t.id==='material')h+=hartlBar();
@@ -1107,7 +1116,7 @@ function cellHtml(t,c,r,i,derived){
   const wide=(c.w==='xl'||c.w==='l')?' wide':'';
   if(c.type==='nr')return `<td class="nr" data-l="${L}">${i+1}</td>`;
   if(c.type==='ref'){const sr=derived;return `<td class="ref${wide}" data-l="${L}">${esc(sr&&sr.c[c.ref]||'')}</td>`}
-  const id=`c-${rid}-${c.id}`;const da=`data-r="${rid}" data-c="${c.id}" id="${id}"`;
+  const id=`c-${rid}-${c.id}`;const da=`data-r="${rid}" data-c="${c.id}" id="${id}"${r&&r.lk?' disabled':''}`;
   if(c.type==='haken'){const on=v===true||v==='x'||v==='X';return `<td data-l="${L}"><input type="checkbox" ${da}${on?' checked':''} aria-label="${L}"></td>`}
   if(c.type==='datum')return `<td data-l="${L}"><input type="date" ${da} value="${esc(v||'')}" aria-label="${L}"></td>`;
   if(c.type==='auswahl'||c.type==='person'){const opts=c.type==='person'?personsOf(t):String(c.opts||'').split(',').map(s=>s.trim()).filter(Boolean);
@@ -1128,7 +1137,8 @@ function tableHtml(t,sh){
   let h=`<div class="twrap"><table class="grid"><colgroup>${cols.map(c=>`<col class="w-${c.w||'m'}">`).join('')}<col class="w-act"></colgroup>
    <thead><tr>${cols.map(c=>`<th${c.type==='zahl'||c.type==='euro'?' class="num"':''}>${esc(c.label)}</th>`).join('')}<th class="addcol"><button class="btn sm ghost" data-act="quickcol" title="Spalte hinzufügen (für alle Aufträge)">+</button></th></tr></thead><tbody>`;
   if(!rows.length)h+=`<tr><td colspan="${cols.length+1}" class="empty" style="padding:14px">${derived?`Noch keine Stromkreise. Sie erscheinen hier, sobald die ${esc((tplById(t.source)||{}).name||'Quellseite')} Einträge hat.`:'Noch keine Einträge. Mit „+ Zeile“ beginnen oder eine Excel-Datei importieren.'}</td></tr>`;
-  rows.forEach(({r,sr},i)=>{h+=`<tr data-row="${r.id}">${cols.map(c=>cellHtml(t,c,r,i,sr)).join('')}<td class="act">${derived?'':`<button data-act="insrow" data-id="${r.id}" title="Zeile darunter einfügen" aria-label="Zeile darunter einfügen">+</button><button class="del" data-act="delrow" data-id="${r.id}" title="Zeile löschen" aria-label="Zeile löschen">×</button>`}</td></tr>`});
+  const lkTip=sh.link?`aus Auftrag ${(S.projects[sh.link.pid]||{}).nr||(proj()||{}).link&&proj().link.nr||''} übernommen – gesperrt`:'aus verknüpftem Auftrag übernommen – gesperrt';
+  rows.forEach(({r,sr},i)=>{const lk=!derived&&r.lk;h+=`<tr data-row="${r.id}"${lk?` class="lk" title="${esc(lkTip)}"`:''}>${cols.map(c=>cellHtml(t,c,r,i,sr)).join('')}<td class="act">${derived?'':`<button data-act="insrow" data-id="${r.id}" title="Zeile darunter einfügen" aria-label="Zeile darunter einfügen">+</button>${lk?'<span class="lkico" aria-label="gesperrt">🔒</span>':`<button class="del" data-act="delrow" data-id="${r.id}" title="Zeile löschen" aria-label="Zeile löschen">×</button>`}`}</td></tr>`});
   h+='</tbody>';
   if(sums&&rows.length)h+=`<tfoot><tr>${cols.map(c=>c.sum?`<td data-sum="${c.id}">${sumText(t,c)}</td>`:'<td></td>').join('')}<td></td></tr></tfoot>`;
   h+=`</table></div>${dls}${t.id==='material'?hartlDatalist():''}`;
@@ -1141,6 +1151,49 @@ function refreshSums(t){
   document.querySelectorAll('#main [data-sum]').forEach(td=>{const c=t.cols.find(x=>x.id===td.dataset.sum);if(c)td.textContent=sumText(t,c)});
   if(t.kind==='stunden'){const f=focusKey();const old=$('#main .cards');if(old){const d=document.createElement('div');d.innerHTML=stundenCards(t);old.replaceWith(d.firstElementChild);restoreFocus(f)}}
 }
+
+/* ---------- Verknüpfen: Unterverteilungen aus einem älteren Auftrag übernehmen ----------
+   p.link={pid,nr,titel,at}. Übernommene Zeilen tragen lk=<Zeilen-ID im alten Auftrag> und sind gesperrt;
+   übernommene Blätter tragen link={pid,from}. Neue Zeilen und neue Unterverteilungen sind frei.
+   „Neu übernehmen“ aktualisiert die gesperrten Zeilen, eigene Zeilen bleiben an ihrer Stelle. */
+const uvPages=()=>cfg().pages.filter(t=>!t.source&&t.kind==='tabelle'&&(t.id==='uv1'||/^(uv\d*\b|unterverteil)/i.test(t.name||'')));
+const rowFilled=r=>Object.values(r.c||{}).some(v=>v!==false&&String(v??'').trim()!=='');
+const sheetEmpty=sh=>!sh||(!sh.link&&!(sh.rows||[]).some(rowFilled));
+function linkHtml(p){const L=p.link;
+  if(!S.linkOpen)return L?`<div class="linkinfo">🔗 Verknüpft mit <button class="linkbtn" data-act="open" data-id="${esc(L.pid)}">${esc(L.nr||'')} ${esc(L.titel||'')}</button> · Unterverteilungen übernommen am ${esc(fmtD(L.at))}. Übernommene Zeilen sind gesperrt, neue Zeilen und Unterverteilungen kannst du ergänzen.</div>`:'';
+  const others=Object.entries(S.projects).filter(([id])=>id!==S.pid).sort((a,b)=>String(b[1].nr||'').localeCompare(String(a[1].nr||'')));
+  return `<div class="linkp"><label class="fld"><span>Älteren Auftrag wählen</span><select id="link-src"><option value="">– Auftrag wählen –</option>${others.map(([id,o])=>`<option value="${esc(id)}"${L&&L.pid===id?' selected':''}>${esc((o.nr||'—')+' · '+(o.titel||o.name||'Ohne Titel'))}</option>`).join('')}</select></label>
+    <button class="btn sm pri" data-act="linkdo">${L?'Neu übernehmen':'Verknüpfen und Unterverteilungen übernehmen'}</button>
+    ${L?`<button class="btn sm danger" data-act="unlink" title="Zeilen bleiben erhalten, sind danach aber frei bearbeitbar">Verknüpfung lösen</button>`:''}
+    <button class="btn sm ghost" data-act="link">Schließen</button>
+    <small>Die Unterverteilungen des gewählten Auftrags werden in diesen Auftrag übernommen. Übernommene Zeilen sind gesperrt – du kannst hier nur Zeilen und Unterverteilungen ergänzen. Der alte Auftrag bleibt unverändert.</small></div>`}
+function mergeLinked(tsh,sd){const fresh=(sd.rows||[]).filter(rowFilled);const byO=new Map(fresh.map(r=>[r.id,r]));
+  const out=[];let last=-1;
+  for(const r of tsh.rows||[]){if(r.lk){const f=byO.get(r.lk);if(f){out.push({id:r.id,lk:r.lk,c:clone(f.c)});byO.delete(r.lk);last=out.length-1}}else out.push(r)}
+  out.splice(last+1,0,...fresh.filter(r=>byO.has(r.id)).map(r=>({id:uid(),lk:r.id,c:clone(r.c)})));
+  tsh.rows=out;return fresh.length}
+async function linkProject(srcPid){const p=proj(),src=S.projects[srcPid];if(!p||!src)return;
+  let nSheets=0,nRows=0;
+  try{for(const t of uvPages()){const main=await B.getSheet(sheetId(srcPid,t.id));if(!main)continue;
+      const keys=t.multi?[t.id,...(main.subs||[]).map(s=>t.id+'~'+s)]:[t.id];
+      for(const sk of keys){const sd=sk===t.id?main:await B.getSheet(sheetId(srcPid,sk));if(!sd||!(sd.rows||[]).some(rowFilled))continue;
+        let tk=Object.keys(S.sheets).find(k=>{const l=S.sheets[k].link;return l&&l.pid===srcPid&&l.from===sk&&k.split('~')[0]===t.id});
+        if(!tk){if(sheetEmpty(S.sheets[t.id]))tk=t.id;
+          else if(t.multi){const m=getSheet(t.id);const id=uid();m.subs=[...(m.subs||[]),id];tk=newSubSheet(t,id,{});saveSheet(t.id)}
+          else tk=t.id}
+        const tsh=getSheet(tk);tsh.fields={...(tsh.fields||{}),...clone(sd.fields||{})};if(!tsh.fields[(t.fields||[])[0]]&&sd.name)tsh.name=sd.name;
+        if(!tsh.notes&&sd.notes)tsh.notes=sd.notes;tsh.link={pid:srcPid,from:sk};
+        nRows+=mergeLinked(tsh,sd);nSheets++;saveSheet(tk)}}}
+  catch(e){toast('Übernehmen fehlgeschlagen: '+(e.message||e));return}
+  if(!nSheets){toast(`Auftrag ${src.nr||''} hat keine Unterverteilungen mit Einträgen.`);return}
+  p.link={pid:srcPid,nr:src.nr||'',titel:src.titel||src.name||'',at:today()};saveProject();S.linkOpen=false;
+  const uv=uvPages()[0];if(uv)S.page=uv.id;renderSide();renderMain();
+  toast(`${nSheets} Unterverteilung${nSheets>1?'en':''} mit ${nRows} Zeilen aus ${src.nr||'Auftrag'} übernommen`)}
+function unlinkProject(){const p=proj();if(!p||!p.link)return;
+  if(!confirm('Verknüpfung lösen? Die übernommenen Zeilen bleiben erhalten und sind danach frei bearbeitbar.'))return;
+  for(const [k,sh] of Object.entries(S.sheets)){let ch=false;if(sh.link){delete sh.link;ch=true}
+    for(const r of sh.rows||[])if(r.lk){delete r.lk;ch=true}if(ch)saveSheet(k)}
+  delete p.link;saveProject();S.linkOpen=false;renderMain();toast('Verknüpfung gelöst')}
 
 /* ---------- Hartl-Preise (Materialliste) ----------
    Das Tampermonkey-Skript „Hartl – Bestellte Artikel“ holt bei Hartl die Netto-Preise aller bestellten Artikel
@@ -1260,6 +1313,9 @@ document.addEventListener('click',async e=>{
     case 'addbucket':addBucket();break;
     case 'bmenu':openBucketMenu(b,b.dataset.id);break;
     case 'tab':S.page=b.dataset.id;remember();renderMain();break;
+    case 'link':S.linkOpen=!S.linkOpen;renderMain();break;
+    case 'linkdo':{const v=($('#link-src')||{}).value;if(!v){toast('Bitte zuerst einen Auftrag wählen.');break}b.disabled=true;b.textContent='Übernehme …';linkProject(v);break}
+    case 'unlink':unlinkProject();break;
     case 'head':S.headOpen=!S.headOpen;renderMain();if(!S.headOpen)maybeCreateDir();break;
     case 'newp':newProject();break;
     case 'import':$('#xlfile').value='';$('#xlfile').click();break;
@@ -1276,7 +1332,7 @@ document.addEventListener('click',async e=>{
 function focusRow(id){const el=$(`#main tr[data-row="${id}"] input[type=text], #main tr[data-row="${id}"] select, #main tr[data-row="${id}"] input`);if(el)el.focus()}
 function ensureCfg(){if(!S.cfg)S.cfg=clone(DEFAULT_CFG)}
 
-function openProject(id){const same=id===S.pid;if(S.pid&&!same)maybeCreateDir(S.pid);S.pid=id;S.view='proj';S.headOpen=false;S.armed=null;if(!same)S.sub={};remember();if(!same||!unsubSheets)subscribeSheets();render();window.scrollTo(0,0);if(fsReady()&&!scanOf(id))fsScan(id)}
+function openProject(id){const same=id===S.pid;if(!same)S.linkOpen=false;if(S.pid&&!same)maybeCreateDir(S.pid);S.pid=id;S.view='proj';S.headOpen=false;S.armed=null;if(!same)S.sub={};remember();if(!same||!unsubSheets)subscribeSheets();render();window.scrollTo(0,0);if(fsReady()&&!scanOf(id))fsScan(id)}
 
 /* ---------- Unterseiten ---------- */
 function newSubSheet(t,id,fields){const k=t.id+'~'+id;S.sheets[k]={project:S.pid,page:k,rows:[],notes:'',fields:fields||{},checks:{}};return k}
@@ -1309,7 +1365,7 @@ function openSubMenu(btn,t,id){if(!t||!t.multi)return;const subs=subsOf(t);const
     {label:'← Nach links',disabled:i<=1,run:()=>subMove(t,id,-1)},
     {label:'Nach rechts →',disabled:i<1||i>=subs.length-1,run:()=>subMove(t,id,1)},
     '-',
-    {label:nm+' entfernen',danger:true,disabled:subs.length<2,confirm:'Mit allen Zeilen entfernen?',run:()=>subDel(t,k)}])}
+    {label:nm+' entfernen',danger:true,disabled:subs.length<2||!!(S.sheets[k]&&S.sheets[k].link),confirm:'Mit allen Zeilen entfernen?',run:()=>subDel(t,k)}])}
 
 /* ---------- Seiten-Menü (drei Punkte am Reiter) ---------- */
 function closeMenu(){const m=$('#menu');if(m)m.remove()}
