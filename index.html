@@ -261,6 +261,13 @@ td.hartl input{box-shadow:inset 3px 0 0 var(--gelb)}
 /* Fotos & Dokumentation */
 .fbtn.on{background:var(--gelb);color:#111;border-color:var(--gelb)}
 .fbtn.over,.fdrop.over{outline:3px dashed var(--rot);outline-offset:2px}
+.pruefinfo{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px;color:var(--muted);padding:2px 0}
+tr.sel td{outline:2px solid var(--gelb);outline-offset:-2px}
+tr.gone td{opacity:.5;text-decoration:line-through}
+.nfcv td{padding:3px 10px 3px 0}.nfcv .old{color:var(--muted);font-size:12px}
+.nfcraw{max-height:240px;overflow:auto;font-size:11px;background:var(--cell);padding:8px;border-radius:6px;white-space:pre-wrap;word-break:break-all}
+.qrbox video{width:100%;max-height:300px;background:#000;border-radius:8px}
+.banner.err{border-color:var(--warn);color:var(--warn)}
 .linkp{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;padding:10px 12px;margin-top:8px;border:1px solid var(--line);border-left:4px solid var(--gelb);border-radius:8px;background:var(--panel)}
 .linkp .fld{min-width:260px;flex:0 1 360px}.linkp small{flex-basis:100%;color:var(--muted)}
 .linkinfo{grid-column:1/-1;margin-top:6px;font-size:13px;color:var(--muted)}
@@ -688,6 +695,31 @@ VDE 0113 (EN 60204-1) / DGUV 3: 4 Jahre, Elektrofachkraft
 ]};
 const DEFAULT_BUCKETS=[{id:'b1',name:'Zu erledigen'},{id:'b2',name:'In Arbeit'},{id:'b3',name:'Warten / Bestellt'}];
 DEFAULT_CFG.buckets=DEFAULT_BUCKETS.map(b=>({...b}));
+/* Prüfprotokolle nach VDE – Unterpunkte von „Messprotokoll“, pro Auftrag nur bei Bedarf (p.pruef = Liste der aktiven) */
+const ANL_COLS=()=>[col('uv','Verteiler','text','s'),col('sk','BMK','text','s',{code:true}),col('bez','Bezeichnung','text','l'),col('kabel','Leitung','text','m'),
+  col('ls','Schutzorgan','text','s'),col('rcd','RCD','text','s'),col('rlow','RLOW (Ω)','zahl','s'),col('riso','RISO (MΩ)','zahl','s'),col('zs','Zs (Ω)','zahl','s'),
+  col('ik','Ik (A)','zahl','s'),col('ircd','IΔ (mA)','zahl','s'),col('trcd','tA (ms)','zahl','s'),col('ub','UB (V)','zahl','s'),col('ok','i.O.','haken','s'),col('bem','Bemerkung','text','m')];
+const GER_COLS=()=>[col('nr','Nr.','nr','s'),col('bez','Gerät','text','l'),col('typ','Hersteller/Typ','text','m'),col('inv','Inventar-/Serien-Nr.','text','m'),col('ort','Standort','text','m'),
+  col('skl','SK','auswahl','s',{opts:'I,II,III'}),col('rpe','RPE (Ω)','zahl','s'),col('riso','RISO (MΩ)','zahl','s'),col('ipe','IPE (mA)','zahl','s'),col('ib','IB (mA)','zahl','s'),
+  col('fkt','Funktion','haken','s'),col('ok','i.O.','haken','s'),col('next','Nächste Prüfung','datum','s'),col('bem','Bemerkung','text','m')];
+const PRUEF_F=['Prüfer','Prüfdatum','Messgerät','Seriennummer'];
+const PRUEF_PAGES=[
+ {id:'p0600',name:'VDE 0100-600',printTitle:'Prüfprotokoll Erstprüfung nach DIN VDE 0100-600',slp:true,
+   fields:[...PRUEF_F,'Netzform','Netzspannung (V)','Erdungswiderstand (Ω)','Nächste Prüfung'],
+   checks:['Besichtigen','Schutz gegen direktes Berühren','Auswahl der Betriebsmittel','Kennzeichnung der Stromkreise','Zugänglichkeit','Drehfeld','Funktion RCD (Prüftaste)','Dokumentation übergeben'],cols:ANL_COLS()},
+ {id:'p0105',name:'VDE 0105-100',printTitle:'Prüfprotokoll Wiederholungsprüfung nach DIN VDE 0105-100',slp:true,
+   fields:[...PRUEF_F,'Netzform','Netzspannung (V)','Erdungswiderstand (Ω)','Nächste Prüfung'],
+   checks:['Besichtigen','Schutz gegen direktes Berühren','Kennzeichnung der Stromkreise','Zugänglichkeit','Funktion RCD (Prüftaste)','Mängel behoben'],cols:ANL_COLS()},
+ {id:'p0701',name:'VDE 0701',printTitle:'Prüfprotokoll nach Instandsetzung / Änderung (DIN VDE 0701)',fields:[...PRUEF_F],checks:['Besichtigen','Aufschriften geprüft'],cols:GER_COLS()},
+ {id:'p0702',name:'VDE 0702',printTitle:'Prüfprotokoll Wiederholungsprüfung Geräte (DIN VDE 0702)',fields:[...PRUEF_F],checks:['Besichtigen','Aufschriften geprüft'],cols:GER_COLS()},
+ {id:'p0113',name:'VDE 0113',printTitle:'Prüfprotokoll Maschinen (DIN EN 60204-1 / VDE 0113)',fields:[...PRUEF_F,'Maschine / Anlage','Nächste Prüfung'],checks:['Besichtigen','Sicherheitsfunktionen','NOT-HALT'],
+   cols:[col('nr','Nr.','nr','s'),col('bez','Betriebsmittel','text','l'),col('sk','BMK','text','s',{code:true}),col('rpe','RPE (Ω)','zahl','s'),col('riso','RISO (MΩ)','zahl','s'),
+     col('uprf','Spannungsprüfung (V)','zahl','s'),col('urest','Restspannung (V)','zahl','s'),col('fkt','Funktion','haken','s'),col('ok','i.O.','haken','s'),col('bem','Bemerkung','text','m')]}
+].map(p=>({kind:'tabelle',parent:'mess',onDemand:true,xl:[p.name],...p}));
+function addPruefPages(c){const pages=c.pages||[];const m=pages.find(p=>p.id==='mess');if(!m)return;if(!m.famName)m.famName='Messungen';
+  let at=pages.indexOf(m)+1;for(const pp of PRUEF_PAGES){if(pages.some(p=>p.id===pp.id))continue;pages.splice(at++,0,JSON.parse(JSON.stringify(pp)))}}
+addPruefPages(DEFAULT_CFG);
+const pageOn=(t,p=proj())=>!t||!t.onDemand||!!(p&&(p.pruef||[]).includes(t.id));
 /* Ältere gespeicherte Vorlagen auf den aktuellen Stand bringen (ohne Daten zu verändern) */
 function migrateCfg(c){c=clone(c);
   for(const p of c.pages||[]){
@@ -706,6 +738,7 @@ function migrateCfg(c){c=clone(c);
     /* Materialliste: „Hartl“ als Vorauswahl bei Website */
     if(p.id==='material'&&!p.hartlV){p.hartlV=1;const w=(p.cols||[]).find(c=>c.id==='web');if(w&&!suggOf(w).some(s=>/^hartl$/i.test(s)))w.sugg=['Hartl',...suggOf(w)].join('; ')}}
   if(!c.buckets||!c.buckets.length)c.buckets=DEFAULT_BUCKETS.map(b=>({...b}));
+  if(!c.pruefV){c.pruefV=1;addPruefPages(c)}
   return c}
 const LOGO='logo.png?v=neu';
 const FILTERS=[['offen','Offen'],['fertig','Abgeschlossen'],['alle','Alle']];
@@ -1055,12 +1088,14 @@ function headHtml(p){
 }
 
 function pageHtml(t){
+  if(t.onDemand&&!pageOn(t)&&tplById(t.parent)){t=tplById(t.parent);S.page=t.id}
   const key=skey(t);const sh=getSheet(key);
-  const root=rootOf(t);const fam=[root,...childrenOf(root)];
-  const bar=`<div class="pagebar"><h2>${fam.length>1&&t!==root?esc(root.name)+' › ':''}${esc(t.name)}</h2><span class="meta">${metaText(t,sh)}</span><div class="sp"><button class="btn sm" data-act="print" title="Diese Seite drucken oder als PDF speichern">Drucken</button><button class="btn sm" data-act="edittpl">Seite anpassen</button></div></div>`;
+  const root=rootOf(t);const kids=childrenOf(root);const fam=[root,...kids.filter(k=>pageOn(k))];const offer=kids.filter(k=>!pageOn(k));
+  const bar=`<div class="pagebar"><h2>${fam.length>1&&t!==root?esc(root.name)+' › ':''}${esc(t===root&&fam.length+offer.length>1&&root.famName?root.famName:t.name)}</h2><span class="meta">${metaText(t,sh)}</span><div class="sp">${t.onDemand?pruefTools(t):''}<button class="btn sm" data-act="print" title="Diese Seite drucken oder als PDF speichern">Drucken</button><button class="btn sm" data-act="edittpl">Seite anpassen</button></div></div>`;
   let h=bar;
-  /* Unterpunkte (z. B. KNX › Belegung) */
-  if(fam.length>1)h+=`<div class="subtabs fam" role="group" aria-label="Unterpunkte von ${esc(root.name)}">${fam.map(p=>`<span class="subw${p.id===t.id?' on':''}"><button class="subtab${p.id===t.id?' on':''}" data-act="tab" data-id="${p.id}" aria-pressed="${p.id===t.id}">${esc(p.name)}</button><button class="tabdots" data-act="tabmenu" data-id="${p.id}" title="Menü" aria-label="Menü für ${esc(p.name)}" aria-haspopup="menu">⋯</button></span>`).join('')}</div>`;
+  /* Unterpunkte (z. B. KNX › Belegung, Messprotokoll › VDE …); Prüfungen nur bei Bedarf über „+ Prüfung“ */
+  if(fam.length>1||offer.length)h+=`<div class="subtabs fam" role="group" aria-label="Unterpunkte von ${esc(root.name)}">${fam.map(p=>{const lbl=p===root&&root.famName?root.famName:p.name;return `<span class="subw${p.id===t.id?' on':''}"><button class="subtab${p.id===t.id?' on':''}" data-act="tab" data-id="${p.id}" aria-pressed="${p.id===t.id}">${esc(lbl)}</button><button class="tabdots" data-act="${p.onDemand?'pruefmenu':'tabmenu'}" data-id="${p.id}" title="Menü" aria-label="Menü für ${esc(lbl)}" aria-haspopup="menu">⋯</button></span>`}).join('')}${offer.length?`<button class="subtab add" data-act="pruefadd" title="Prüfprotokoll zu diesem Auftrag hinzufügen">+ Prüfung</button>`:''}</div>`;
+  if(t.onDemand)h+=pruefInfo(t,sh);
   if(t.kind==='notiz')return h+`<div class="banner">Der Merkzettel ist in allen Aufträgen gleich. Änderungen gelten überall.</div><div class="notiz"><textarea data-gtext="${t.id}" id="g-${t.id}" aria-label="${esc(t.name)}">${esc(t.text||'')}</textarea></div>`;
   if(t.multi){const subs=subsOf(t);
     h+=`<div class="subtabs" role="group" aria-label="${esc(t.subName||'Unterseite')} wählen">${subs.map((s,i)=>`<span class="subw${s.key===key?' on':''}"><button class="subtab${s.key===key?' on':''}" data-act="sub" data-id="${s.id}" aria-pressed="${s.key===key}">${esc(subLabel(t,s.key,i))}</button><button class="tabdots" data-act="submenu" data-id="${s.id}" title="Menü" aria-label="Menü für ${esc(subLabel(t,s.key,i))}" aria-haspopup="menu">⋯</button></span>`).join('')}
@@ -1137,7 +1172,8 @@ function tableHtml(t,sh){
   if(!rows.length)h+=`<tr><td colspan="${cols.length+1}" class="empty" style="padding:14px">${derived?`Noch keine Stromkreise. Sie erscheinen hier, sobald die ${esc((tplById(t.source)||{}).name||'Quellseite')} Einträge hat.`:'Noch keine Einträge. Mit „+ Zeile“ beginnen oder eine Excel-Datei importieren.'}</td></tr>`;
   const lkNr=sh.link?((S.projects[sh.link.pid]||{}).nr||''):'';
   rows.forEach(({r,sr},i)=>{const lk=!derived&&r.lk;const tip=lk?`aus Auftrag ${lkNr} übernommen${r.ed?' – hier geändert':''}`:'';
-    h+=`<tr data-row="${r.id}"${lk?` class="lk${r.ed?' ed':''}" title="${esc(tip)}"`:''}>${cols.map(c=>cellHtml(t,c,r,i,sr)).join('')}<td class="act">${derived?'':`<button data-act="insrow" data-id="${r.id}" title="Zeile darunter einfügen" aria-label="Zeile darunter einfügen">+</button><button class="del" data-act="delrow" data-id="${r.id}" title="${lk?'Stromkreis entfällt – nur in diesem Auftrag löschen':'Zeile löschen'}" aria-label="Zeile löschen">×</button>`}</td></tr>`});
+    const cls=[lk?'lk':'',lk&&r.ed?'ed':'',r.gone?'gone':'',t.onDemand&&r.id===S.selRow?'sel':''].filter(Boolean).join(' ');
+    h+=`<tr data-row="${r.id}"${cls?` class="${cls}"`:''}${lk||r.gone?` title="${esc(r.gone?'Stromkreis ist im Stromlaufplan nicht mehr vorhanden':tip)}"`:''}>${cols.map(c=>cellHtml(t,c,r,i,sr)).join('')}<td class="act">${derived?'':`<button data-act="insrow" data-id="${r.id}" title="Zeile darunter einfügen" aria-label="Zeile darunter einfügen">+</button><button class="del" data-act="delrow" data-id="${r.id}" title="${lk?'Stromkreis entfällt – nur in diesem Auftrag löschen':'Zeile löschen'}" aria-label="Zeile löschen">×</button>`}</td></tr>`});
   h+='</tbody>';
   if(sums&&rows.length)h+=`<tfoot><tr>${cols.map(c=>c.sum?`<td data-sum="${c.id}">${sumText(t,c)}</td>`:'<td></td>').join('')}<td></td></tr></tfoot>`;
   h+=`</table></div>${dls}${t.id==='material'?hartlDatalist():''}`;
@@ -1150,6 +1186,142 @@ function refreshSums(t){
   document.querySelectorAll('#main [data-sum]').forEach(td=>{const c=t.cols.find(x=>x.id===td.dataset.sum);if(c)td.textContent=sumText(t,c)});
   if(t.kind==='stunden'){const f=focusKey();const old=$('#main .cards');if(old){const d=document.createElement('div');d.innerHTML=stundenCards(t);old.replaceWith(d.firstElementChild);restoreFocus(f)}}
 }
+
+/* ---------- Prüfprotokolle (VDE 0100-600 …): hinzufügen/entfernen, NFC (Wiha MFT one), stromlaufplan.de ---------- */
+function openPruefAdd(btn){const p=proj();if(!p)return;const t=tplById(S.page)||{};const root=rootOf(t);
+  openMenu(btn,childrenOf(root).filter(k=>!pageOn(k)).map(k=>({label:k.name,run:()=>{p.pruef=[...(p.pruef||[]),k.id];saveProject();S.page=k.id;remember();renderMain()}})))}
+function openPruefMenu(btn,id){const p=proj(),t=tplById(id);if(!p||!t)return;
+  openMenu(btn,[{label:'Drucken',run:()=>{S.page=id;remember();renderMain();printPages(printList([id],false))}},
+    {label:'Spalten anpassen …',run:()=>openTplEditor(id)},'-',
+    {label:'Aus diesem Auftrag entfernen',danger:true,confirm:'Prüfung ausblenden? Eingetragene Werte bleiben gespeichert.',run:()=>{p.pruef=(p.pruef||[]).filter(x=>x!==id);saveProject();S.page=t.parent;remember();renderMain()}}])}
+const nfcOk=()=>'NDEFReader' in window;
+function pruefTools(t){return `${t.slp?`<button class="btn sm" data-act="slp" title="Stromkreise aus stromlaufplan.de per QR-Code übernehmen – erneuter Import ändert nur, was sich geändert hat">QR stromlaufplan.de</button>`:''}
+  <button class="btn sm" data-act="nfc" title="${nfcOk()?'Messwert vom Wiha MFT one per NFC in die markierte Zeile übernehmen':'NFC geht nur in Chrome auf Android'}"${nfcOk()?'':' disabled'}>NFC-Messwert</button>`}
+function pruefInfo(t,sh){const r=S.selRow&&sh.rows.find(x=>x.id===S.selRow);const s=sh.slp;
+  return `<div class="pruefinfo">${nfcOk()?`<span>NFC: ${r?`Ziel ist Zeile <b>${esc([r.c.uv,r.c.sk,r.c.bez].filter(Boolean).join(' · ')||'(leer)')}</b>`:'erst eine Zeile antippen, dann „NFC-Messwert“'}</span>`:'<span>NFC-Messwerte: nur mit Chrome auf dem Android-Handy</span>'}
+   ${s?`<span>stromlaufplan.de: ${esc(fmtD(s.at))}${s.sum?' · '+esc(s.sum):''}</span>`:''}${nfcOk()?`<button class="linkbtn" data-act="nfc" data-mode="test">NFC-Test (Rohdaten anzeigen)</button>`:''}</div>`}
+
+/* NFC: Web NFC liest NDEF-Daten. Das Format des MFT one ist nicht veröffentlicht – Werte werden über Kennungen erkannt
+   (RLOW, RISO, Zs/ZL, Ik/PSC, IΔ, tA, UB/UC, RPE, IPE, IB), Rohdaten bleiben in pu-nfc-log zum Nachsehen. */
+const NFC_KEYS=[['rlow',/r\s*low|r\s*lo\b|rpe\s*low|continuity|niederohm/i,'Ω'],['riso',/r\s*iso|insul|isolation/i,'MΩ'],['zs',/\bz\s*[sl]\b|z\s*loop|schleife|loop|zi\b|z\s*\(?l-?pe/i,'Ω'],
+  ['ik',/\bi\s*k\b|psc|pfc|kurzschl/i,'A'],['ircd',/i\s*(Δ|delta|d)\s*n?(?![a-z])|i\s*a\b|trip\s*current|auslösestrom/i,'mA'],['trcd',/\bt\s*(a|Δ|delta)\b|trip\s*time|auslösezeit/i,'ms'],
+  ['ub',/\bu\s*[bc]\b|touch|berühr/i,'V'],['rpe',/\brpe\b/i,'Ω'],['ipe',/\bipe\b|schutzleiterstrom/i,'mA'],['ib',/\bi\s*b\b|berührungsstrom/i,'mA']];
+const UNIT_F={'GΩ':1e9,'MΩ':1e6,'kΩ':1e3,'mΩ':1e-3,'Ω':1,'kA':1e3,'A':1,'mA':1e-3,'s':1e3,'ms':1,'V':1};
+function nfcParse(text){const out={};const lines=[];
+  try{const j=JSON.parse(text);const walk=(o,pre)=>{for(const [k,v] of Object.entries(o||{}))v&&typeof v==='object'?walk(v,pre+k+' '):lines.push(pre+k+'='+v)};walk(j,'')}catch(e){lines.push(...String(text).split(/[\n;|]+/))}
+  for(const ln of lines){const m=ln.match(/^(.*?)[=:\s]\s*([<>]?\s*-?\d+(?:[.,]\d+)?)\s*(GΩ|MΩ|kΩ|mΩ|Ω|Ohm|kA|mA|A|ms|s|V)?/i);if(!m)continue;
+    const key=NFC_KEYS.find(([,re])=>re.test(m[1]));if(!key||out[key[0]]!=null)continue;
+    let v=parseFloat(m[2].replace(/[<>\s]/g,'').replace(',','.'));let u=(m[3]||key[2]).replace(/ohm/i,'Ω');
+    if(UNIT_F[u]!=null&&UNIT_F[key[2]]!=null)v=v*UNIT_F[u]/UNIT_F[key[2]];
+    out[key[0]]=(m[2].trim().startsWith('>')?'>':'')+String(+v.toFixed(3)).replace('.',',')}
+  return out}
+function nfcRecords(ev){const dec=(r,enc)=>{try{return new TextDecoder(enc||'utf-8').decode(r.data)}catch(e){return ''}};
+  return [...(ev.message&&ev.message.records||[])].map(r=>{const bytes=r.data?new Uint8Array(r.data.buffer,r.data.byteOffset,r.data.byteLength):new Uint8Array();
+    const txt=r.recordType==='text'||r.recordType==='url'||/json|text|xml|csv/i.test(r.mediaType||'')?dec(r,r.encoding):dec(r);
+    return {type:r.recordType,media:r.mediaType||'',id:r.id||'',text:txt,hex:[...bytes].slice(0,512).map(b=>b.toString(16).padStart(2,'0')).join(' ')}})}
+let nfcCtrl=null;
+async function nfcStart(mode){if(!nfcOk()){toast('NFC geht nur in Chrome auf dem Android-Handy.');return}
+  const t=tplById(S.page);const sh=getSheet(skey(t));const row=S.selRow&&sh.rows.find(x=>x.id===S.selRow);
+  if(mode!=='test'&&!row){toast('Erst die Zeile (Stromkreis/Gerät) antippen, dann „NFC-Messwert“.');return}
+  S.nfc={mode,state:'wait',t,row};openModal(renderNfc,'nfc');
+  try{nfcCtrl&&nfcCtrl.abort();nfcCtrl=new AbortController();const r=new NDEFReader();
+    r.onreadingerror=()=>{S.nfc.state='err';S.nfc.err='Chip erkannt, aber die Daten sind nicht im Standardformat (NDEF) lesbar.';S.modalRender&&renderNfc()};
+    r.onreading=ev=>{const recs=nfcRecords(ev);const text=recs.map(x=>x.text).join('\n');
+      try{const log=JSON.parse(localStorage.getItem('pu-nfc-log')||'[]');log.unshift({at:new Date().toISOString(),sn:ev.serialNumber,recs});localStorage.setItem('pu-nfc-log',JSON.stringify(log.slice(0,20)))}catch(e){}
+      Object.assign(S.nfc,{state:'read',sn:ev.serialNumber,recs,vals:nfcParse(text)});S.modalRender&&renderNfc()};
+    await r.scan({signal:nfcCtrl.signal})}
+  catch(e){S.nfc.state='err';S.nfc.err=e.name==='NotAllowedError'?'NFC-Zugriff nicht erlaubt – in Chrome NFC für diese Seite zulassen und NFC am Handy einschalten.':(e.message||String(e));renderNfc()}}
+function renderNfc(){const n=S.nfc;if(!n)return;const t=n.t;const lbl=id=>((t.cols.find(c=>c.id===id)||{}).label||id);
+  const vals=Object.entries(n.vals||{}).filter(([k])=>t.cols.some(c=>c.id===k));
+  $('#modal').innerHTML=`<div class="panel" role="dialog" aria-label="NFC"><header><h3>${n.mode==='test'?'NFC-Test':'NFC-Messwert übernehmen'}</h3><button class="btn" data-m="close">Schließen</button></header>
+   ${n.state==='wait'?`<p class="banner">Messung am MFT one durchführen, dann die Handy-Rückseite an das NFC-Symbol am Gerät halten …</p>`:''}
+   ${n.state==='err'?`<p class="banner err">${esc(n.err||'Fehler')}</p>`:''}
+   ${n.state==='read'?`${n.mode!=='test'?(vals.length?`<p>Erkannte Werte für <b>${esc([n.row.c.uv,n.row.c.sk,n.row.c.bez].filter(Boolean).join(' · '))}</b>:</p>
+      <table class="nfcv">${vals.map(([k,v])=>`<tr><td>${esc(lbl(k))}</td><td><b>${esc(v)}</b></td><td class="old">${n.row.c[k]?'bisher '+esc(n.row.c[k]):''}</td></tr>`).join('')}</table>
+      <button class="btn pri" data-m="nfcapply">In die Zeile übernehmen</button>`:`<p class="banner">Daten gelesen, aber keine Messwerte erkannt. Bitte den NFC-Test machen und mir die Rohdaten schicken.</p>`):''}
+     <details${n.mode==='test'?' open':''}><summary>Rohdaten (${n.recs.length} Datensatz${n.recs.length===1?'':'e'}, Chip ${esc(n.sn||'?')})</summary><pre class="nfcraw">${esc(JSON.stringify(n.recs,null,1))}</pre>
+     <button class="btn sm" data-m="nfccopy">Rohdaten kopieren</button></details>`:''}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||!S.nfc)return;
+  if(b.dataset.m==='nfcapply'){const n=S.nfc;const k=skey(n.t);for(const [c,v] of Object.entries(n.vals))if(n.t.cols.some(x=>x.id===c))n.row.c[c]=v;saveSheet(k);toast('Messwerte übernommen');S.nfc=null;nfcCtrl&&nfcCtrl.abort();closeModal()}
+  else if(b.dataset.m==='nfccopy'){navigator.clipboard.writeText(JSON.stringify(S.nfc.recs,null,1)).then(()=>toast('Rohdaten kopiert'),()=>toast('Kopieren nicht möglich'))}
+  else if(b.dataset.m==='close'){S.nfc=null;nfcCtrl&&nfcCtrl.abort()}});
+['focusin','pointerdown'].forEach(ev=>document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest('#main tr[data-row]');if(!el)return;const t=tplById(S.page);if(!t||!t.onDemand)return;
+  if(S.selRow!==el.dataset.row){S.selRow=el.dataset.row;document.querySelectorAll('#main tr.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
+    const pi=$('#main .pruefinfo');if(pi){const d=document.createElement('div');d.innerHTML=pruefInfo(t,getSheet(skey(t)));pi.replaceWith(d.firstElementChild)}}}));
+
+/* stromlaufplan.de: QR-Code scannen (Kamera, BarcodeDetector) oder Link einfügen. Abgleich über Verteiler + BMK:
+   nur geänderte Planwerte werden ausgebessert, neue Stromkreise angehängt, weggefallene markiert – Messwerte bleiben unberührt. */
+const SLP_PLAN=['uv','sk','bez','kabel','ls','rcd'];
+const slpKey=c=>(String(c.uv||'').trim()+'|'+String(c.sk||'').trim()).toLowerCase().replace(/\s+/g,'');
+/* list: [{key?,uv?,sk,bez,kabel?,ls,rcd}] – nur vorhandene Felder werden verglichen (fehlende bleiben, wie du sie eingetragen hast).
+   Schlüssel: key (nodeID aus stromlaufplan.de, bleibt beim Umbenennen gleich), sonst Verteiler + BMK.
+   Hier gelöschte Stromkreise (sh.slpSkip) kommen beim nächsten Import nicht wieder. */
+const SLP_LBL={uv:'Verteiler',sk:'BMK',bez:'Bezeichnung',kabel:'Leitung',ls:'Schutzorgan',rcd:'RCD'};
+function slpMerge(sh,list){const res={neu:0,geaendert:0,entfallen:0,changes:[]};const seen=new Set();const skip=new Set(sh.slpSkip||[]);let prev=null;
+  for(const c of list){const key=c.key||slpKey(c);if(!key||key==='|')continue;seen.add(key);if(skip.has(key))continue;
+    let r=sh.rows.find(x=>x.slp===key)||(c.sk?sh.rows.find(x=>!x.slp&&String(x.c.sk||'').trim().toLowerCase()===String(c.sk).trim().toLowerCase()):null);
+    if(r){prev=r}else{r={id:uid(),slp:key,c:{}};SLP_PLAN.forEach(k=>{if(c[k]!=null&&c[k]!=='')r.c[k]=String(c[k])});
+      /* neuen Stromkreis hinter dem vorherigen aus dem Plan einsortieren */
+      const at=prev?sh.rows.indexOf(prev)+1:sh.rows.length;sh.rows.splice(at,0,r);prev=r;res.neu++;res.changes.push('neu: '+[c.sk,c.bez].filter(Boolean).join(' '));continue}
+    r.slp=key;let ch=[];if(r.gone){delete r.gone;ch.push('wieder im Plan')}
+    for(const k of SLP_PLAN){if(c[k]===undefined)continue;const nv=String(c[k]??'').trim();if(nv!==String(r.c[k]??'').trim()){ch.push(SLP_LBL[k]+' „'+(r.c[k]||'–')+'“ → „'+(nv||'–')+'“');r.c[k]=nv}}
+    if(ch.length){res.geaendert++;res.changes.push((c.sk||'')+': '+ch.join(', '))}}
+  for(const r of sh.rows)if(r.slp&&!seen.has(r.slp)&&!r.gone){r.gone=1;res.entfallen++;res.changes.push((r.c.sk||'')+' '+(r.c.bez||'')+': nicht mehr im Plan')}
+  return res}
+/* Sicherungsübersicht von stromlaufplan.de → Stromkreise. RCDs werden den folgenden LS zugeordnet, FI/LS direkt. */
+function slpFromFuses(j){const out=[];let rcd='';
+  for(const x of (j&&j.schutzeinrichtungExportDatas)||[]){const d=x.schutzeinrichtungData||{};
+    const bmk=String((d.kurzBezeichnungManuellAktiviert?d.kurzBezeichnungManuell:d.kurzBezeichnungNumbered)||d.kurzBezeichnung||'').trim();
+    const kw=String(x.sicherungsKennwertDisplay||d.kennwerte||'').trim();
+    if(d.type==='rcd'){rcd=(bmk+' '+kw).trim();continue}
+    if(d.type!=='ocd'&&d.type!=='rcd_ls')continue;
+    const bez=String(d.bezeichnung||'').trim()||(x.verbraucher||[]).join(' / ')||(/schmelz/i.test(d.ocdSubType||'')?'Hauptsicherung':'');
+    const pol=/3pol/i.test((d.ocdSubType||'')+(x.sicherungsTyp||''))?' 3-pol':'';
+    if(d.type==='rcd_ls'){const m=kw.match(/^(\S+)\s*(.*)$/)||[];out.push({key:'n:'+x.nodeID,sk:bmk,bez,ls:(m[1]||kw)+pol,rcd:('FI/LS '+(m[2]||'')).trim()});continue}
+    out.push({key:'n:'+x.nodeID,sk:bmk,bez,ls:(/schmelz/i.test(d.ocdSubType||'')?'NH/D '+kw:kw)+pol,rcd:/schmelz/i.test(d.ocdSubType||'')?'':rcd})}
+  return out}
+function openSlp(){const t=tplById(S.page);const sh=getSheet(skey(t));S.slpUi={t,url:(sh.slp&&sh.slp.url)||'',msg:'',needPw:false};openModal(renderSlp,'slp')}
+function renderSlp(){const u=S.slpUi;if(!u)return;const cam='BarcodeDetector' in window;
+  $('#modal').innerHTML=`<div class="panel" role="dialog" aria-label="stromlaufplan.de"><header><h3>Import aus stromlaufplan.de</h3><button class="btn" data-m="close">Schließen</button></header>
+   <p class="hint">In stromlaufplan.de beim Projekt „Projekt teilen“ → QR-Code anzeigen und hier scannen (oder den Link einfügen). Ein erneuter Import bessert nur Änderungen aus – Messwerte bleiben.</p>
+   ${cam?`<div class="qrbox"><video id="qrv" playsinline muted></video></div><button class="btn sm" data-m="qrstart">QR-Code scannen</button>`:'<p class="hint">QR-Scan per Kamera geht im Chrome am Handy. Hier den Link einfügen:</p>'}
+   <label class="fld"><span>Link aus dem QR-Code</span><input type="url" id="slp-url" value="${esc(u.url)}" placeholder="https://app.stromlaufplan.de/shared/…"></label>
+   ${u.needPw?`<label class="fld"><span>Passwort der Freigabe</span><input type="password" id="slp-pw" autocomplete="off"></label>`:''}
+   <button class="btn pri" data-m="slpgo"${u.busy?' disabled':''}>${u.busy?'Lädt …':'Importieren'}</button>${u.msg?`<p class="banner">${u.msg}</p>`:''}</div>`;
+  const pw=$('#slp-pw');if(pw){pw.focus();pw.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();slpGo()}})}}
+let qrStream=null;
+function qrStop(){if(qrStream){qrStream.getTracks().forEach(x=>x.stop());qrStream=null}}
+async function qrStart(){try{qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('#qrv');v.srcObject=qrStream;await v.play();
+  const det=new BarcodeDetector({formats:['qr_code']});
+  const loop=async()=>{if(!qrStream||!S.slpUi)return;try{const c=await det.detect(v);if(c.length){qrStop();S.slpUi.url=c[0].rawValue;renderSlp();slpGo();return}}catch(e){}requestAnimationFrame(loop)};loop()}
+  catch(e){S.slpUi.msg='Kamera nicht verfügbar: '+esc(e.message||e);renderSlp()}}
+const slpCode=url=>{const m=String(url||'').match(/\/shared\/([A-Za-z0-9_-]{16,100})/);return m?m[1]:''};
+/* Abruf über die Supabase-Funktion „slp“ (stromlaufplan.de sperrt direkte Abrufe aus fremden Web-Apps).
+   Gespeichert wird nur das Freigabe-Token (pu-slp-tok), nie das Passwort. */
+async function slpFetch(code,password){const conf=getConf();if(!conf)throw new Error('Supabase-Verbindung fehlt (config.js)');
+  let tok={};try{tok=JSON.parse(localStorage.getItem('pu-slp-tok')||'{}')}catch(e){}
+  const auth=conf.key;/* anon-Schlüssel (JWT) – erfüllt die JWT-Prüfung der Funktion */
+  let r;try{r=await fetch(conf.url+'/functions/v1/slp',{method:'POST',headers:{'Content-Type':'application/json',apikey:conf.key,Authorization:'Bearer '+auth},body:JSON.stringify({code,password:password||undefined,token:tok[code]||undefined})})}
+  catch(e){throw new Error('Supabase-Funktion „slp“ nicht erreichbar – ist sie eingerichtet? (siehe ANLEITUNG)')}
+  if(r.status===404)throw new Error('Supabase-Funktion „slp“ fehlt – bitte einrichten (siehe ANLEITUNG)');
+  const j=await r.json().catch(()=>({}));
+  if(j.needPassword){delete tok[code];localStorage.setItem('pu-slp-tok',JSON.stringify(tok));return {needPw:true,wrong:!!password}}
+  if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));
+  if(j.token){tok[code]=j.token;localStorage.setItem('pu-slp-tok',JSON.stringify(tok))}
+  return {project:j.project,list:slpFromFuses(j.fuses)}}
+async function slpGo(){const u=S.slpUi;const inp=$('#slp-url');if(inp)u.url=inp.value.trim();const pwEl=$('#slp-pw');const pw=pwEl?pwEl.value:'';
+  const code=slpCode(u.url);if(!code){u.msg='Bitte den Freigabe-Link (…stromlaufplan.de/shared/…) scannen oder einfügen.';renderSlp();return}
+  u.busy=true;u.msg='';renderSlp();let d;
+  try{d=await slpFetch(code,pw)}catch(e){u.busy=false;u.msg=esc(e.message||String(e));renderSlp();return}
+  u.busy=false;
+  if(d.needPw){u.needPw=true;u.msg=d.wrong?'Passwort falsch.':'Diese Freigabe ist passwortgeschützt – bitte Passwort eingeben.';renderSlp();return}
+  u.needPw=false;const k=skey(u.t);const sh=getSheet(k);
+  if(!d.list.length){u.msg='Im Plan wurden keine Stromkreise gefunden.';renderSlp();return}
+  const res=slpMerge(sh,d.list);
+  sh.slp={url:u.url,at:today(),name:(d.project&&d.project.projectName)||'',sum:`${res.neu} neu, ${res.geaendert} geändert, ${res.entfallen} entfallen`};saveSheet(k);
+  u.msg=`<b>${esc(sh.slp.name?sh.slp.name+': ':'')}${esc(sh.slp.sum)}</b>${res.changes.length?'<br>'+res.changes.slice(0,40).map(esc).join('<br>')+(res.changes.length>40?'<br>…':''):'<br>Keine Änderungen.'}`;renderSlp();renderMain()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||!S.slpUi)return;
+  if(b.dataset.m==='qrstart')qrStart();else if(b.dataset.m==='slpgo')slpGo();else if(b.dataset.m==='close'){qrStop();S.slpUi=null}});
 
 /* ---------- Verknüpfen: Unterverteilungen aus einem älteren Auftrag übernehmen ----------
    p.link={pid,nr,titel,at}. Übernommene Zeilen tragen lk=<Zeilen-ID im alten Auftrag> und sind gesperrt;
@@ -1304,7 +1476,11 @@ document.addEventListener('click',async e=>{
     case 'ptodos':S.view='todo';S.todoPid=S.pid;remember();render();window.scrollTo(0,0);break;
     case 'importdir':$('#xldir').value='';$('#xldir').click();break;
     case 'print':printPages(printList([S.page],false));break;
-    case 'printall':printPages(printList(cfg().pages.map(x=>x.id),true));break;
+    case 'printall':printPages(printList(cfg().pages.filter(x=>pageOn(x)).map(x=>x.id),true));break;
+    case 'pruefadd':openPruefAdd(b);break;
+    case 'pruefmenu':openPruefMenu(b,b.dataset.id);break;
+    case 'slp':openSlp();break;
+    case 'nfc':nfcStart(b.dataset.mode||'take');break;
     case 'tabmenu':openTabMenu(b,b.dataset.id);break;
     case 'sub':S.sub[t.id]=b.dataset.id;renderMain();break;
     case 'subadd':subAdd(t);break;
@@ -1325,7 +1501,7 @@ document.addEventListener('click',async e=>{
     case 'delp':if(S.armed==='delp:'+S.pid){S.armed=null;await deleteProject(S.pid)}else{S.armed='delp:'+S.pid;renderMain()}break;
     case 'addrow':{const k=skey(t),sh=getSheet(k);const nr={id:uid(),c:{}};sh.rows.push(nr);saveSheet(k);renderMain();focusRow(nr.id);break}
     case 'insrow':{const k=skey(t),sh=getSheet(k);const i=sh.rows.findIndex(r=>r.id===b.dataset.id);const nr={id:uid(),c:{}};sh.rows.splice(i+1,0,nr);saveSheet(k);renderMain();focusRow(nr.id);break}
-    case 'delrow':{const k=skey(t),sh=getSheet(k);const dr=sh.rows.find(r=>r.id===b.dataset.id);if(dr&&dr.lk)sh.gone=[...new Set([...(sh.gone||[]),dr.lk])];sh.rows=sh.rows.filter(r=>r.id!==b.dataset.id);saveSheet(k);renderMain();break}
+    case 'delrow':{const k=skey(t),sh=getSheet(k);const dr=sh.rows.find(r=>r.id===b.dataset.id);if(dr&&dr.lk)sh.gone=[...new Set([...(sh.gone||[]),dr.lk])];if(dr&&dr.slp)sh.slpSkip=[...new Set([...(sh.slpSkip||[]),dr.slp])];sh.rows=sh.rows.filter(r=>r.id!==b.dataset.id);saveSheet(k);renderMain();break}
     case 'edittpl':openTplEditor(S.page);break;
     case 'quickcol':{ensureCfg();const c=col('c'+uid(),'Neue Spalte','text','m');t.cols.push(c);saveCfg();renderMain();openTplEditor(t.id,c.id);break}
     case 'addpage':openAddPage();break;
@@ -1416,7 +1592,7 @@ async function deleteProject(id){
 
 /* ---------- Seiten anpassen ---------- */
 function openModal(fn,kind){S.modalRender=fn;S.modalKind=kind;$('#modal').hidden=false;fn()}
-function closeModal(){if(S.modalKind==='dimp'&&S.dimp&&!S.dimp.running)S.dimp=null;$('#modal').hidden=true;$('#modal').innerHTML='';S.modalRender=null;S.armed=null;renderMain()}
+function closeModal(){if(S.slpUi){qrStop();S.slpUi=null}if(S.nfc){S.nfc=null;nfcCtrl&&nfcCtrl.abort()}if(S.modalKind==='dimp'&&S.dimp&&!S.dimp.running)S.dimp=null;$('#modal').hidden=true;$('#modal').innerHTML='';S.modalRender=null;S.armed=null;renderMain()}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if($('#menu')){closeMenu();return}if(!$('#modal').hidden)closeModal();return}
@@ -2034,7 +2210,7 @@ async function exportXlsx(){
   try{await loadXlsx()}catch(e){toast(e.message);return}
   const wb=XLSX.utils.book_new();const usedNames=new Set();
   const headRows=t=>[[t.name,'','Auftrags Nr.',p.nr||''],['Auftraggeber:',p.name||''],['Straße:',p.strasse||''],['PLZ, Ort:',p.ort||''],...(p.telefon?[['Telefon:',p.telefon]]:[]),...(p.email?[['E-Mail:',p.email]]:[]),[]];
-  const parts=[];cfg().pages.forEach(t=>subsOf(t).forEach((s,i)=>parts.push({t,key:s.key,name:t.multi?subLabel(t,s.key,i):t.name})));
+  const parts=[];cfg().pages.filter(t=>pageOn(t,p)).forEach(t=>subsOf(t).forEach((s,i)=>parts.push({t,key:s.key,name:t.multi?subLabel(t,s.key,i):t.name})));
   for(const {t,key,name} of parts){
     const sh=S.sheets[key]||{rows:[],fields:{},checks:{},notes:''};let aoa=headRows(t);
     if(t.kind==='notiz'){aoa=[[t.name],[],...String(t.text||'').split('\n').map(l=>[l])]}

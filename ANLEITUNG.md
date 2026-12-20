@@ -101,6 +101,23 @@ Sparkify hat keine offene Schnittstelle. Die Verknüpfung läuft über die Spark
 
 Neue Aufträge bekommen automatisch Jahr + laufende Nummer, z. B. 202601, 202602 …
 
+## Messprotokoll: Prüfungen nach VDE
+
+Im Messprotokoll gibt es oben die Reiter **Messungen** (bisherige Seite, Stromkreise aus der Kabelliste) und **+ Prüfung**:
+VDE 0100-600, VDE 0105-100, VDE 0701, VDE 0702, VDE 0113 – pro Auftrag nur bei Bedarf. Entfernen über „⋯“ (Werte bleiben gespeichert).
+- **QR stromlaufplan.de** (0100-600 / 0105-100): QR-Code aus „Projekt teilen“ scannen oder Link einfügen, ggf. Passwort der
+  Freigabe eingeben (wird nicht gespeichert, nur das Freigabe-Token auf dem Gerät). Übernommen wird die Sicherungsübersicht:
+  BMK, Bezeichnung, LS/Kennwert, zugehöriger RCD. Erneuter Import bessert nur Änderungen aus (Abgleich über die interne ID des
+  Schutzorgans – Umbenennen bleibt dieselbe Zeile): geänderte Planwerte werden korrigiert, neue Stromkreise einsortiert,
+  weggefallene durchgestrichen. Messwerte, Leitung und eigene Zeilen bleiben; hier gelöschte Stromkreise kommen nicht wieder.
+
+  **Einmal einrichten (Supabase-Funktion „slp“)** – stromlaufplan.de erlaubt keinen direkten Abruf aus fremden Web-Apps:
+  1. supabase.com → dein Projekt → **Edge Functions** → **Deploy a new function** → **Via Editor**.
+  2. Name: `slp` · Inhalt der Datei `supabase-funktion-slp.ts` komplett einfügen · **Deploy function**.
+  Die Funktion reicht nur die Anfrage an app.stromlaufplan.de weiter und speichert nichts.
+- **NFC-Messwert** (nur Chrome auf Android): Zeile antippen → „NFC-Messwert“ → Handy an das NFC-Symbol am Wiha MFT one halten →
+  erkannte Werte prüfen → übernehmen. „NFC-Test“ zeigt die Rohdaten (zum Einrichten des Formats).
+
 ## Verknüpfen (Unterverteilungen aus einem älteren Auftrag)
 
 Im Auftragskopf **Verknüpfen** → älteren Auftrag wählen → **Verknüpfen und Unterverteilungen übernehmen**.
