@@ -96,6 +96,8 @@ Sparkify hat keine offene Schnittstelle. Die Verknüpfung läuft über die Spark
 - **Stromkreise exportieren**: CSV mit allen Stromkreisen aus der Kabelliste (zum Anlegen in Sparkify).
 - **Messwerte importieren**: CSV- oder Excel-Export mit Messwerten. Spalten werden über die Überschrift erkannt
   (Stromkreis, Bezeichnung, Riso, Ik, IΔn/Ia, Ub, ta, RLOW, Ergebnis), Zeilen über Stromkreis oder Bezeichnung.
+- **In den VDE-Prüfungen** (z. B. VDE 0100-600): ⋯ am Reiter → „Messwerte aus Sparkify importieren …“. Zeilen werden über
+  Verteiler + BMK (sonst Bezeichnung) gefunden, leere Zellen überschreiben nichts, unbekannte Stromkreise kommen neu dazu.
 
 ## Auftrags-Nr.
 
@@ -106,8 +108,9 @@ Neue Aufträge bekommen automatisch Jahr + laufende Nummer, z. B. 202601, 202602
 Im Messprotokoll gibt es oben die Reiter **Messungen** (bisherige Seite, Stromkreise aus der Kabelliste) und **+ Prüfung**:
 VDE 0100-600, VDE 0105-100, VDE 0701, VDE 0702, VDE 0113 – pro Auftrag nur bei Bedarf. Entfernen über „⋯“ (Werte bleiben gespeichert).
 - **QR stromlaufplan.de** (0100-600 / 0105-100): QR-Code aus „Projekt teilen“ scannen oder Link einfügen, ggf. Passwort der
-  Freigabe eingeben (wird nicht gespeichert, nur das Freigabe-Token auf dem Gerät). Übernommen wird die Sicherungsübersicht:
-  BMK, Bezeichnung, LS/Kennwert, zugehöriger RCD. Erneuter Import bessert nur Änderungen aus (Abgleich über die interne ID des
+  Freigabe eingeben (wird nicht gespeichert, nur das Freigabe-Token auf dem Gerät). Übernommen werden BMK, Bezeichnung,
+  LS/Kennwert, zugehöriger RCD und die Leitung(en) aus dem Stromlaufplan (mehrere mit „ / “). Änderst du einen dieser Werte
+  in der App, bleibt er stehen, solange er sich im Plan nicht ändert. Erneuter Import bessert nur Änderungen aus (Abgleich über die interne ID des
   Schutzorgans – Umbenennen bleibt dieselbe Zeile): geänderte Planwerte werden korrigiert, neue Stromkreise einsortiert,
   weggefallene durchgestrichen. Messwerte, Leitung und eigene Zeilen bleiben; hier gelöschte Stromkreise kommen nicht wieder.
 

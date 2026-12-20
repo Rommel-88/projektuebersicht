@@ -1192,6 +1192,7 @@ function openPruefAdd(btn){const p=proj();if(!p)return;const t=tplById(S.page)||
   openMenu(btn,childrenOf(root).filter(k=>!pageOn(k)).map(k=>({label:k.name,run:()=>{p.pruef=[...(p.pruef||[]),k.id];saveProject();S.page=k.id;remember();renderMain()}})))}
 function openPruefMenu(btn,id){const p=proj(),t=tplById(id);if(!p||!t)return;
   openMenu(btn,[{label:'Drucken',run:()=>{S.page=id;remember();renderMain();printPages(printList([id],false))}},
+    {label:'Messwerte aus Sparkify importieren …',run:()=>{S.page=id;remember();renderMain();$('#spkfile').value='';$('#spkfile').click()}},
     {label:'Spalten anpassen …',run:()=>openTplEditor(id)},'-',
     {label:'Aus diesem Auftrag entfernen',danger:true,confirm:'Prüfung ausblenden? Eingetragene Werte bleiben gespeichert.',run:()=>{p.pruef=(p.pruef||[]).filter(x=>x!==id);saveProject();S.page=t.parent;remember();renderMain()}}])}
 const nfcOk=()=>'NDEFReader' in window;
@@ -1260,16 +1261,35 @@ const SLP_LBL={uv:'Verteiler',sk:'BMK',bez:'Bezeichnung',kabel:'Leitung',ls:'Sch
 function slpMerge(sh,list){const res={neu:0,geaendert:0,entfallen:0,changes:[]};const seen=new Set();const skip=new Set(sh.slpSkip||[]);let prev=null;
   for(const c of list){const key=c.key||slpKey(c);if(!key||key==='|')continue;seen.add(key);if(skip.has(key))continue;
     let r=sh.rows.find(x=>x.slp===key)||(c.sk?sh.rows.find(x=>!x.slp&&String(x.c.sk||'').trim().toLowerCase()===String(c.sk).trim().toLowerCase()):null);
-    if(r){prev=r}else{r={id:uid(),slp:key,c:{}};SLP_PLAN.forEach(k=>{if(c[k]!=null&&c[k]!=='')r.c[k]=String(c[k])});
+    if(r){prev=r}else{r={id:uid(),slp:key,c:{},slpv:{}};SLP_PLAN.forEach(k=>{if(c[k]!=null&&c[k]!==''){r.c[k]=String(c[k]);r.slpv[k]=String(c[k]).trim()}});
       /* neuen Stromkreis hinter dem vorherigen aus dem Plan einsortieren */
       const at=prev?sh.rows.indexOf(prev)+1:sh.rows.length;sh.rows.splice(at,0,r);prev=r;res.neu++;res.changes.push('neu: '+[c.sk,c.bez].filter(Boolean).join(' '));continue}
     r.slp=key;let ch=[];if(r.gone){delete r.gone;ch.push('wieder im Plan')}
-    for(const k of SLP_PLAN){if(c[k]===undefined)continue;const nv=String(c[k]??'').trim();if(nv!==String(r.c[k]??'').trim()){ch.push(SLP_LBL[k]+' „'+(r.c[k]||'–')+'“ → „'+(nv||'–')+'“');r.c[k]=nv}}
+    /* r.slpv = Planwerte vom letzten Import: hat sich der Plan nicht geändert, bleibt deine Änderung in der App stehen */
+    const pv=r.slpv||(r.slpv={});
+    for(const k of SLP_PLAN){if(c[k]===undefined)continue;const nv=String(c[k]??'').trim();const had=k in pv;const old=pv[k];pv[k]=nv;
+      if(had&&old===nv)continue;
+      if(nv!==String(r.c[k]??'').trim()){ch.push(SLP_LBL[k]+' „'+(r.c[k]||'–')+'“ → „'+(nv||'–')+'“');r.c[k]=nv}}
     if(ch.length){res.geaendert++;res.changes.push((c.sk||'')+': '+ch.join(', '))}}
   for(const r of sh.rows)if(r.slp&&!seen.has(r.slp)&&!r.gone){r.gone=1;res.entfallen++;res.changes.push((r.c.sk||'')+' '+(r.c.bez||'')+': nicht mehr im Plan')}
   return res}
 /* Sicherungsübersicht von stromlaufplan.de → Stromkreise. RCDs werden den folgenden LS zugeordnet, FI/LS direkt. */
-function slpFromFuses(j){const out=[];let rcd='';
+/* Leitungen stehen nur im Stromlaufplan (SVG-Texte): nach „-1F1“ folgen z. B. „NYM-J“ + „5x6mm²“ bis zum nächsten Schutzorgan.
+   Mehrere Leitungen eines Stromkreises werden mit „ / “ verbunden. */
+const CAB_TYP=/^(NYM|NYY|NHX|N2X|NAYY|H0\d|H05|H07|J-?Y|2Y|YSLY|LIY|ÖLFLEX|OLFLEX|SIHF|NSGAFÖU|YCY|JZ|OZ)/i;
+const CAB_QS=/^\d+\s*[x×]\s*[\d,.]+\s*(mm²|mm2|qmm)?$/i;
+function slpCables(texts,bmks){const cab={};let cur=null;if(!Array.isArray(texts))return null;
+  for(let i=0;i<texts.length;i++){const t=String(texts[i]).trim();
+    if(t[0]==='-'&&bmks.has(t.slice(1))){cur=t.slice(1);continue}if(!cur)continue;
+    let c=null;if(CAB_QS.test(t)&&i&&CAB_TYP.test(texts[i-1]))c=texts[i-1]+' '+t;
+    else if(CAB_TYP.test(t)&&!CAB_QS.test(String(texts[i+1]||'')))c=t;
+    if(c){c=c.replace(/\s+/g,' ').trim();(cab[cur]=cab[cur]||[]);if(!cab[cur].includes(c))cab[cur].push(c)}}
+  return cab}
+function slpFromFuses(j,texts){
+  const bmkOf=x=>{const d=x.schutzeinrichtungData||{};return String((d.kurzBezeichnungManuellAktiviert?d.kurzBezeichnungManuell:d.kurzBezeichnungNumbered)||d.kurzBezeichnung||'').trim()};
+  const cab=slpCables(texts,new Set(((j&&j.schutzeinrichtungExportDatas)||[]).map(bmkOf).filter(Boolean)));
+  const res=slpFromFuses0(j);if(cab)res.forEach(c=>{const k=cab[c.sk];if(k)c.kabel=k.join(' / ')});return res}
+function slpFromFuses0(j){const out=[];let rcd='';
   for(const x of (j&&j.schutzeinrichtungExportDatas)||[]){const d=x.schutzeinrichtungData||{};
     const bmk=String((d.kurzBezeichnungManuellAktiviert?d.kurzBezeichnungManuell:d.kurzBezeichnungNumbered)||d.kurzBezeichnung||'').trim();
     const kw=String(x.sicherungsKennwertDisplay||d.kennwerte||'').trim();
@@ -1308,7 +1328,7 @@ async function slpFetch(code,password){const conf=getConf();if(!conf)throw new E
   if(j.needPassword){delete tok[code];localStorage.setItem('pu-slp-tok',JSON.stringify(tok));return {needPw:true,wrong:!!password}}
   if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));
   if(j.token){tok[code]=j.token;localStorage.setItem('pu-slp-tok',JSON.stringify(tok))}
-  return {project:j.project,list:slpFromFuses(j.fuses)}}
+  return {project:j.project,list:slpFromFuses(j.fuses,j.texts)}}
 async function slpGo(){const u=S.slpUi;const inp=$('#slp-url');if(inp)u.url=inp.value.trim();const pwEl=$('#slp-pw');const pw=pwEl?pwEl.value:'';
   const code=slpCode(u.url);if(!code){u.msg='Bitte den Freigabe-Link (…stromlaufplan.de/shared/…) scannen oder einfügen.';renderSlp();return}
   u.busy=true;u.msg='';renderSlp();let d;
@@ -2274,13 +2294,13 @@ const SPK_ALIAS={
   zs:['zs','zloop','schleifenimpedanz','loopimpedance'],
   ok:['io','i.o.','ok','ergebnis','bewertung','result','status','bestanden']};
 const spkNorm=s=>String(s??'').toLowerCase().replace(/[\s_:.\-]/g,'').replace(/\(.*?\)/g,'');
-$('#spkfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const t=tplById(S.page);if(!t||!t.source)return;
+$('#spkfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const t=tplById(S.page);const isP=t&&PRUEF_PAGES.some(x=>x.id===t.id);if(!t||(!t.source&&!isP))return;
   try{await loadXlsx();const buf=await f.arrayBuffer();
     let wb;if(/\.(csv|txt)$/i.test(f.name)){let txt=new TextDecoder('utf-8').decode(buf);if(txt.includes('�'))txt=new TextDecoder('windows-1252').decode(buf);txt=txt.replace(/^﻿/,'');const l0=txt.split('\n').find(l=>/[;,\t]/.test(l))||'';
       wb=XLSX.read(txt,Object.assign({type:'string',raw:true},l0.includes(';')?{FS:';'}:l0.includes('\t')?{FS:'\t'}:{}))}
     else wb=XLSX.read(buf,{cellDates:false});
     const aoa=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''});
-    toast(spkApply(t,aoa))}
+    toast(isP?pruefSpkApply(t,aoa):spkApply(t,aoa))}
   catch(err){toast('Import fehlgeschlagen: '+(err.message||err))}});
 function spkApply(t,aoa){
   /* Überschriftenzeile suchen */
@@ -2302,6 +2322,35 @@ function spkApply(t,aoa){
     hit++}
   saveSheet(t.id);renderMain();
   return `${hit} Stromkreise mit Messwerten übernommen${miss?`, ${miss} nicht zugeordnet`:''}.`}
+/* Sparkify-/Prüfgeräte-Export in eine VDE-Prüfung (eigene Zeilen): Spalten über die Überschrift, Zeilen über
+   Verteiler + BMK, sonst BMK, sonst Bezeichnung (Geräte: Inventar-Nr.). Unbekannte Stromkreise kommen als neue Zeile dazu.
+   Leere Zellen im Export überschreiben nichts. */
+const PRUEF_ALIAS={uv:['verteiler','uv','verteilung','unterverteilung','distributionboard','board','anlage'],
+  sk:SPK_ALIAS.sk,bez:SPK_ALIAS.bez,kabel:['leitung','kabel','leitungstyp','querschnitt','cable'],
+  ls:['schutzorgan','ls','sicherung','überstromschutz','ocpd','schutzeinrichtung','nennstrom'],rcd:['rcd','fi','fehlerstromschutz','rcdtyp'],
+  rlow:SPK_ALIAS.rlow,riso:SPK_ALIAS.ri,zs:SPK_ALIAS.zs,ik:SPK_ALIAS.ik,ircd:SPK_ALIAS.ircd,trcd:SPK_ALIAS.trcd,ub:SPK_ALIAS.urcd,
+  ok:SPK_ALIAS.ok,bem:['bemerkung','bemerkungen','kommentar','notiz','remark','comment'],
+  typ:['typ','hersteller','herstellertyp','modell','type'],inv:['inventar','inventarnr','seriennr','seriennummer','serial','id'],
+  ort:['standort','ort','raum','location'],skl:['schutzklasse','sk','klasse'],rpe:['rpe','schutzleiterwiderstand','rsl'],
+  ipe:['ipe','schutzleiterstrom','ableitstrom'],ib:['ib','berührungsstrom'],next:['nächsteprüfung','nächsteprufung','prüffrist','next']};
+function pruefSpkApply(t,aoa){const ids=new Set(t.cols.map(c=>c.id));
+  const aliasOf=h=>{const n=spkNorm(h);if(!n)return null;for(const [k,al] of Object.entries(PRUEF_ALIAS))if(ids.has(k)&&al.some(a=>spkNorm(a)===n))return k;return null};
+  let hr=-1,map={};
+  for(let R=0;R<Math.min(aoa.length,30);R++){const m={};aoa[R].forEach((h,C)=>{const k=aliasOf(h);if(k&&!(k in m))m[k]=C});
+    if(('sk' in m||'bez' in m||'inv' in m)&&Object.keys(m).length>=2){hr=R;map=m;break}}
+  if(hr<0)return 'Keine passende Überschriftenzeile gefunden (BMK/Bezeichnung und Messwerte).';
+  const sh=getSheet(skey(t));const n=v=>spkNorm(v);
+  const find=rec=>sh.rows.find(r=>rec.sk&&n(r.c.sk)===n(rec.sk)&&(!rec.uv||!r.c.uv||n(r.c.uv)===n(rec.uv)))
+    ||sh.rows.find(r=>rec.inv&&n(r.c.inv)===n(rec.inv))||sh.rows.find(r=>!rec.sk&&rec.bez&&n(r.c.bez)===n(rec.bez));
+  let hit=0,neu=0;
+  for(let R=hr+1;R<aoa.length;R++){const line=aoa[R];const rec={};Object.entries(map).forEach(([k,C])=>rec[k]=String(line[C]??'').trim());
+    if(!rec.sk&&!rec.bez&&!rec.inv)continue;let r=find(rec);if(!r){r={id:uid(),c:{}};sh.rows.push(r);neu++}else hit++;
+    t.cols.forEach(c=>{if(!(c.id in rec))return;const v=rec[c.id];if(v==='')return;
+      if(c.type==='haken')r.c[c.id]=/^(x|ja|ok|i\.?\s*o\.?|bestanden|pass(ed)?|1|true|✓)$/i.test(v);
+      else r.c[c.id]=c.type==='zahl'?v.replace(/\s*(m?Ω|ohm|mohm|kΩ|MΩ|mA|A|ms|V)$/i,'').replace(/^(\d+)\.(\d+)$/,'$1,$2'):v});
+    if(r.lk)r.ed=1}
+  saveSheet(skey(t));renderMain();
+  return `Sparkify: ${hit} Zeilen mit Messwerten ergänzt${neu?`, ${neu} neu angelegt`:''}.`}
 
 /* ---------- Drucken ---------- */
 function printList(ids,allSubs){const out=[];
