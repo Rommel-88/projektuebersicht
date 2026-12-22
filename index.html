@@ -276,6 +276,8 @@ tr.gone td{opacity:.5;text-decoration:line-through}
 @media (prefers-reduced-motion:reduce){.nfcwait i{animation:none}}
 .nfcok{padding:12px 14px;border-radius:10px;border:2px solid #2e9e4f}.nfcok>b{font-size:18px;color:#2e9e4f}.nfcok .nfcv{font-size:16px;margin:6px 0 10px}
 .nfclearn{display:flex;flex-direction:column;gap:8px}.nfcgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.nfcgrid .fld,.nfcgrid input{min-width:0;width:100%}.nfcgrid input{font-size:17px;padding:10px}.nfcgrid .fld span{text-transform:none;font-size:13px}
+.nfcop{display:flex;gap:6px}.nfcop select{flex:none;width:52px;font-size:18px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--cell);color:var(--ink)}
+.nfcpass{display:flex;align-items:center;gap:10px;font-size:16px;padding:6px 0}.nfcpass input{width:24px;height:24px}
 .pruefinfo~.twrap td::before,.pruefinfo~.twrap th{text-transform:none!important}/* mA/MΩ nicht in Großbuchstaben */
 @media (max-width:760px){tr.sel td{outline:none}tr.sel{outline:3px solid var(--gelb);outline-offset:1px}#main tr[data-row]{scroll-margin-top:96px}}
 #modal .panel>*{min-width:0;max-width:100%}
@@ -513,7 +515,9 @@ aside{background:var(--panel)}
   .grid tfoot tr{background:var(--gelb);border-color:var(--gelb)}
   .grid tr{border-radius:10px;border-left:4px solid var(--rot)}
   .brand small{display:none}
-  .top .sync span{display:none}
+  .top .sync span,.top .user span{display:none}/* E-Mail machte die Seite breiter als das Handy */
+  .top .brand{min-width:0}.top .brand>span{overflow:hidden;text-overflow:ellipsis}
+  html{overflow-x:clip}
 }
 
 /* Druck: A4, Firmenlogo, alle Kopfangaben oben, Tabellenkopf wiederholt sich auf Folgeseiten */
@@ -713,7 +717,7 @@ const ANL_COLS=()=>[col('uv','Verteiler','text','s'),col('sk','BMK','text','s',{
   col('ls','Schutzorgan','text','s'),col('rcd','RCD','text','s'),col('rlow','RLOW (Ω)','zahl','s'),col('riso','RISO (MΩ)','zahl','s'),col('zs','Zs (Ω)','zahl','s'),
   col('ik','Ik (A)','zahl','s'),col('ircd','IΔ (mA)','zahl','s'),col('trcd','tA (ms)','zahl','s'),col('ub','UB (V)','zahl','s'),col('ok','i.O.','haken','s'),col('bem','Bemerkung','text','m')];
 const GER_COLS=()=>[col('nr','Nr.','nr','s'),col('bez','Gerät','text','l'),col('typ','Hersteller/Typ','text','m'),col('inv','Inventar-/Serien-Nr.','text','m'),col('ort','Standort','text','m'),
-  col('skl','SK','auswahl','s',{opts:'I,II,III'}),col('rpe','RPE (Ω)','zahl','s'),col('riso','RISO (MΩ)','zahl','s'),col('ipe','IPE (mA)','zahl','s'),col('ib','IB (mA)','zahl','s'),
+  col('skl','SK','auswahl','s',{opts:'I,II,III'}),col('rpe','RPE (Ω)','zahl','s'),col('riso','RISO (MΩ)','zahl','s'),col('ipe','IPE (mA)','zahl','s'),col('iea','IEA (mA)','zahl','s'),col('ib','IB (mA)','zahl','s'),
   col('fkt','Funktion','haken','s'),col('ok','i.O.','haken','s'),col('next','Nächste Prüfung','datum','s'),col('bem','Bemerkung','text','m')];
 const PRUEF_F=['Prüfer','Prüfdatum','Messgerät','Seriennummer'];
 const PRUEF_PAGES=[
@@ -752,6 +756,8 @@ function migrateCfg(c){c=clone(c);
     if(p.id==='material'&&!p.hartlV){p.hartlV=1;const w=(p.cols||[]).find(c=>c.id==='web');if(w&&!suggOf(w).some(s=>/^hartl$/i.test(s)))w.sugg=['Hartl',...suggOf(w)].join('; ')}}
   if(!c.buckets||!c.buckets.length)c.buckets=DEFAULT_BUCKETS.map(b=>({...b}));
   if(!c.pruefV){c.pruefV=1;addPruefPages(c)}
+  /* VDE 0701/0702: Ersatz-Ableitstrom IEA (Anzeige am Wiha PAT one) einmalig ergänzen */
+  if(!c.ieaV){c.ieaV=1;for(const p of c.pages||[])if((p.id==='p0701'||p.id==='p0702')&&p.cols&&!p.cols.some(x=>x.id==='iea')){const i=p.cols.findIndex(x=>x.id==='ipe');p.cols.splice(i<0?p.cols.length:i+1,0,col('iea','IEA (mA)','zahl','s'))}}
   return c}
 const LOGO='logo.png?v=neu';
 const FILTERS=[['offen','Offen'],['fertig','Abgeschlossen'],['alle','Alle']];
@@ -1256,7 +1262,7 @@ function nfcRead(ev){const n=S.nfc;if(!n||$('#modal').hidden||S.modalKind!=='nfc
   /* Binärdaten nie als Text deuten – sonst könnten Zufallswerte ins Protokoll geraten */
   const vals=nfcParse(recs.filter(r=>r.media!=='application/octet-stream').map(r=>r.text).join('\n'));
   const own=Object.fromEntries(Object.entries(vals).filter(([k])=>n.t.cols.some(c=>c.id===k)));
-  Object.assign(n,{state:'read',sig,at,sn:ev.serialNumber,recs,w,vals:own,learn:{},applied:false});
+  Object.assign(n,{state:'read',sig,at,sn:ev.serialNumber,recs,w,vals:own,learn:{},learnOp:{},learnOk:false,applied:false});
   if(n.mode!=='test'&&Object.keys(own).length)nfcApply(own);
   navigator.vibrate&&navigator.vibrate(n.applied?80:[60,60,60]);renderNfc()}
 /* Werte ohne Rückfrage eintragen; „Rückgängig“ stellt die vorherigen Werte wieder her */
@@ -1289,21 +1295,25 @@ function renderNfc(){const n=S.nfc;if(!n)return;const t=n.t;const lbl=id=>((t.co
    ${test?'':`<p class="nfcziel">Ziel: <b>${row?esc(nfcRowName(t,row)):'neue Zeile'}</b></p>`}
    ${n.state==='wait'?`<div class="nfcwait"><i></i><b>Handy ans Messgerät halten</b><span>Messung fertig machen, Ergebnis im Display stehen lassen, dann die Handy-Rückseite an das NFC-Symbol halten.</span></div>`:''}
    ${n.state==='err'?`<p class="banner err">${esc(n.err||'Fehler')}</p>`:''}
-   ${n.applied?`<div class="nfcok"><b>✓ Eingetragen</b><table class="nfcv">${Object.entries(n.shown).map(([k,v])=>`<tr><td>${esc(lbl(k))}</td><td><b>${esc(v)}</b></td><td class="old">${n.undo&&n.undo.prev[k]?'vorher '+esc(n.undo.prev[k]):''}</td></tr>`).join('')}</table>
+   ${n.applied?`<div class="nfcok"><b>✓ Eingetragen</b><table class="nfcv">${Object.entries(n.shown).map(([k,v])=>`<tr><td>${esc(lbl(k))}</td><td><b>${v===true?'✓':esc(v)}</b></td><td class="old">${n.undo&&n.undo.prev[k]&&v!==true?'vorher '+esc(n.undo.prev[k]):''}</td></tr>`).join('')}</table>
      <button class="btn sm" data-m="nfcundo">Rückgängig</button></div><p class="hint">Nächste Messung für dieselbe Zeile: einfach wieder auflegen.</p>`:''}
    ${read&&!n.applied&&!test?`<p class="banner warn">${w.bin&&w.empty?'<b>Auf dem Chip stehen keine Messwerte.</b> Das Gerät hat nur Kennung und Datum geliefert. Messung wiederholen, das Ergebnis im Display stehen lassen und noch einmal auflegen.':'<b>Daten gelesen, Messwert-Format noch nicht bekannt.</b> Es wurde nichts eingetragen.'}</p>
      <div class="nfclearn"><b>Was zeigt das Messgerät an?</b><span class="hint">Nur Angezeigtes ausfüllen. Es kommt in die Zeile und wird mit den Rohdaten gemerkt – daraus lässt sich die automatische Übernahme ableiten.</span>
-      <div class="nfcgrid">${nums.map(c=>`<label class="fld"><span>${esc(c.label)}</span><input inputmode="decimal" data-nl="${c.id}" value="${esc(n.learn[c.id]||'')}"></label>`).join('')}</div>
+      <div class="nfcgrid">${nums.map(c=>`<label class="fld"><span>${esc(c.label)}</span><span class="nfcop"><select data-nlop="${c.id}" aria-label="Zeichen vor ${esc(c.label)}">${['','>','<'].map(o=>`<option value="${o.replace('<','&lt;')}"${(n.learnOp[c.id]||'')===o?' selected':''}>${o?esc(o):'='}</option>`).join('')}</select><input inputmode="decimal" data-nl="${c.id}" value="${esc(n.learn[c.id]||'')}"></span></label>`).join('')}</div>
+      ${t.cols.some(c=>c.id==='ok')?`<label class="nfcpass"><input type="checkbox" data-nlok${n.learnOk?' checked':''}> Gerät zeigt PASS → i.O.</label>`:''}
       <button class="btn pri" data-m="nfclearn">Eintragen und merken</button></div>`:''}
    ${dev}
-   ${read?`<details${test?' open':''}><summary>Rohdaten (${n.recs.length} ${n.recs.length===1?'Datensatz':'Datensätze'})</summary><pre class="nfcraw">${esc(JSON.stringify(n.recs,null,1))}</pre></details>`:''}
+   ${read?`<div><b>Rohdaten</b><pre class="nfcraw">${esc(n.recs.map(nfcRecText).join('\n\n'))}</pre></div>`:''}
    ${nfcLog().length?`<button class="btn" data-m="nfccopy">Alle ${nfcLog().length} Auslesungen kopieren</button>`:''}</div>`}
+const nfcRecText=r=>r.type==='text'?'Text: '+JSON.stringify(r.text):`${r.media||r.type}: ${r.hex}`;
 /* kompakt zum Verschicken: Zeit, Seite, angezeigte Werte, Rohdaten */
-const nfcLogText=()=>nfcLog().map(l=>[l.at,l.page||'',l.disp?'Anzeige: '+Object.entries(l.disp).map(([k,v])=>k+'='+v).join(' '):'Anzeige: ?',...(l.recs||[]).map(r=>r.type==='text'?'Text: '+r.text:'Hex: '+r.hex)].join('\n')).join('\n\n');
-document.addEventListener('input',e=>{const el=e.target;if(S.nfc&&S.nfc.learn&&el.dataset&&el.dataset.nl)S.nfc.learn[el.dataset.nl]=el.value});
+const nfcLogText=()=>nfcLog().map(l=>[l.at,l.page||'',l.disp?'Anzeige: '+Object.entries(l.disp).map(([k,v])=>k+'='+v).join(' '):'Anzeige: ?',...(l.recs||[]).map(nfcRecText)].join('\n')).join('\n\n');
+document.addEventListener('input',e=>{const el=e.target;const n=S.nfc;if(!n||!n.learn||!el.dataset)return;
+  if(el.dataset.nl)n.learn[el.dataset.nl]=el.value;else if(el.dataset.nlop)n.learnOp[el.dataset.nlop]=el.value;else if('nlok' in el.dataset)n.learnOk=el.checked});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||!S.nfc)return;const n=S.nfc;
   if(b.dataset.m==='nfcundo')nfcUndo();
-  else if(b.dataset.m==='nfclearn'){const v=Object.fromEntries(Object.entries(n.learn).map(([k,x])=>[k,String(x).trim().replace('.',',')]).filter(([,x])=>x));
+  else if(b.dataset.m==='nfclearn'){const v=Object.fromEntries(Object.entries(n.learn).map(([k,x])=>[k,String(x).trim().replace('.',',')]).filter(([,x])=>x).map(([k,x])=>[k,/^[<>]/.test(x)?x:(n.learnOp[k]||'')+x]));
+    if(n.learnOk)v.ok=true;
     if(!Object.keys(v).length){toast('Bitte mindestens einen Wert eintragen.');return}
     const log=nfcLog();const l=log.find(x=>x.at===n.at);if(l){l.disp=v;nfcLogSave(log)}nfcApply(v);renderNfc()}
   else if(b.dataset.m==='nfccopy'){navigator.clipboard.writeText(nfcLogText()).then(()=>toast('Auslesungen kopiert'),()=>toast('Kopieren nicht möglich'))}
