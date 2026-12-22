@@ -118,8 +118,12 @@ VDE 0100-600, VDE 0105-100, VDE 0701, VDE 0702, VDE 0113 – pro Auftrag nur bei
   1. supabase.com → dein Projekt → **Edge Functions** → **Deploy a new function** → **Via Editor**.
   2. Name: `slp` · Inhalt der Datei `supabase-funktion-slp.ts` komplett einfügen · **Deploy function**.
   Die Funktion reicht nur die Anfrage an app.stromlaufplan.de weiter und speichert nichts.
-- **NFC-Messwert** (nur Chrome auf Android): Zeile antippen → „NFC-Messwert“ → Handy an das NFC-Symbol am Wiha MFT one halten →
-  erkannte Werte prüfen → übernehmen. „NFC-Test“ zeigt die Rohdaten (zum Einrichten des Formats).
+- **Messwert per NFC** (gelber Knopf, nur Chrome auf Android): Zeile antippen → Knopf → Messung fertig machen, Ergebnis im Display
+  stehen lassen → Handy an das NFC-Symbol am Wiha PAT one / MFT one halten. Erkannte Werte werden **direkt eingetragen**
+  („Rückgängig“ stellt die alten wieder her). Für die nächste Messung derselben Zeile einfach wieder auflegen. Bei VDE 0701/0702 ohne
+  gewählte Zeile wird ein neues Gerät angelegt.
+  Das Wiha-Datenformat ist nicht veröffentlicht: Ist ein Datensatz unbekannt, wird nichts geraten. Dann die Werte vom Display eintippen →
+  „Eintragen und merken“ → „Alle Auslesungen kopieren“ liefert Anzeige + Rohdaten zum Entschlüsseln.
 
 ## Verknüpfen (Unterverteilungen aus einem älteren Auftrag)
 

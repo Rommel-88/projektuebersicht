@@ -266,6 +266,19 @@ tr.sel td{outline:2px solid var(--gelb);outline-offset:-2px}
 tr.gone td{opacity:.5;text-decoration:line-through}
 .nfcv td{padding:3px 10px 3px 0}.nfcv .old{color:var(--muted);font-size:12px}
 .nfcraw{max-height:240px;overflow:auto;font-size:11px;background:var(--cell);padding:8px;border-radius:6px;white-space:pre-wrap;word-break:break-all}
+.nfcbig{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:6;display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 18px;border:3px solid var(--schwarz);border-radius:12px;background:var(--gelb);color:var(--schwarz);text-align:left;cursor:pointer;box-shadow:0 0 0 2px var(--gelb),0 4px 14px rgb(0 0 0 / .35)}
+.nfcbig svg{flex:none}.nfcbig span{min-width:0}.nfcbig b{display:block;font-family:var(--f-head);font-size:21px;font-weight:900;line-height:1.15}
+.nfcbig small{display:block;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nfcbig:active{background:var(--gelb-hell)}
+.nfcziel{margin:0;font-size:15px}
+.nfcwait{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:26px 16px;border:2px solid var(--gelb);border-radius:12px}.nfcwait b{font-size:19px}
+.nfcwait i{width:54px;height:54px;border-radius:50%;background:var(--gelb);animation:nfcp 1.4s ease-in-out infinite}@keyframes nfcp{50%{transform:scale(.72);opacity:.55}}
+@media (prefers-reduced-motion:reduce){.nfcwait i{animation:none}}
+.nfcok{padding:12px 14px;border-radius:10px;border:2px solid #2e9e4f}.nfcok>b{font-size:18px;color:#2e9e4f}.nfcok .nfcv{font-size:16px;margin:6px 0 10px}
+.nfclearn{display:flex;flex-direction:column;gap:8px}.nfcgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.nfcgrid .fld,.nfcgrid input{min-width:0;width:100%}.nfcgrid input{font-size:17px;padding:10px}.nfcgrid .fld span{text-transform:none;font-size:13px}
+.pruefinfo~.twrap td::before,.pruefinfo~.twrap th{text-transform:none!important}/* mA/MΩ nicht in Großbuchstaben */
+@media (max-width:760px){tr.sel td{outline:none}tr.sel{outline:3px solid var(--gelb);outline-offset:1px}#main tr[data-row]{scroll-margin-top:96px}}
+#modal .panel>*{min-width:0;max-width:100%}
 .qrbox video{width:100%;max-height:300px;background:#000;border-radius:8px}
 .banner.err{border-color:var(--warn);color:var(--warn)}
 .linkp{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;padding:10px 12px;margin-top:8px;border:1px solid var(--line);border-left:4px solid var(--gelb);border-radius:8px;background:var(--panel)}
@@ -1196,10 +1209,12 @@ function openPruefMenu(btn,id){const p=proj(),t=tplById(id);if(!p||!t)return;
     {label:'Spalten anpassen …',run:()=>openTplEditor(id)},'-',
     {label:'Aus diesem Auftrag entfernen',danger:true,confirm:'Prüfung ausblenden? Eingetragene Werte bleiben gespeichert.',run:()=>{p.pruef=(p.pruef||[]).filter(x=>x!==id);saveProject();S.page=t.parent;remember();renderMain()}}])}
 const nfcOk=()=>'NDEFReader' in window;
-function pruefTools(t){return `${t.slp?`<button class="btn sm" data-act="slp" title="Stromkreise aus stromlaufplan.de per QR-Code übernehmen – erneuter Import ändert nur, was sich geändert hat">QR stromlaufplan.de</button>`:''}
-  <button class="btn sm" data-act="nfc" title="${nfcOk()?'Messwert vom Wiha MFT one per NFC in die markierte Zeile übernehmen':'NFC geht nur in Chrome auf Android'}"${nfcOk()?'':' disabled'}>NFC-Messwert</button>`}
-function pruefInfo(t,sh){const r=S.selRow&&sh.rows.find(x=>x.id===S.selRow);const s=sh.slp;
-  return `<div class="pruefinfo">${nfcOk()?`<span>NFC: ${r?`Ziel ist Zeile <b>${esc([r.c.uv,r.c.sk,r.c.bez].filter(Boolean).join(' · ')||'(leer)')}</b>`:'erst eine Zeile antippen, dann „NFC-Messwert“'}</span>`:'<span>NFC-Messwerte: nur mit Chrome auf dem Android-Handy</span>'}
+function pruefTools(t){return `${t.slp?`<button class="btn sm" data-act="slp" title="Stromkreise aus stromlaufplan.de per QR-Code übernehmen – erneuter Import ändert nur, was sich geändert hat">QR stromlaufplan.de</button>`:''}`}
+function nfcTarget(t,sh){const r=S.selRow&&sh.rows.find(x=>x.id===S.selRow);return r?'in: '+nfcRowName(t,r):nfcIsGer(t)?'legt eine neue Zeile an – oder erst ein Gerät antippen':'erst einen Stromkreis antippen'}
+/* großer Knopf, bleibt beim Scrollen oben stehen (nur wo NFC geht) */
+const nfcBar=(t,sh)=>nfcOk()?`<button class="nfcbig" data-act="nfc"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 9.5a5 5 0 0 1 0 5M9 7a9 9 0 0 1 0 10M13 4.500a13 13 0 0 1 0 15M17 2a18 18 0 0 1 0 20"/></svg><span><b>Messwert per NFC</b><small>${esc(nfcTarget(t,sh))}</small></span></button>`:'';
+function pruefInfo(t,sh){const s=sh.slp;
+  return `${nfcBar(t,sh)}<div class="pruefinfo">${nfcOk()?'':'<span>NFC-Messwerte: nur mit Chrome auf dem Android-Handy</span>'}
    ${s?`<span>stromlaufplan.de: ${esc(fmtD(s.at))}${s.sum?' · '+esc(s.sum):''}</span>`:''}${nfcOk()?`<button class="linkbtn" data-act="nfc" data-mode="test">NFC-Test (Rohdaten anzeigen)</button>`:''}</div>`}
 
 /* NFC: Web NFC liest NDEF-Daten. Das Format des MFT one ist nicht veröffentlicht – Werte werden über Kennungen erkannt
@@ -1221,35 +1236,81 @@ function nfcRecords(ev){const dec=(r,enc)=>{try{return new TextDecoder(enc||'utf
     const txt=r.recordType==='text'||r.recordType==='url'||/json|text|xml|csv/i.test(r.mediaType||'')?dec(r,r.encoding):dec(r);
     return {type:r.recordType,media:r.mediaType||'',id:r.id||'',text:txt,hex:[...bytes].slice(0,512).map(b=>b.toString(16).padStart(2,'0')).join(' ')}})}
 let nfcCtrl=null;
+const nfcRowName=(t,r)=>[r.c.uv,r.c.sk,r.c.bez||r.c.typ||r.c.inv].filter(Boolean).join(' · ')||'Zeile '+(getSheet(skey(t)).rows.indexOf(r)+1);
+const nfcIsGer=t=>t.cols.some(c=>c.id==='rpe');
+/* Wiha PAT one / MFT one: Binärsatz = 2 Byte Kennung, 4 Byte gepackter Zeitstempel (Tag 5 Bit, Monat 4, Jahr 7 …), danach die Messdaten.
+   Textsatz = "Seriennummer Datum Firmware". Der Aufbau der Messdaten ist nicht veröffentlicht: ist er unbekannt, wird NICHTS geraten. */
+function nfcWiha(recs){const out={};
+  for(const r of recs){const m=r.type==='text'&&String(r.text).match(/(\d{6,14})\s+(\d\d)\/(\d\d)\/(\d{4})\s+([\d.]+)/);
+    if(m){out.serial=m[1].replace(/^0+/,'');out.cal=`${m[2]}.${m[3]}.${m[4]}`;out.fw=m[5]}
+    if(r.media==='application/octet-stream'){const b=r.hex.split(' ').filter(Boolean).map(x=>parseInt(x,16));if(b.length<7)continue;
+      const lo=b[2]|b[3]<<8,d=lo&31,mo=lo>>5&15,y=2000+(lo>>9);if(d&&mo&&mo<13&&y>2020)out.date=String(d).padStart(2,'0')+'.'+String(mo).padStart(2,'0')+'.'+y;
+      out.bin=true;out.empty=b.slice(6).every(x=>!x)}}
+  return out}
+const nfcLog=()=>{try{return JSON.parse(localStorage.getItem('pu-nfc-log')||'[]')}catch(e){return[]}};
+const nfcLogSave=l=>{try{localStorage.setItem('pu-nfc-log',JSON.stringify(l.slice(0,60)))}catch(e){}};
+function nfcRead(ev){const n=S.nfc;if(!n||$('#modal').hidden||S.modalKind!=='nfc'){nfcCtrl&&nfcCtrl.abort();return}
+  const recs=nfcRecords(ev);const sig=recs.map(r=>r.hex).join('|');if(n.sig===sig&&n.state==='read')return;/* Handy liegt noch am Gerät */
+  const at=new Date().toISOString();const log=nfcLog();log.unshift({at,page:n.t.id,sn:ev.serialNumber,recs});nfcLogSave(log);
+  const w=nfcWiha(recs);
+  /* Binärdaten nie als Text deuten – sonst könnten Zufallswerte ins Protokoll geraten */
+  const vals=nfcParse(recs.filter(r=>r.media!=='application/octet-stream').map(r=>r.text).join('\n'));
+  const own=Object.fromEntries(Object.entries(vals).filter(([k])=>n.t.cols.some(c=>c.id===k)));
+  Object.assign(n,{state:'read',sig,at,sn:ev.serialNumber,recs,w,vals:own,learn:{},applied:false});
+  if(n.mode!=='test'&&Object.keys(own).length)nfcApply(own);
+  navigator.vibrate&&navigator.vibrate(n.applied?80:[60,60,60]);renderNfc()}
+/* Werte ohne Rückfrage eintragen; „Rückgängig“ stellt die vorherigen Werte wieder her */
+function nfcApply(vals){const n=S.nfc;const key=skey(n.t);const sh=getSheet(key);let r=n.rowId&&sh.rows.find(x=>x.id===n.rowId);let created=false;
+  if(!r){if(!nfcIsGer(n.t)){toast('Die Zeile gibt es nicht mehr – bitte neu auswählen.');return}
+    r={id:uid(),c:{}};sh.rows.push(r);created=true;n.rowId=S.selRow=r.id}
+  const prev={};for(const [k,v] of Object.entries(vals)){prev[k]=r.c[k];r.c[k]=v}
+  if(r.lk)r.ed=1;
+  const f=sh.fields||(sh.fields={}),ff=n.t.fields||[],fPrev={};
+  if(n.w&&n.w.serial&&ff.includes('Seriennummer')&&!String(f['Seriennummer']||'').trim()){fPrev['Seriennummer']=f['Seriennummer'];f['Seriennummer']=n.w.serial}
+  n.undo={key,rowId:r.id,prev,created,fPrev};n.applied=true;n.shown=vals;saveSheet(key)}
+function nfcUndo(){const n=S.nfc,u=n&&n.undo;if(!u)return;const sh=getSheet(u.key);const r=sh.rows.find(x=>x.id===u.rowId);
+  if(r){if(u.created){sh.rows=sh.rows.filter(x=>x!==r);n.rowId=S.selRow=null}else for(const [k,v] of Object.entries(u.prev)){if(v===undefined)delete r.c[k];else r.c[k]=v}}
+  for(const [k,v] of Object.entries(u.fPrev)){if(v===undefined)delete sh.fields[k];else sh.fields[k]=v}
+  n.undo=null;n.applied=false;n.vals={};n.shown=null;n.state='wait';saveSheet(u.key);renderNfc();toast('Rückgängig gemacht')}
 async function nfcStart(mode){if(!nfcOk()){toast('NFC geht nur in Chrome auf dem Android-Handy.');return}
   const t=tplById(S.page);const sh=getSheet(skey(t));const row=S.selRow&&sh.rows.find(x=>x.id===S.selRow);
-  if(mode!=='test'&&!row){toast('Erst die Zeile (Stromkreis/Gerät) antippen, dann „NFC-Messwert“.');return}
-  S.nfc={mode,state:'wait',t,row};openModal(renderNfc,'nfc');
+  if(mode!=='test'&&!row&&!nfcIsGer(t)){toast('Erst die Zeile (Stromkreis) antippen, dann „Messwert per NFC“.');return}
+  const n=S.nfc={mode,state:'wait',t,rowId:row?row.id:null};openModal(renderNfc,'nfc');
   try{nfcCtrl&&nfcCtrl.abort();nfcCtrl=new AbortController();const r=new NDEFReader();
-    r.onreadingerror=()=>{S.nfc.state='err';S.nfc.err='Chip erkannt, aber die Daten sind nicht im Standardformat (NDEF) lesbar.';S.modalRender&&renderNfc()};
-    r.onreading=ev=>{const recs=nfcRecords(ev);const text=recs.map(x=>x.text).join('\n');
-      try{const log=JSON.parse(localStorage.getItem('pu-nfc-log')||'[]');log.unshift({at:new Date().toISOString(),sn:ev.serialNumber,recs});localStorage.setItem('pu-nfc-log',JSON.stringify(log.slice(0,20)))}catch(e){}
-      Object.assign(S.nfc,{state:'read',sn:ev.serialNumber,recs,vals:nfcParse(text)});S.modalRender&&renderNfc()};
+    r.onreadingerror=()=>{if(S.nfc!==n)return;n.state='err';n.err='Chip erkannt, aber nicht vollständig gelesen. Handy ruhig halten und noch einmal auflegen.';renderNfc()};
+    r.onreading=nfcRead;
     await r.scan({signal:nfcCtrl.signal})}
-  catch(e){S.nfc.state='err';S.nfc.err=e.name==='NotAllowedError'?'NFC-Zugriff nicht erlaubt – in Chrome NFC für diese Seite zulassen und NFC am Handy einschalten.':(e.message||String(e));renderNfc()}}
+  catch(e){if(S.nfc!==n||e.name==='AbortError')return;n.state='err';n.err=e.name==='NotAllowedError'?'NFC-Zugriff nicht erlaubt – in Chrome NFC für diese Seite zulassen und NFC am Handy einschalten.':(e.message||String(e));renderNfc()}}
 function renderNfc(){const n=S.nfc;if(!n)return;const t=n.t;const lbl=id=>((t.cols.find(c=>c.id===id)||{}).label||id);
-  const vals=Object.entries(n.vals||{}).filter(([k])=>t.cols.some(c=>c.id===k));
-  $('#modal').innerHTML=`<div class="panel" role="dialog" aria-label="NFC"><header><h3>${n.mode==='test'?'NFC-Test':'NFC-Messwert übernehmen'}</h3><button class="btn" data-m="close">Schließen</button></header>
-   ${n.state==='wait'?`<p class="banner">Messung am MFT one durchführen, dann die Handy-Rückseite an das NFC-Symbol am Gerät halten …</p>`:''}
+  const row=n.rowId&&getSheet(skey(t)).rows.find(x=>x.id===n.rowId);const w=n.w||{};const read=n.state==='read';const test=n.mode==='test';
+  const dev=read&&(w.serial||w.date)?`<p class="hint">Gerät ${esc(w.serial||'?')}${w.fw?' · Firmware '+esc(w.fw):''}${w.date?' · Datensatz vom '+esc(w.date):''}</p>`:'';
+  const nums=t.cols.filter(c=>c.type==='zahl');
+  $('#modal').innerHTML=`<div class="panel" role="dialog" aria-label="NFC"><header><h3>${test?'NFC-Test':'Messwert per NFC'}</h3><button class="btn" data-m="close">Schließen</button></header>
+   ${test?'':`<p class="nfcziel">Ziel: <b>${row?esc(nfcRowName(t,row)):'neue Zeile'}</b></p>`}
+   ${n.state==='wait'?`<div class="nfcwait"><i></i><b>Handy ans Messgerät halten</b><span>Messung fertig machen, Ergebnis im Display stehen lassen, dann die Handy-Rückseite an das NFC-Symbol halten.</span></div>`:''}
    ${n.state==='err'?`<p class="banner err">${esc(n.err||'Fehler')}</p>`:''}
-   ${n.state==='read'?`${n.mode!=='test'?(vals.length?`<p>Erkannte Werte für <b>${esc([n.row.c.uv,n.row.c.sk,n.row.c.bez].filter(Boolean).join(' · '))}</b>:</p>
-      <table class="nfcv">${vals.map(([k,v])=>`<tr><td>${esc(lbl(k))}</td><td><b>${esc(v)}</b></td><td class="old">${n.row.c[k]?'bisher '+esc(n.row.c[k]):''}</td></tr>`).join('')}</table>
-      <button class="btn pri" data-m="nfcapply">In die Zeile übernehmen</button>`:`<p class="banner">Daten gelesen, aber keine Messwerte erkannt. Bitte den NFC-Test machen und mir die Rohdaten schicken.</p>`):''}
-     <details${n.mode==='test'?' open':''}><summary>Rohdaten (${n.recs.length} Datensatz${n.recs.length===1?'':'e'}, Chip ${esc(n.sn||'?')})</summary><pre class="nfcraw">${esc(JSON.stringify(n.recs,null,1))}</pre>
-     <button class="btn sm" data-m="nfccopy">Rohdaten kopieren</button></details>`:''}</div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||!S.nfc)return;
-  if(b.dataset.m==='nfcapply'){const n=S.nfc;const k=skey(n.t);for(const [c,v] of Object.entries(n.vals))if(n.t.cols.some(x=>x.id===c))n.row.c[c]=v;saveSheet(k);toast('Messwerte übernommen');S.nfc=null;nfcCtrl&&nfcCtrl.abort();closeModal()}
-  else if(b.dataset.m==='nfccopy'){navigator.clipboard.writeText(JSON.stringify(S.nfc.recs,null,1)).then(()=>toast('Rohdaten kopiert'),()=>toast('Kopieren nicht möglich'))}
+   ${n.applied?`<div class="nfcok"><b>✓ Eingetragen</b><table class="nfcv">${Object.entries(n.shown).map(([k,v])=>`<tr><td>${esc(lbl(k))}</td><td><b>${esc(v)}</b></td><td class="old">${n.undo&&n.undo.prev[k]?'vorher '+esc(n.undo.prev[k]):''}</td></tr>`).join('')}</table>
+     <button class="btn sm" data-m="nfcundo">Rückgängig</button></div><p class="hint">Nächste Messung für dieselbe Zeile: einfach wieder auflegen.</p>`:''}
+   ${read&&!n.applied&&!test?`<p class="banner warn">${w.bin&&w.empty?'<b>Auf dem Chip stehen keine Messwerte.</b> Das Gerät hat nur Kennung und Datum geliefert. Messung wiederholen, das Ergebnis im Display stehen lassen und noch einmal auflegen.':'<b>Daten gelesen, Messwert-Format noch nicht bekannt.</b> Es wurde nichts eingetragen.'}</p>
+     <div class="nfclearn"><b>Was zeigt das Messgerät an?</b><span class="hint">Nur Angezeigtes ausfüllen. Es kommt in die Zeile und wird mit den Rohdaten gemerkt – daraus lässt sich die automatische Übernahme ableiten.</span>
+      <div class="nfcgrid">${nums.map(c=>`<label class="fld"><span>${esc(c.label)}</span><input inputmode="decimal" data-nl="${c.id}" value="${esc(n.learn[c.id]||'')}"></label>`).join('')}</div>
+      <button class="btn pri" data-m="nfclearn">Eintragen und merken</button></div>`:''}
+   ${dev}
+   ${read?`<details${test?' open':''}><summary>Rohdaten (${n.recs.length} ${n.recs.length===1?'Datensatz':'Datensätze'})</summary><pre class="nfcraw">${esc(JSON.stringify(n.recs,null,1))}</pre></details>`:''}
+   ${nfcLog().length?`<button class="btn" data-m="nfccopy">Alle ${nfcLog().length} Auslesungen kopieren</button>`:''}</div>`}
+/* kompakt zum Verschicken: Zeit, Seite, angezeigte Werte, Rohdaten */
+const nfcLogText=()=>nfcLog().map(l=>[l.at,l.page||'',l.disp?'Anzeige: '+Object.entries(l.disp).map(([k,v])=>k+'='+v).join(' '):'Anzeige: ?',...(l.recs||[]).map(r=>r.type==='text'?'Text: '+r.text:'Hex: '+r.hex)].join('\n')).join('\n\n');
+document.addEventListener('input',e=>{const el=e.target;if(S.nfc&&S.nfc.learn&&el.dataset&&el.dataset.nl)S.nfc.learn[el.dataset.nl]=el.value});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||!S.nfc)return;const n=S.nfc;
+  if(b.dataset.m==='nfcundo')nfcUndo();
+  else if(b.dataset.m==='nfclearn'){const v=Object.fromEntries(Object.entries(n.learn).map(([k,x])=>[k,String(x).trim().replace('.',',')]).filter(([,x])=>x));
+    if(!Object.keys(v).length){toast('Bitte mindestens einen Wert eintragen.');return}
+    const log=nfcLog();const l=log.find(x=>x.at===n.at);if(l){l.disp=v;nfcLogSave(log)}nfcApply(v);renderNfc()}
+  else if(b.dataset.m==='nfccopy'){navigator.clipboard.writeText(nfcLogText()).then(()=>toast('Auslesungen kopiert'),()=>toast('Kopieren nicht möglich'))}
   else if(b.dataset.m==='close'){S.nfc=null;nfcCtrl&&nfcCtrl.abort()}});
 ['focusin','pointerdown'].forEach(ev=>document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest('#main tr[data-row]');if(!el)return;const t=tplById(S.page);if(!t||!t.onDemand)return;
   if(S.selRow!==el.dataset.row){S.selRow=el.dataset.row;document.querySelectorAll('#main tr.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
-    const pi=$('#main .pruefinfo');if(pi){const d=document.createElement('div');d.innerHTML=pruefInfo(t,getSheet(skey(t)));pi.replaceWith(d.firstElementChild)}}}));
-
+    const z=$('#main .nfcbig small');if(z)z.textContent=nfcTarget(t,getSheet(skey(t)))}}));
 /* stromlaufplan.de: QR-Code scannen (Kamera, BarcodeDetector) oder Link einfügen. Abgleich über Verteiler + BMK:
    nur geänderte Planwerte werden ausgebessert, neue Stromkreise angehängt, weggefallene markiert – Messwerte bleiben unberührt. */
 const SLP_PLAN=['uv','sk','bez','kabel','ls','rcd'];
