@@ -36,7 +36,7 @@
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 [hidden]{display:none!important}
 img{max-width:100%}
-html,body{height:100%}
+html{height:100%}body{min-height:100%}/* nicht height: sonst rutscht die Kopfleiste beim Scrollen weg */
 body{margin:0;font-size:14px;background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:14px;line-height:1.45}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
 *{box-sizing:border-box}
@@ -53,7 +53,7 @@ button{cursor:pointer}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
 .sync.busy i{background:var(--signal)} .sync.local i{background:var(--muted)} .sync.err i{background:var(--warn)}
 
-.shell{display:grid;grid-template-columns:clamp(300px,32vw,450px) minmax(0,1fr);min-height:calc(100% - 50px)}
+.shell{display:grid;grid-template-columns:clamp(300px,32vw,450px) minmax(0,1fr);min-height:calc(100vh - 62px)}
 aside{border-right:1px solid var(--line);background:var(--panel);padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 main{min-width:0;padding-block:16px 60px;padding-left:20px;padding-right:max(16px,env(safe-area-inset-right,0px))}
 .side-actions{display:flex;gap:8px}
@@ -209,7 +209,7 @@ table.grid{border-collapse:collapse;width:100%;font-size:13.5px;table-layout:fix
   .colrow .btns{grid-column:1 / -1;justify-content:flex-end}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-.gate{min-height:calc(100% - 50px);display:flex;align-items:flex-start;justify-content:center;padding-block:8vh 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.gate{min-height:calc(100vh - 62px);display:flex;align-items:flex-start;justify-content:center;padding-block:8vh 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .gate form{width:min(400px,100%);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:12px}
 .gate h1{font-family:var(--f-head);font-size:22px;margin:0}
 .gate .err{color:var(--warn);font-size:13px;min-height:1em}
@@ -266,7 +266,7 @@ tr.sel td{outline:2px solid var(--gelb);outline-offset:-2px}
 tr.gone td{opacity:.5;text-decoration:line-through}
 .nfcv td{padding:3px 10px 3px 0}.nfcv .old{color:var(--muted);font-size:12px}
 .nfcraw{max-height:240px;overflow:auto;font-size:11px;background:var(--cell);padding:8px;border-radius:6px;white-space:pre-wrap;word-break:break-all}
-.nfcbig{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:6;display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 18px;border:3px solid var(--schwarz);border-radius:12px;background:var(--gelb);color:var(--schwarz);text-align:left;cursor:pointer;box-shadow:0 0 0 2px var(--gelb),0 4px 14px rgb(0 0 0 / .35)}
+.nfcbig{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--toph,60px) + 8px);z-index:6;display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 18px;border:3px solid var(--schwarz);border-radius:12px;background:var(--gelb);color:var(--schwarz);text-align:left;cursor:pointer;box-shadow:0 0 0 2px var(--gelb),0 4px 14px rgb(0 0 0 / .35)}
 .nfcbig svg{flex:none}.nfcbig span{min-width:0}.nfcbig b{display:block;font-family:var(--f-head);font-size:21px;font-weight:900;line-height:1.15}
 .nfcbig small{display:block;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nfcbig:active{background:var(--gelb-hell)}
@@ -280,7 +280,7 @@ tr.gone td{opacity:.5;text-decoration:line-through}
 .nfcop{display:flex;gap:6px}.nfcop select{flex:none;width:52px;font-size:18px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--cell);color:var(--ink)}
 .nfcpass{display:flex;align-items:center;gap:10px;font-size:16px;padding:6px 0}.nfcpass input{width:24px;height:24px}
 .pruefinfo~.twrap td::before,.pruefinfo~.twrap th{text-transform:none!important}/* mA/MΩ nicht in Großbuchstaben */
-@media (max-width:760px){tr.sel td{outline:none}tr.sel{outline:3px solid var(--gelb);outline-offset:1px}#main tr[data-row]{scroll-margin-top:96px}}
+@media (max-width:760px){tr.sel td{outline:none}tr.sel{outline:3px solid var(--gelb);outline-offset:1px}#main tr[data-row]{scroll-margin-top:170px}}
 #modal .panel>*{min-width:0;max-width:100%}
 .qrbox video{width:100%;max-height:300px;background:#000;border-radius:8px}
 .banner.err{border-color:var(--warn);color:var(--warn)}
@@ -876,6 +876,22 @@ function queue(key,fn,delay=450){
 }
 const locked=key=>!!timers[key]||busy[key]>0;
 const pending=()=>Object.keys(timers).length+inflight;
+/* Neue Version selbst holen: Am Handy bleibt die App sonst tagelang auf dem alten Stand */
+const APP_T=Date.parse(document.lastModified)||0;let updBusy=false,updNew=0,updLast=0;
+const updFree=()=>$("#modal").hidden&&!pending()&&!S.importing&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"");
+async function updCheck(){
+  if(updBusy||!APP_T||!/^https?:/.test(location.protocol)||document.visibilityState!=="visible")return;
+  updBusy=true;try{
+    if(!updNew&&Date.now()-updLast>20000){updLast=Date.now();
+      const r=await fetch(location.pathname,{method:"HEAD",cache:"no-store",signal:AbortSignal.timeout(8000)});const m=r.ok&&Date.parse(r.headers.get("last-modified")||"");if(m&&m>APP_T+60000)updNew=m}
+    if(updNew){let done=0;try{done=+sessionStorage.getItem("pu-upd")||0}catch(x){}
+      if(done===updNew)return;/* schon einmal versucht - keine Endlosschleife */
+      if(updFree()){const r=await fetch(location.pathname,{cache:"reload",signal:AbortSignal.timeout(20000)});if(!r.ok)return;await r.text();if(!updFree())return;
+        try{sessionStorage.setItem("pu-upd",updNew)}catch(x){return}location.reload()}}
+  }catch(x){}finally{updBusy=false}}
+document.addEventListener("visibilitychange",updCheck);addEventListener("focus",updCheck);setInterval(updCheck,30000);setTimeout(updCheck,1500);
+const topH=()=>{const h=document.querySelector(".top");if(h)document.documentElement.style.setProperty("--toph",h.offsetHeight+"px")};
+topH();addEventListener("resize",topH);if(window.ResizeObserver&&document.querySelector(".top"))new ResizeObserver(topH).observe(document.querySelector(".top"));
 function updSync(){const el=$('#sync');if(!el)return;const p=pending();
   el.className='sync'+(S.mode!=='db'?' local':'')+(p?' busy':'')+(S.error&&!p?' err':'');
   el.querySelector('span').textContent=p?'Speichert …':S.mode==='local'?'Nur auf diesem Gerät':S.mode==='db'?(S.error?'Fehler beim Speichern':'Gespeichert · alle Geräte'):S.mode==='setup'?'Nicht verbunden':S.mode==='login'?'Nicht angemeldet':'Lädt …';}
@@ -1321,7 +1337,8 @@ function renderNfc(){const n=S.nfc;if(!n)return;const t=n.t;const lbl=id=>((t.co
       <button class="btn pri" data-m="nfclearn">Eintragen und merken</button></div>`:''}
    ${dev}
    ${read?`<div><b>Rohdaten</b><pre class="nfcraw">${esc(n.recs.map(nfcRecText).join('\n\n'))}</pre></div>`:''}
-   ${nfcLog().length?`<button class="btn" data-m="nfccopy">Alle ${nfcLog().length} Auslesungen kopieren</button>`:''}</div>`}
+   ${nfcLog().length?`<button class="btn" data-m="nfccopy">Alle ${nfcLog().length} Auslesungen kopieren</button>`:''}
+   <p class="hint">App-Stand: ${esc(new Date(APP_T).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))}</p></div>`}
 const nfcRecText=r=>r.type==='text'?'Text: '+JSON.stringify(r.text):`${r.media||r.type}: ${r.hex}`;
 /* kompakt zum Verschicken: Zeit, Seite, angezeigte Werte, Rohdaten */
 const nfcLogText=()=>nfcLog().map(l=>[l.at,l.page||'',l.disp?'Anzeige: '+Object.entries(l.disp).map(([k,v])=>k+'='+v).join(' '):'Anzeige: ?',...(l.recs||[]).map(nfcRecText)].join('\n')).join('\n\n');
@@ -1329,7 +1346,7 @@ document.addEventListener('input',e=>{const el=e.target;const n=S.nfc;if(!n||!n.
   if(el.dataset.nl)n.learn[el.dataset.nl]=el.value;else if(el.dataset.nlop)n.learnOp[el.dataset.nlop]=el.value;else if('nlok' in el.dataset)n.learnOk=el.checked});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||!S.nfc)return;const n=S.nfc;
   if(b.dataset.m==='nfcundo')nfcUndo();
-  else if(b.dataset.m==='nfclearn'){const v=Object.fromEntries(Object.entries(n.learn).map(([k,x])=>[k,String(x).trim().replace('.',',')]).filter(([,x])=>x).map(([k,x])=>[k,/^[<>]/.test(x)?x:(n.learnOp[k]||'')+x]));
+  else if(b.dataset.m==='nfclearn'){const v=Object.fromEntries(Object.entries(n.learn).map(([k,x])=>[k,String(x).replace(/\s+/g,'').replace('.',',')]).filter(([,x])=>x).map(([k,x])=>[k,/^[<>]/.test(x)?x:(n.learnOp[k]||'')+x]));
     if(n.learnOk)v.ok=true;
     if(!Object.keys(v).length){toast('Bitte mindestens einen Wert eintragen.');return}
     const log=nfcLog();const l=log.find(x=>x.at===n.at);if(l){l.disp=v;nfcLogSave(log)}n.offen=[];n.unklar=[];nfcApply(v);renderNfc()}
