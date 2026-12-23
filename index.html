@@ -517,6 +517,7 @@ aside{background:var(--panel)}
   .grid tr{border-radius:10px;border-left:4px solid var(--rot)}
   .brand small{display:none}
   .top .sync span,.top .user span{display:none}/* E-Mail machte die Seite breiter als das Handy */
+  .top .sync.err span{display:inline}
   .top .brand{min-width:0}.top .brand>span{overflow:hidden;text-overflow:ellipsis}
   html{overflow-x:clip}
 }
@@ -806,9 +807,9 @@ const LocalStore={mode:'local',d:null,
   async setTodo(id,o){this.d.todos[id]=clone(o);this.save()},
   async delTodo(id){delete this.d.todos[id];this.save()},
   save(){try{localStorage.setItem('projektuebersicht-db',JSON.stringify(this.d))}catch(e){}},
-  onConfig(cb){cb(clone(this.d.config),{fromCache:false});return()=>{}},
+  onConfig(cb){cb(clone(this.d.config),{fromCache:false,full:true});return()=>{}},
   onProjects(cb){cb(clone(this.d.projects),{fromCache:false});return()=>{}},
-  onSheets(pid,cb){const o={};for(const [k,v] of Object.entries(this.d.sheets))if(v.project===pid)o[k]=clone(v);cb(o,{fromCache:false});return()=>{}},
+  onSheets(pid,cb){const o={};for(const [k,v] of Object.entries(this.d.sheets))if(v.project===pid)o[k]=clone(v);cb(o,{fromCache:false,full:true});return()=>{}},
   async setConfig(o){this.d.config=clone(o);this.save()},
   async setProject(id,o){this.d.projects[id]=clone(o);this.save()},
   async delProject(id){delete this.d.projects[id];this.save()},
@@ -825,12 +826,15 @@ function SupaStore(sb){
   /* Aufgaben der ToDo-Liste: id "todos/<id>", kind 'sheet', project '_todos' (passt zur bestehenden Tabellenregel, keine Datenbankänderung nötig) */
   const TP='_todos';
   const subs={cfg:null,proj:null,sheets:null,sheetsPid:null,todo:null};let projCache={},todoCache={};
-  const loadTodos=async()=>{if(!subs.todo)return;const d=chk(await sb.from(T).select('id,data').eq('kind','sheet').eq('project',TP));todoCache={};d.forEach(r=>todoCache[r.id.slice(6)]=r.data);subs.todo&&subs.todo(clone(todoCache))};
   const chk=({data,error})=>{if(error)throw error;return data};
-  const loadCfg=async()=>{const d=chk(await sb.from(T).select('data').eq('id','config/main').maybeSingle());subs.cfg&&subs.cfg(d?d.data:null,{fromCache:false})};
-  const loadProj=async()=>{const d=chk(await sb.from(T).select('id,data').eq('kind','project'));projCache={};d.forEach(r=>projCache[r.id.slice(9)]=r.data);subs.proj&&subs.proj(clone(projCache),{fromCache:false,full:true})};
-  const loadSheets=async()=>{const pid=subs.sheetsPid;if(!pid||!subs.sheets)return;const d=chk(await sb.from(T).select('id,data').eq('kind','sheet').eq('project',pid));
-    const o={};d.forEach(r=>o[r.id.slice(7)]=r.data);if(pid===subs.sheetsPid&&subs.sheets)subs.sheets(o,{fromCache:false})};
+  /* die Datenbank liefert höchstens 1000 Zeilen je Abfrage – deshalb seitenweise */
+  const all=async mk=>{const out=[];for(let i=0;;i+=1000){const d=chk(await mk().order('id').range(i,i+999));out.push(...d);if(d.length<1000)return out}};
+  /* t0 = Beginn der Abfrage: was danach hier geändert wurde, darf die (ältere) Antwort nicht überschreiben */
+  const loadTodos=async()=>{if(!subs.todo)return;const t0=Date.now();const d=await all(()=>sb.from(T).select('id,data').eq('kind','sheet').eq('project',TP));todoCache={};d.forEach(r=>todoCache[r.id.slice(6)]=r.data);subs.todo&&subs.todo(clone(todoCache),{t0})};
+  const loadCfg=async()=>{const t0=Date.now();const d=chk(await sb.from(T).select('data').eq('id','config/main').maybeSingle());subs.cfg&&subs.cfg(d?d.data:null,{fromCache:false,full:true,t0})};
+  const loadProj=async()=>{const t0=Date.now();const d=await all(()=>sb.from(T).select('id,data').eq('kind','project'));projCache={};d.forEach(r=>projCache[r.id.slice(9)]=r.data);subs.proj&&subs.proj(clone(projCache),{fromCache:false,full:true,t0})};
+  const loadSheets=async()=>{const pid=subs.sheetsPid;if(!pid||!subs.sheets)return;const t0=Date.now();const d=await all(()=>sb.from(T).select('id,data').eq('kind','sheet').eq('project',pid));
+    const o={};d.forEach(r=>o[r.id.slice(7)]=r.data);if(pid===subs.sheetsPid&&subs.sheets)subs.sheets(o,{fromCache:false,full:true,t0})};
   const reportErr=e=>{S.error=e;S.loaded=true;updSync();toast('Verbindung zur Datenbank fehlgeschlagen: '+(e&&e.message||e))};
   sb.channel('docs-'+TAB).on('postgres_changes',{event:'*',schema:'public',table:T},p=>{
     const row=p.new&&p.new.id?p.new:null;const id=row?row.id:(p.old&&p.old.id);if(!id)return;
@@ -841,9 +845,13 @@ function SupaStore(sb){
     if(id.startsWith('sheets/')&&row&&subs.sheets&&row.project===subs.sheetsPid)subs.sheets({[id.slice(7)]:row.data},{fromCache:false});
     else if(id.startsWith('sheets/')&&!row&&subs.sheets&&subs.sheetsPid&&id.slice(7).startsWith(subs.sheetsPid+'__'))subs.sheets({},{deleted:id.slice(7+subs.sheetsPid.length+2)});
   }).subscribe();
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){loadCfg().catch(reportErr);loadProj().catch(reportErr);loadSheets().catch(reportErr);loadTodos().catch(reportErr)}});
-  const put=async(id,kind,project,data)=>chk(await sb.from(T).upsert({id,kind,project,data,client:TAB,updated_at:new Date().toISOString()}));
-  const del=async id=>chk(await sb.from(T).delete().eq('id',id));
+  const reload=()=>{loadCfg().catch(reportErr);loadProj().catch(reportErr);loadSheets().catch(reportErr);loadTodos().catch(reportErr)};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reload()});
+  addEventListener('online',()=>setTimeout(()=>{retryFailed();reload()},1500));
+  /* eigene Änderungen auch in den Zwischenspeicher – sonst holt die nächste Meldung eines anderen Geräts den alten Stand zurück */
+  const cache=(id,data)=>{const [c,k]=id.startsWith('projects/')?[projCache,id.slice(9)]:id.startsWith('todos/')?[todoCache,id.slice(6)]:[];if(!c)return;if(data===undefined)delete c[k];else c[k]=clone(data)};
+  const put=async(id,kind,project,data)=>{const r=chk(await sb.from(T).upsert({id,kind,project,data,client:TAB,updated_at:new Date().toISOString()}));cache(id,data);return r};
+  const del=async id=>{const r=chk(await sb.from(T).delete().eq('id',id));cache(id);return r};
   return{mode:'db',
     onConfig(cb){subs.cfg=cb;loadCfg().catch(reportErr);return()=>{subs.cfg=null}},
     onProjects(cb){subs.proj=cb;loadProj().catch(reportErr);return()=>{subs.proj=null}},
@@ -867,18 +875,33 @@ function SupaStore(sb){
 const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
 
 /* Schreib-Warteschlange: pro Dokument entprellt, eins nach dem anderen */
-const timers={},chains={},busy={};let inflight=0;
+/* Schlägt ein Speichern fehl (kein Netz), bleibt es in "failed" und wird wiederholt; solange ist das Dokument gesperrt,
+   damit der alte Stand aus der Datenbank die Eingaben nicht überschreibt. */
+const timers={},chains={},busy={},jobs={},failed={},touched={};let inflight=0;
 function queue(key,fn,delay=450){
-  clearTimeout(timers[key]);
-  timers[key]=setTimeout(()=>{delete timers[key];inflight++;busy[key]=(busy[key]||0)+1;updSync();
-    chains[key]=(chains[key]||Promise.resolve()).then(fn).catch(e=>{S.error=e;toast('Speichern fehlgeschlagen: '+(e&&(e.message||e.code)||e))}).finally(()=>{inflight--;busy[key]--;updSync()})},delay);
+  touched[key]=Date.now();clearTimeout(timers[key]);delete failed[key];jobs[key]=fn;
+  timers[key]=setTimeout(()=>runJob(key),delay);
   updSync();
 }
-const locked=key=>!!timers[key]||busy[key]>0;
-const pending=()=>Object.keys(timers).length+inflight;
+function runJob(key){const fn=jobs[key];clearTimeout(timers[key]);delete timers[key];const again=!!failed[key];delete failed[key];if(!fn)return;
+  inflight++;busy[key]=(busy[key]||0)+1;updSync();
+  chains[key]=(chains[key]||Promise.resolve()).then(fn).then(()=>{touched[key]=Date.now();if(!Object.keys(failed).length)S.error=null},
+    e=>{S.error=e;if(!timers[key]&&busy[key]===1&&jobs[key]===fn)failed[key]=fn;if(!again)toast('Noch nicht gespeichert – wird automatisch wiederholt. App bitte offen lassen. ('+(e&&(e.message||e.code)||e)+')')})
+    .finally(()=>{inflight--;busy[key]--;updSync()})}
+function dropJob(key){clearTimeout(timers[key]);delete timers[key];delete failed[key];delete jobs[key];updSync()}
+function retryFailed(){Object.keys(failed).forEach(runJob)}
+setInterval(()=>{if(navigator.onLine!==false)retryFailed()},15000);
+/* App wird verlassen: Wartendes sofort speichern */
+const flushJobs=()=>Object.keys(timers).forEach(runJob);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushJobs()});addEventListener('pagehide',flushJobs);
+addEventListener('beforeunload',e=>{if(Object.keys(failed).length){e.preventDefault();e.returnValue=''}});
+const locked=key=>!!timers[key]||busy[key]>0||!!failed[key];
+const newer=(key,m)=>locked(key)||!!(m&&m.t0&&touched[key]>m.t0);
+const pending=()=>Object.keys(timers).length+inflight+Object.keys(failed).length;
 /* Neue Version selbst holen: Am Handy bleibt die App sonst tagelang auf dem alten Stand */
-const APP_T=Date.parse(document.lastModified)||0;let updBusy=false,updNew=0,updLast=0;
-const updFree=()=>$("#modal").hidden&&!pending()&&!S.importing&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"");
+const APP_T=Date.parse(document.lastModified)||0;let updBusy=false,updNew=0,updLast=0,lastUse=0;
+["pointerdown","keydown","scroll"].forEach(n=>addEventListener(n,()=>{lastUse=Date.now()},{capture:true,passive:true}));
+const updFree=()=>$("#modal").hidden&&!$("#menu")&&Date.now()-lastUse>60000&&!pending()&&!S.importing&&!S.fsWork&&!Object.keys(S.up||{}).length&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"");
 async function updCheck(){
   if(updBusy||!APP_T||!/^https?:/.test(location.protocol)||document.visibilityState!=="visible")return;
   updBusy=true;try{
@@ -892,12 +915,13 @@ async function updCheck(){
 document.addEventListener("visibilitychange",updCheck);addEventListener("focus",updCheck);setInterval(updCheck,30000);setTimeout(updCheck,1500);
 const topH=()=>{const h=document.querySelector(".top");if(h)document.documentElement.style.setProperty("--toph",h.offsetHeight+"px")};
 topH();addEventListener("resize",topH);if(window.ResizeObserver&&document.querySelector(".top"))new ResizeObserver(topH).observe(document.querySelector(".top"));
-function updSync(){const el=$('#sync');if(!el)return;const p=pending();
-  el.className='sync'+(S.mode!=='db'?' local':'')+(p?' busy':'')+(S.error&&!p?' err':'');
-  el.querySelector('span').textContent=p?'Speichert …':S.mode==='local'?'Nur auf diesem Gerät':S.mode==='db'?(S.error?'Fehler beim Speichern':'Gespeichert · alle Geräte'):S.mode==='setup'?'Nicht verbunden':S.mode==='login'?'Nicht angemeldet':'Lädt …';}
-function saveCfg(){queue('cfg',()=>B.setConfig(clone(cfg())))}
+function updSync(){const el=$('#sync');if(!el)return;const p=pending(),nf=Object.keys(failed).length;
+  el.className='sync'+(S.mode!=='db'?' local':'')+(nf?' err':p?' busy':S.error?' err':'');
+  el.querySelector('span').textContent=nf?'Nicht gespeichert!':p?'Speichert …':S.backup?'Sicherung – nur ansehen':S.mode==='local'?'Nur auf diesem Gerät':S.mode==='db'?(S.error?'Verbindungsfehler':'Gespeichert · alle Geräte'):S.mode==='setup'?'Nicht verbunden':S.mode==='login'?'Nicht angemeldet':'Lädt …';}
+function saveCfg(){if(B.mode==='db'&&!S.cfgReady){toast('Die Vorlage ist noch nicht geladen – Änderung nicht übernommen.');return}queue('cfg',()=>B.setConfig(clone(cfg())))}
 function saveProject(id=S.pid){queue('p:'+id,()=>{const d=clone(S.projects[id]);if(!d)return;return B.setProject(id,d)})}
-function saveSheet(pg){const pid=S.pid,sid=sheetId(pid,pg);const ref=S.sheets[pg];
+const sheetRef={};/* zuletzt gespeicherte Blätter – falls man den Auftrag wechselt, bevor gespeichert ist */
+function saveSheet(pg){const pid=S.pid,sid=sheetId(pid,pg);const ref=S.sheets[pg];sheetRef[sid]=ref;
   queue('s:'+sid,()=>B.setSheet(sid,clone(ref)))}
 function getSheet(pg){return S.sheets[pg]||(S.sheets[pg]={project:S.pid,page:pg,rows:[],notes:'',fields:{},checks:{}})}
 /* Unterseiten (z. B. mehrere Unterverteilungen): Hauptblatt "uv1" führt die Liste "subs", jede weitere liegt unter "uv1~<id>" */
@@ -905,7 +929,7 @@ function subsOf(t){if(!t.multi)return[{id:'',key:t.id}];const m=S.sheets[t.id];r
 function skey(t){const s=t.multi&&S.sub[t.id];return s&&((S.sheets[t.id]||{}).subs||[]).includes(s)?t.id+'~'+s:t.id}
 function subLabel(t,key,i){const sh=S.sheets[key];const f0=(t.fields||[])[0];return (sh&&f0&&sh.fields&&String(sh.fields[f0]||'').trim())||(sh&&sh.name)||(t.subPrefix||t.name)+(i+1)}
 function saveTodo(id){queue('t:'+id,()=>{const d=clone(S.todos[id]);if(!d)return;return B.setTodo(id,d)},300)}
-function removeTodo(id){delete S.todos[id];clearTimeout(timers['t:'+id]);delete timers['t:'+id];queue('t:'+id,()=>B.delTodo(id),0)}
+function removeTodo(id){delete S.todos[id];queue('t:'+id,()=>B.delTodo(id),0)}
 const buckets=()=>{const c=cfg();return c.buckets&&c.buckets.length?c.buckets:DEFAULT_BUCKETS};
 const openTodoCount=pid=>Object.values(S.todos).filter(t=>!t.done&&(!pid||t.pid===pid)).length;
 
@@ -953,10 +977,18 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-gate
   if(a==='conn'){try{localStorage.removeItem('pu-conn')}catch(x){}showSetup()}
   if(a==='reset'){const m=$('#li-mail').value.trim();if(!m){$('#li-err').textContent='Bitte zuerst die E-Mail eintragen.';return}
     const {error}=await SB.auth.resetPasswordForEmail(m,{redirectTo:location.origin+location.pathname});$('#li-err').textContent=error?error.message:'Link zum Zurücksetzen wurde an '+m+' geschickt.'}
-  if(a==='logout'){await SB.auth.signOut();location.reload()}
+  if(a==='logout'){if(pending()&&!confirm('Es ist noch nicht alles gespeichert. Trotzdem abmelden? Ungespeicherte Eingaben gehen verloren.'))return;
+    /* nur dieses Gerät abmelden, nicht Handy und Datensicherung */
+    await SB.auth.signOut({scope:'local'});location.reload()}
 });
 async function boot(){
   const conf=getConf();
+  /* Datensicherung ansehen (ohne Internet): Daten aus der Sicherung, nichts wird zurückgeschrieben */
+  if(new URLSearchParams(location.search).has('sicherung')){try{const r=await fetch('../Daten/daten.json',{cache:'no-store'});if(!r.ok)throw new Error('daten.json fehlt');
+      const d={config:null,projects:{},sheets:{},todos:{},hartl:null};
+      for(const x of await r.json()){if(x.id==='config/main')d.config=x.data;else if(x.id==='config/hartl')d.hartl=x.data;else if(x.id.startsWith('projects/'))d.projects[x.id.slice(9)]=x.data;else if(x.id.startsWith('todos/'))d.todos[x.id.slice(6)]=x.data;else if(x.id.startsWith('sheets/'))d.sheets[x.id.slice(7)]=x.data}
+      LocalStore.d=d;LocalStore.save=()=>{};B=LocalStore;S.mode='local';S.backup=true;start(true)}
+    catch(e){showGate(`<div><h1>Sicherung kann nicht geöffnet werden</h1><p>${esc(e.message||e)}</p></div>`)}return}
   if(new URLSearchParams(location.search).has('lokal')){LocalStore.load();B=LocalStore;S.mode='local';start(true);return}
   if(!conf){if(location.protocol==='file:'||new URLSearchParams(location.search).has('lokal')){LocalStore.load();B=LocalStore;S.mode='local';start(true)}else showSetup();return}
   try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js')}catch(e){showSetup(e.message);return}
@@ -980,14 +1012,14 @@ async function start(local){
   B.getHartl().then(h=>{if(h&&h.items&&(!S.hartl||h.ts>S.hartl.ts)){S.hartl=h;hartlMap=null;if(S.page==='material')renderMain()}})
     .catch(()=>{}).finally(()=>window.postMessage({hartlPUreq:1},location.origin));
   fsInit();
-  B.onConfig(c=>{if(locked('cfg'))return;const m=c&&c.pages?migrateCfg(c):null;if(m&&S.cfg&&canon(m)===canon(S.cfg))return;S.cfg=m;renderSoft();if(S.view==='todo')renderSide()});
-  B.onTodos(o=>{let ch=false;
-    for(const id of Object.keys(o)){if(locked('t:'+id))continue;if(canon(o[id])===canon(S.todos[id]))continue;S.todos[id]=o[id];ch=true}
-    for(const id of Object.keys(S.todos)){if(!(id in o)&&!locked('t:'+id)){delete S.todos[id];ch=true}}
+  B.onConfig((c,mt)=>{S.cfgReady=true;if(newer('cfg',mt))return;const m=c&&c.pages?migrateCfg(c):null;if(m&&S.cfg&&canon(m)===canon(S.cfg))return;S.cfg=m;renderSoft();if(S.view==='todo')renderSide()});
+  B.onTodos((o,m)=>{let ch=false;
+    for(const id of Object.keys(o)){if(newer('t:'+id,m))continue;if(canon(o[id])===canon(S.todos[id]))continue;S.todos[id]=o[id];ch=true}
+    for(const id of Object.keys(S.todos)){if(!(id in o)&&!newer('t:'+id,m)){delete S.todos[id];ch=true}}
     if(ch){renderSide();if(S.view==='todo'||S.pid)renderMain()}});
   B.onProjects((o,m)=>{let ch=false;
-    for(const id of Object.keys(o)){if(locked('p:'+id))continue;if(canon(o[id])===canon(S.projects[id]))continue;S.projects[id]=o[id];ch=true}
-    for(const id of Object.keys(S.projects)){if(!(id in o)&&!locked('p:'+id)&&!S.importing){delete S.projects[id];ch=true}}
+    for(const id of Object.keys(o)){if(newer('p:'+id,m))continue;if(canon(o[id])===canon(S.projects[id]))continue;S.projects[id]=o[id];ch=true}
+    for(const id of Object.keys(S.projects)){if(!(id in o)&&!newer('p:'+id,m)&&!S.importing){delete S.projects[id];ch=true}}
     clearTimeout(t);S.loaded=true;S.netWarn=false;
     if(S.pid&&!S.projects[S.pid]){S.pid=null;if(S.view==='proj')S.view='list'}
     if(ch||!S.renderedOnce)render();else renderSide();});
@@ -997,11 +1029,14 @@ async function start(local){
 }
 function subscribeSheets(){
   if(unsubSheets){unsubSheets();unsubSheets=null}
-  S.sheets={};if(!S.pid)return;const pid=S.pid;
+  S.sheets={};S.sheetsReady=false;if(!S.pid)return;const pid=S.pid;
   unsubSheets=B.onSheets(pid,(o,m)=>{if(pid!==S.pid)return;let ch=false;
     if(m&&m.deleted&&S.sheets[m.deleted]&&!locked('s:'+sheetId(pid,m.deleted))){delete S.sheets[m.deleted];ch=true}
-    for(const [sid,doc] of Object.entries(o)){if(locked('s:'+sid))continue;const pg=doc.page;
+    /* noch nicht gespeicherte Blätter dieses Auftrags aus dem Speicher nehmen */
+    for(const [sid,ref] of Object.entries(sheetRef)){const pg=sid.slice(pid.length+2);if(sid.startsWith(pid+'__')&&ref&&newer('s:'+sid,m)&&!S.sheets[pg]){S.sheets[pg]=ref;ch=true}}
+    for(const [sid,doc] of Object.entries(o)){const pg=sid.slice(pid.length+2);if(newer('s:'+sid,m)&&(locked('s:'+sid)||S.sheets[pg]))continue;
       if(canon(doc)===canon(S.sheets[pg]))continue;S.sheets[pg]=doc;ch=true}
+    if(m&&m.full&&!S.sheetsReady){S.sheetsReady=true;ch=true}
     if(ch)renderMain()});
 }
 function navState(){return {pu:1,pid:S.view==='list'?null:S.pid,page:S.page,view:S.view,todoPid:S.todoPid}}
@@ -1035,7 +1070,7 @@ function navBack(){const cur=history.state;
   S.view='list';remember();render()}
 /* Zurück-Taste (Browser/Handy) */
 window.addEventListener('popstate',e=>{const v=e.state;if(!v||!v.pu)return;
-  closeMenu();if(!$('#modal').hidden){$('#modal').hidden=true;$('#modal').innerHTML='';S.modalRender=null}
+  closeMenu();if(!$('#modal').hidden)closeModal();/* beendet auch Kamera und NFC */
   const oldPid=S.pid;navRestoring=true;
   try{S.view=v.view==='todo'?'todo':v.view==='proj'&&v.pid&&S.projects[v.pid]?'proj':'list';
     S.todoPid=v.todoPid||'';if(v.pid&&S.projects[v.pid])S.pid=v.pid;if(S.view==='proj')S.page=v.page||null;
@@ -1089,7 +1124,7 @@ function renderMain(){
   const tpl=fp?null:tplById(S.page);const top=tpl?rootOf(tpl).id:'';
   m.innerHTML=`${headHtml(p)}
    <nav class="tabs" aria-label="Seiten">${pages.filter(pg=>!isChild(pg)).map(pg=>`<div class="tabw${pg.id===top?' on':''}"><button class="tab" data-act="tab" data-id="${pg.id}">${esc(pg.name)}</button><button class="tabdots" data-act="tabmenu" data-id="${pg.id}" title="Seitenmenü" aria-label="Menü für ${esc(pg.name)}" aria-haspopup="menu">⋯</button></div>`).join('')}<button class="tab add" data-act="addpage" title="Neue Seite für alle Aufträge">+ Seite</button></nav>
-   <section class="page">${fp?filesHtml(S.page):tpl?pageHtml(tpl):'<div class="empty">Keine Seiten vorhanden. Lege mit „+ Seite“ die erste an.</div>'}</section>`;
+   <section class="page">${!fp&&!S.sheetsReady?'<div class="empty">Auftrag wird geladen …</div>':fp?filesHtml(S.page):tpl?pageHtml(tpl):'<div class="empty">Keine Seiten vorhanden. Lege mit „+ Seite“ die erste an.</div>'}</section>`;
   restoreFocus(f);growAll();if(fp){hydrateFiles();if(fsReady()&&!scanOf(S.pid))fsScan(S.pid)}
   const on=m.querySelector('.tabw.on');if(on&&!f){const tb=on.parentElement;tb.scrollLeft=Math.max(0,on.offsetLeft-tb.clientWidth/2+on.offsetWidth/2)}
 }
@@ -1252,7 +1287,7 @@ function nfcParse(text){const out={};const lines=[];
     const key=NFC_KEYS.find(([,re])=>re.test(m[1]));if(!key||out[key[0]]!=null)continue;
     let v=parseFloat(m[2].replace(/[<>\s]/g,'').replace(',','.'));let u=(m[3]||key[2]).replace(/ohm/i,'Ω');
     if(UNIT_F[u]!=null&&UNIT_F[key[2]]!=null)v=v*UNIT_F[u]/UNIT_F[key[2]];
-    out[key[0]]=(m[2].trim().startsWith('>')?'>':'')+String(+v.toFixed(3)).replace('.',',')}
+    out[key[0]]=((m[2].trim().match(/^[<>]/)||[''])[0])+String(+v.toFixed(3)).replace('.',',')}
   return out}
 function nfcRecords(ev){const dec=(r,enc)=>{try{return new TextDecoder(enc||'utf-8').decode(r.data)}catch(e){return ''}};
   return [...(ev.message&&ev.message.records||[])].map(r=>{const bytes=r.data?new Uint8Array(r.data.buffer,r.data.byteOffset,r.data.byteLength):new Uint8Array();
@@ -1267,9 +1302,25 @@ function nfcWiha(recs){const out={};
   for(const r of recs){const m=r.type==='text'&&String(r.text).match(/(\d{6,14})[\s,;]+(\d\d)\/(\d\d)\/(\d{4})[\s,;]+([\d.]+)/);
     if(m){out.serial=m[1].replace(/^0+/,'');out.cal=`${m[2]}.${m[3]}.${m[4]}`;out.fw=m[5]}
     if(r.media==='application/octet-stream'){const b=r.hex.split(' ').filter(Boolean).map(x=>parseInt(x,16));if(b.length<7)continue;
-      const lo=b[2]|b[3]<<8,d=lo&31,mo=lo>>5&15,y=2000+(lo>>9);if(d&&mo&&mo<13&&y>2020)out.date=String(d).padStart(2,'0')+'.'+String(mo).padStart(2,'0')+'.'+y;
-      out.bin=true;out.empty=b.slice(4).every(x=>!x);if(b.length===20&&b[0]===0&&out.date)out.pat=nfcPat(b)}}
+      const lo=b[2]|b[3]<<8,d=lo&31,mo=lo>>5&15,y=2000+(lo>>9);if(b.length===20&&d&&mo&&mo<13&&y>2020)out.date=String(d).padStart(2,'0')+'.'+String(mo).padStart(2,'0')+'.'+y;
+      out.bin=true;out.empty=b.slice(4).every(x=>!x);if(b.length===20&&b[0]===0&&out.date)out.pat=nfcPat(b);
+      if(b.length===128&&b[0]===0){out.mft=nfcMft(b);if(b[3]>0&&b[3]<13&&b[4]>0&&b[4]<32&&b[6]<60&&b[7]<24){const z=x=>String(x).padStart(2,"0");out.date=`${z(b[4])}.${z(b[3])}., ${z(b[7])}:${z(b[6])} Uhr`}}}}
   return out}
+/* MFT one, Auto-Sequenz, 128 Byte: 3 = Monat, 4 = Tag, 6 = Minute, 7 = Stunde; ab Byte 28 Dreiergruppen
+   Zahl (16 Bit, little endian) + Code (Nachkommastellen; 0x0f/0x40/0x80 = kein sicherer Messwert). Spannungen immer in 0,1 V mit Code 0.
+   Belegt durch Auslesung mit Display-Foto (23.12.2026): U 221 V, Zi 0,39, Ik 590, Zs 18,49, Ik 12,43, t 32,0, I 33,0, Ub 2,1.
+   Riso (Anzeige <0,01) ist in den Daten nicht auffindbar. Gegenprobe Ik = 230 V / Z: passt kein Paar, wird NICHTS eingetragen. */
+function nfcMft(b){const g=i=>({v:b[i]|b[i+1]<<8,c:b[i+2]}),ok=x=>x.c<=2&&x.v>0&&x.v<32767,num=x=>x.v/10**x.c,de=x=>num(x).toFixed(x.c).replace(".",",");
+  const pair=(z,k)=>ok(z)&&ok(k)&&Math.abs(num(z)*num(k)-230)<=3+num(k)*.6/10**z.c+num(z)*1.1/10**k.c;
+  const u=g(28),zi=g(37),iki=g(67),zs=g(40),iks=g(70),ub=g(73),tr=g(76),ir=g(91);const pi=pair(zi,iki),ps=pair(zs,iks);if(!pi&&!ps)return null;
+  const o={vals:{},bem:[]};
+  if(ps){o.vals.zs=de(zs);o.vals.ik=de(iks)}
+  if(ok(ir)&&ir.c===1)o.vals.ircd=de(ir);
+  if(ok(tr)&&tr.c===1)o.vals.trcd=de(tr);
+  if(ub.c===0&&ub.v<1000&&(ub.v||o.vals.trcd))o.vals.ub=(ub.v/10).toFixed(1).replace(".",",");
+  if(u.c===0&&u.v>0&&u.v<6000)o.bem.push(`U ${Math.floor(u.v/10)} V`);
+  if(pi)o.bem.push(`Zi ${de(zi)} Ω`,`Ik(Zi) ${de(iki)} A`);
+  return o}
 /* PAT one, 20 Byte: 0-1 Prüfart, 2-3 Datum, ab Byte 4 acht Messwerte zu je 16 Bit (little endian):
    Bit 0-10 Zahl (0-1999, zwei Nachkommastellen) · Bit 11-13 Bereich (0 normal, 1 "<", 2 ">") · Bit 14 bestanden · Bit 15 Wert vorhanden.
    Belegt durch echte Auslesungen mit Display-Foto (22.12.2026): Platz 10 = IEA, 12 = RISO. Platz 4 = RPE ist erschlossen.
@@ -1290,7 +1341,9 @@ function nfcRead(ev){const n=S.nfc;if(!n||$('#modal').hidden||S.modalKind!=='nfc
   /* Binärdaten nie als Text deuten – sonst könnten Zufallswerte ins Protokoll geraten */
   const vals=nfcParse(recs.filter(r=>r.media!=='application/octet-stream').map(r=>r.text).join('\n'));
   const pat=nfcIsGer(n.t)&&w.pat;if(pat)Object.assign(vals,pat.vals);n.offen=pat?pat.offen:[];n.unklar=pat?pat.unklar:[];
+  const mft=n.t.cols.some(c=>c.id==='zs')&&w.mft;if(mft)Object.assign(vals,mft.vals);
   const own=Object.fromEntries(Object.entries(vals).filter(([k])=>n.t.cols.some(c=>c.id===k)));
+  n.fehlt=mft?['zs','ik','ircd','trcd','ub','riso'].filter(k=>!(k in own)&&n.t.cols.some(c=>c.id===k)):[];n.bem=mft&&n.t.cols.some(c=>c.id==='bem')?mft.bem.join(', '):'';
   Object.assign(n,{state:'read',sig,at,sn:ev.serialNumber,recs,w,vals:own,learn:{},learnOp:{},learnOk:false,applied:false});
   if(n.mode!=='test'&&Object.keys(own).length)nfcApply(own,pat&&pat.fail);
   navigator.vibrate&&navigator.vibrate(n.applied?80:[60,60,60]);renderNfc()}
@@ -1300,6 +1353,8 @@ function nfcApply(vals,fail){const n=S.nfc;const key=skey(n.t);const sh=getSheet
     r={id:uid(),c:{}};sh.rows.push(r);created=true;n.rowId=S.selRow=r.id}
   /* PASS/FAIL je Messwert merken: i.O. nur, solange kein übernommener Wert durchgefallen ist */
   const nfPrev=r.nf&&{...r.nf};if(!fail&&vals.ok===true)delete r.nf;/* von Hand bestätigt */if(fail&&n.t.cols.some(c=>c.id==="ok")){const nf={...(r.nf||{})};for(const k in fail)if(fail[k])nf[k]=1;else delete nf[k];r.nf=nf;vals={...vals,ok:!Object.keys(nf).length&&!n.offen.length}}
+  /* U, Zi und Ik(Zi) haben keine eigene Spalte: in die Bemerkung, bei neuer Messung ersetzt, eigener Text bleibt */
+  if(n.bem&&!('bem' in vals)){const rest=String(r.c.bem||'').split('; ').filter(x=>x&&!/^NFC: /.test(x));vals={...vals,bem:[...rest,'NFC: '+n.bem].join('; ')}}
   const prev={};for(const [k,v] of Object.entries(vals)){prev[k]=r.c[k];r.c[k]=v}
   if(r.lk)r.ed=1;
   const f=sh.fields||(sh.fields={}),ff=n.t.fields||[],fPrev={};
@@ -1330,10 +1385,10 @@ function renderNfc(){const n=S.nfc;if(!n)return;const t=n.t;const lbl=id=>((t.co
    ${n.applied?`<div class="nfcok"><b>✓ Eingetragen</b><table class="nfcv">${Object.entries(n.shown).map(([k,v])=>`<tr><td>${esc(lbl(k))}</td><td><b${v===false?' class="nfcbad"':''}>${v===true?'✓':v===false?'nein – Wert mit FAIL oder ungeklärt':esc(v)}</b></td><td class="old">${n.undo&&n.undo.prev[k]&&typeof v!=='boolean'?'vorher '+esc(n.undo.prev[k]):''}</td></tr>`).join('')}</table>
      <button class="btn sm" data-m="nfcundo">Rückgängig</button></div><p class="hint">Nächste Messung für dieselbe Zeile: einfach wieder auflegen.</p>`:''}
    ${n.applied&&n.unklar&&n.unklar.length?`<p class="banner warn"><b>Bitte mit dem Display vergleichen:</b> ${n.unklar.map(k=>esc(lbl(k))).join(', ')} ist im Datenformat noch nicht durch eine bekannte Messung bestätigt.</p>`:''}
-   ${read&&!test&&(!n.applied||n.offen.length)?`<p class="banner warn">${n.offen.length?`<b>Noch nicht zugeordnet: ${esc(n.offen.join(' · '))}</b> – bitte selbst eintragen, welche Größe das ist.`:w.bin&&w.empty?'<b>Auf dem Chip stehen keine Messwerte.</b> Das Gerät hat nur Kennung und Datum geliefert. Messung wiederholen, das Ergebnis im Display stehen lassen und noch einmal auflegen.':'<b>Daten gelesen, Messwert-Format noch nicht bekannt.</b> Es wurde nichts eingetragen.'}</p>
+   ${read&&!test&&(!n.applied||n.offen.length||n.fehlt.length)?`<p class="banner warn">${n.applied&&n.fehlt.length?`<b>Nicht automatisch übernommen: ${esc(n.fehlt.map(lbl).join(', '))}.</b> Falls am Display angezeigt, bitte hier eintippen.`:n.offen.length?`<b>Noch nicht zugeordnet: ${esc(n.offen.join(' · '))}</b> – bitte selbst eintragen, welche Größe das ist.`:w.bin&&w.empty?'<b>Auf dem Chip stehen keine Messwerte.</b> Das Gerät hat nur Kennung und Datum geliefert. Messung wiederholen, das Ergebnis im Display stehen lassen und noch einmal auflegen.':'<b>Daten gelesen, Messwert-Format noch nicht bekannt.</b> Es wurde nichts eingetragen.'}</p>
      <div class="nfclearn"><b>Was zeigt das Messgerät an?</b><span class="hint">Nur Angezeigtes ausfüllen. Es kommt in die Zeile und wird mit den Rohdaten gemerkt – daraus lässt sich die automatische Übernahme ableiten.</span>
-      <div class="nfcgrid">${nums.map(c=>`<label class="fld"><span>${esc(c.label)}</span><span class="nfcop"><select data-nlop="${c.id}" aria-label="Zeichen vor ${esc(c.label)}">${['','>','<'].map(o=>`<option value="${o.replace('<','&lt;')}"${(n.learnOp[c.id]||'')===o?' selected':''}>${o?esc(o):'='}</option>`).join('')}</select><input inputmode="decimal" data-nl="${c.id}" value="${esc(n.learn[c.id]||'')}"></span></label>`).join('')}</div>
-      ${t.cols.some(c=>c.id==='ok')?`<label class="nfcpass"><input type="checkbox" data-nlok${n.learnOk?' checked':''}> Gerät zeigt PASS → i.O.</label>`:''}
+      <div class="nfcgrid">${nums.filter(c=>!(n.applied&&n.fehlt.length)||n.fehlt.includes(c.id)).map(c=>`<label class="fld"><span>${esc(c.label)}</span><span class="nfcop"><select data-nlop="${c.id}" aria-label="Zeichen vor ${esc(c.label)}">${['','>','<'].map(o=>`<option value="${o.replace('<','&lt;')}"${(n.learnOp[c.id]||'')===o?' selected':''}>${o?esc(o):'='}</option>`).join('')}</select><input inputmode="decimal" data-nl="${c.id}" value="${esc(n.learn[c.id]||'')}"></span></label>`).join('')}</div>
+      ${t.cols.some(c=>c.id==='ok')&&!w.mft?`<label class="nfcpass"><input type="checkbox" data-nlok${n.learnOk?' checked':''}> Gerät zeigt PASS → i.O.</label>`:''}
       <button class="btn pri" data-m="nfclearn">Eintragen und merken</button></div>`:''}
    ${dev}
    ${read?`<div><b>Rohdaten</b><pre class="nfcraw">${esc(n.recs.map(nfcRecText).join('\n\n'))}</pre></div>`:''}
@@ -1349,7 +1404,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b
   else if(b.dataset.m==='nfclearn'){const v=Object.fromEntries(Object.entries(n.learn).map(([k,x])=>[k,String(x).replace(/\s+/g,'').replace('.',',')]).filter(([,x])=>x).map(([k,x])=>[k,/^[<>]/.test(x)?x:(n.learnOp[k]||'')+x]));
     if(n.learnOk)v.ok=true;
     if(!Object.keys(v).length){toast('Bitte mindestens einen Wert eintragen.');return}
-    const log=nfcLog();const l=log.find(x=>x.at===n.at);if(l){l.disp=v;nfcLogSave(log)}n.offen=[];n.unklar=[];nfcApply(v);renderNfc()}
+    const log=nfcLog();const l=log.find(x=>x.at===n.at);if(l){l.disp=v;nfcLogSave(log)}n.offen=[];n.unklar=[];n.fehlt=n.fehlt.filter(k=>!(k in v));n.bem='';nfcApply(v);renderNfc()}
   else if(b.dataset.m==='nfccopy'){navigator.clipboard.writeText(nfcLogText()).then(()=>toast('Auslesungen kopiert'),()=>toast('Kopieren nicht möglich'))}
   else if(b.dataset.m==='close'){S.nfc=null;nfcCtrl&&nfcCtrl.abort()}});
 ['focusin','pointerdown'].forEach(ev=>document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest('#main tr[data-row]');if(!el)return;const t=tplById(S.page);if(!t||!t.onDemand)return;
@@ -1576,6 +1631,7 @@ document.addEventListener('click',async e=>{
     /* nach dem Neuzeichnen denselben Knopf wiederfinden (wichtig für die Position von Menüs) */
     if(!b.isConnected){const q=`[data-act="${a}"]`+(b.dataset.id!=null?`[data-id="${CSS.escape(b.dataset.id)}"]`:'');b=document.querySelector(q)||b}}
   const t=tplById(S.page);
+  if(!S.sheetsReady&&['print','printall','export','linkdo','unlink'].includes(a)){toast('Der Auftrag wird noch geladen – gleich noch einmal versuchen.');return}
   switch(a){
     case 'submenu':openSubMenu(b,t,b.dataset.id);break;
     case 'files':if(!fsOk()&&odLink(proj())&&S.page!==b.dataset.id){window.open(odLink(proj(),FILE_PAGES[b.dataset.id].dir),'_blank','noopener');break}
@@ -1657,7 +1713,7 @@ function subDel(t,k){const m=getSheet(t.id);const i=subsOf(t).findIndex(s=>s.key
     const subs=m.subs||[];if(!subs.length)return;const nk=t.id+'~'+subs[0];const n=getSheet(nk);
     Object.assign(m,{rows:n.rows||[],notes:n.notes||'',fields:clone(n.fields||{}),checks:clone(n.checks||{}),name:n.name,spk:n.spk,link:n.link,gone:n.gone,subs:subs.slice(1)});if(!m.link)delete m.link;if(!m.gone)delete m.gone;k=nk}
   else m.subs=(m.subs||[]).filter(x=>x!==k.split('~')[1]);
-  const sid=sheetId(S.pid,k);clearTimeout(timers['s:'+sid]);delete timers['s:'+sid];delete S.sheets[k];
+  const sid=sheetId(S.pid,k);delete sheetRef[sid];delete S.sheets[k];
   saveSheet(t.id);queue('s:'+sid,()=>B.delSheet(sid),0);S.sub[t.id]='';renderMain();toast(`„${lbl}“ entfernt`)}
 function subMove(t,id,d){const m=getSheet(t.id);const a=[...(m.subs||[])];const i=a.indexOf(id),j=i+d;if(i<0||j<0||j>=a.length)return;
   [a[i],a[j]]=[a[j],a[i]];m.subs=a;saveSheet(t.id);renderMain()}
@@ -1690,14 +1746,17 @@ function openTabMenu(btn,id){const pages=cfg().pages;const t=tplById(id);if(!t)r
     {label:'Umbenennen / Spalten anpassen …',run:()=>openTplEditor(id)},
     {label:'Drucken',run:()=>{S.page=id;remember();renderMain();printPages(printList([id],false))}},
     '-',
-    {label:'← Nach links',disabled:i<=0,run:()=>movePage(id,-1)},
-    {label:'Nach rechts →',disabled:i>=pages.length-1,run:()=>movePage(id,1)},
+    {label:'← Nach links',disabled:pageNb(id,-1)<0,run:()=>movePage(id,-1)},
+    {label:'Nach rechts →',disabled:pageNb(id,1)<0,run:()=>movePage(id,1)},
     '-',
     {label:'Seite entfernen',danger:true,confirm:'In allen Aufträgen entfernen?',run:()=>delPage(id)}])}
 function dupPage(id){ensureCfg();const pages=cfg().pages;const t=tplById(id);const i=pages.indexOf(t);
   const n=clone(t);n.id='pg'+uid();n.name=t.name+' (Kopie)';n.xl=[];if(n.kind==='notiz')n.text=t.text||'';
   pages.splice(i+1,0,n);saveCfg();S.page=n.id;remember();renderMain();toast(`Seite „${n.name}“ in allen Aufträgen angelegt`)}
-function movePage(id,d){ensureCfg();const pages=cfg().pages;const i=pages.findIndex(p=>p.id===id);const j=i+d;if(i<0||j<0||j>=pages.length)return;
+/* Nachbar auf derselben Ebene (Reiter mit Reiter, Unterpunkt mit Unterpunkt) – Unterpunkte dazwischen werden übersprungen */
+function pageNb(id,d){const pages=cfg().pages;const t=tplById(id);const lv=x=>isChild(x)?x.parent:'';let j=pages.indexOf(t);if(j<0)return -1;
+  for(j+=d;j>=0&&j<pages.length;j+=d)if(lv(pages[j])===lv(t))return j;return -1}
+function movePage(id,d){ensureCfg();const pages=cfg().pages;const i=pages.findIndex(p=>p.id===id);const j=pageNb(id,d);if(i<0||j<0)return;
   [pages[i],pages[j]]=[pages[j],pages[i]];saveCfg();renderMain()}
 function delPage(id){ensureCfg();const pages=cfg().pages;const i=pages.findIndex(p=>p.id===id);if(i<0)return;const n=pages[i].name;
   pages.splice(i,1);saveCfg();renderMain();toast(`Seite „${n}“ entfernt`)}
@@ -1709,10 +1768,12 @@ function newProject(){const id='p'+uid();S.projects[id]={nr:nextNr(),titel:'Neue
   saveProject(id);openProject(id);S.headOpen=true;renderMain();const el=$('#h-titel');if(el){el.focus();el.select()}}
 async function deleteProject(id){
   const name=S.projects[id]&&(S.projects[id].titel||S.projects[id].nr);
-  delete S.projects[id];clearTimeout(timers['p:'+id]);delete timers['p:'+id];
-  try{const ids=await B.listSheets(id);
-    for(const sid of ids)await B.delSheet(sid);await B.delProject(id)}catch(e){toast('Löschen fehlgeschlagen: '+(e.message||e.code))}
-  S.pid=null;S.view='list';remember();if(unsubSheets){unsubSheets();unsubSheets=null}render();toast(`Auftrag „${name}“ gelöscht`);
+  delete S.projects[id];touched['p:'+id]=Date.now();
+  Object.keys(jobs).filter(k=>k==='p:'+id||k.startsWith('s:'+id+'__')).forEach(k=>{dropJob(k);delete sheetRef[k.slice(2)]});
+  await Promise.all(Object.keys(chains).filter(k=>k==='p:'+id||k.startsWith('s:'+id+'__')).map(k=>chains[k]));
+  let ok=true;try{const ids=await B.listSheets(id);
+    for(const sid of ids)await B.delSheet(sid);await B.delProject(id)}catch(e){ok=false;toast('Löschen fehlgeschlagen: '+(e.message||e.code)+' – der Auftrag ist noch vorhanden, bitte neu laden.')}
+  S.pid=null;S.view='list';remember();if(unsubSheets){unsubSheets();unsubSheets=null}render();if(ok)toast(`Auftrag „${name}“ gelöscht`);
 }
 
 /* ---------- Seiten anpassen ---------- */
@@ -1765,7 +1826,7 @@ function renderTplEditor(focusCol){
    <h4>Excel-Import</h4><label class="fld"><span>Blattnamen in der Excel-Datei</span><input type="text" id="t-xl" data-t="xl" value="${esc((t.xl||[]).join(', '))}"></label>
    <p class="hint">Spalten werden beim Import über die Überschrift zugeordnet (Zeile mit „Position“, „Kabel“ …).</p>
    <h4>Reihenfolge und Löschen</h4>
-   <div class="row-end"><button class="btn" data-m="left"${idx?'':' disabled'}>← nach links</button><button class="btn" data-m="right"${idx<pages.length-1?'':' disabled'}>nach rechts →</button>
+   <div class="row-end"><button class="btn" data-m="left"${pageNb(t.id,-1)>=0?'':' disabled'}>← nach links</button><button class="btn" data-m="right"${pageNb(t.id,1)>=0?'':' disabled'}>nach rechts →</button>
      <button class="btn" data-m="dup">Seite kopieren</button>
      <button class="btn danger${armed?' armed':''}" data-m="deltpl">${armed?'Seite in allen Aufträgen entfernen?':'Seite entfernen'}</button></div>
   </div>`;
@@ -1798,8 +1859,8 @@ $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if
   else if(m==='down'&&i<t.cols.length-1)[t.cols[i+1],t.cols[i]]=[t.cols[i],t.cols[i+1]];
   else if(m==='delcol')t.cols.splice(i,1);
   else if(m==='addcol'){const c=col('c'+uid(),'Neue Spalte','text','m');t.cols.push(c);saveCfg();renderMain();renderTplEditor(c.id);return}
-  else if(m==='left'&&idx>0)[pages[idx-1],pages[idx]]=[pages[idx],pages[idx-1]];
-  else if(m==='right'&&idx<pages.length-1)[pages[idx+1],pages[idx]]=[pages[idx],pages[idx+1]];
+  else if(m==='left')movePage(t.id,-1);
+  else if(m==='right')movePage(t.id,1);
   else if(m==='dup'){const n=clone(t);n.id='pg'+uid();n.name=t.name+' (Kopie)';n.xl=[];pages.splice(idx+1,0,n);S.editTpl=n.id;S.page=n.id}
   else if(m==='deltpl'){if(S.armed==='deltpl:'+t.id){pages.splice(idx,1);S.armed=null;saveCfg();closeModal();toast(`Seite „${t.name}“ entfernt`);return}S.armed='deltpl:'+t.id}
   saveCfg();renderMain();renderTplEditor();
@@ -2128,12 +2189,12 @@ async function copyDir(src,dst,nr){
     const f=await e.getFile();const fh=await dst.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(f);await w.close()}}
 /* Projektordner für einen Auftrag anlegen – als Kopie der Vorlage (sonst mit „Bilder“ und „Dokumentation“) */
 async function fsCreateProjDir(pid,quiet){const p=S.projects[pid];if(!p||!fsReady())return false;const name=projDirName(p);
-  try{let h=null;try{h=await S.fs.root.getDirectoryHandle(name)}catch(e){}
+  S.fsWork=(S.fsWork||0)+1;try{let h=null;try{h=await S.fs.root.getDirectoryHandle(name)}catch(e){}
     if(!h){h=await S.fs.root.getDirectoryHandle(name,{create:true});const tpl=await fsFindTemplate();
       if(tpl)await copyDir(tpl,h,String(p.nr||'').trim());else for(const d of ['Bilder','Dokumentation'])await h.getDirectoryHandle(d,{create:true});
       if(!quiet)toast(`OneDrive-Ordner „${name}“ angelegt${tpl?' (Kopie von „'+tpl.name+'“)':''}`)}
     p.dir=name;delete p.needDir;saveProject(pid);S.fs.scans[pid]=null;if(S.pid===pid){renderMain();fsScan(pid)}return true}
-  catch(e){toast('OneDrive-Ordner konnte nicht angelegt werden: '+(e.message||e));return false}}
+  catch(e){toast('OneDrive-Ordner konnte nicht angelegt werden: '+(e.message||e));return false}finally{S.fsWork--}}
 /* neue Aufträge: Ordner anlegen, sobald Projektname eingetragen ist (oder beim Verbinden, z. B. am Handy angelegte Aufträge) */
 const dirTitleOk=p=>p&&String(p.nr||'').trim()&&String(p.titel||'').trim()&&!/^neuer auftrag$/i.test(String(p.titel).trim());
 function maybeCreateDir(pid=S.pid,force){const p=S.projects[pid];if(!p||!p.needDir||!fsReady())return;if(force||dirTitleOk(p))fsCreateProjDir(pid)}
@@ -2227,8 +2288,10 @@ async function removeFiles(k,ids){const rm=filesOf(k).filter(f=>ids.includes(f.i
   await fsScan(S.pid,S.modalKind==='lb'&&!$('#modal').hidden)}
 async function moveFile(k,id){const to=k==='_fotos'?'_doku':'_fotos';const f=fileById(k,id);const sc=scanOf(S.pid);if(!f||!sc||!sc.h)return;
   try{const dir=await sc.h.getDirectoryHandle(FILE_PAGES[to].dir,{create:true});
-    if(typeof f.h.move==='function')await f.h.move(dir);
-    else{const file=await f.h.getFile();const nh=await dir.getFileHandle(f.n,{create:true});const w=await nh.createWritable();await w.write(file);await w.close();await f.dh.removeEntry(f.n)}
+    /* gleichnamige Datei im Zielordner nicht überschreiben */
+    let nn=f.n,i=1;for(;;){let ex=null;try{ex=await dir.getFileHandle(nn)}catch(e){}if(!ex)break;i++;nn=f.n.replace(/(\.[^.]+)?$/,m=>` (${i})`+m)}
+    if(typeof f.h.move==='function')await f.h.move(dir,nn);
+    else{const file=await f.h.getFile();const nh=await dir.getFileHandle(nn,{create:true});const w=await nh.createWritable();await w.write(file);await w.close();await f.dh.removeEntry(f.n)}
     toast(`„${f.n}“ in den Ordner „${FILE_PAGES[to].dir}“ verschoben`)}catch(e){toast('Verschieben fehlgeschlagen: '+(e.message||e))}
   fsScan(S.pid)}
 function openFileMenu(btn,k,id){const f=fileById(k,id);if(!f)return;const to=k==='_fotos'?'_doku':'_fotos';
@@ -2437,7 +2500,7 @@ const PRUEF_ALIAS={uv:['verteiler','uv','verteilung','unterverteilung','distribu
   ok:SPK_ALIAS.ok,bem:['bemerkung','bemerkungen','kommentar','notiz','remark','comment'],
   typ:['typ','hersteller','herstellertyp','modell','type'],inv:['inventar','inventarnr','seriennr','seriennummer','serial','id'],
   ort:['standort','ort','raum','location'],skl:['schutzklasse','sk','klasse'],rpe:['rpe','schutzleiterwiderstand','rsl'],
-  ipe:['ipe','schutzleiterstrom','ableitstrom'],ib:['ib','berührungsstrom'],next:['nächsteprüfung','nächsteprufung','prüffrist','next']};
+  ipe:['ipe','schutzleiterstrom','ableitstrom'],iea:['iea','ialt','ersatzableitstrom'],ib:['ib','berührungsstrom'],next:['nächsteprüfung','nächsteprufung','prüffrist','next']};
 function pruefSpkApply(t,aoa){const ids=new Set(t.cols.map(c=>c.id));
   const aliasOf=h=>{const n=spkNorm(h);if(!n)return null;for(const [k,al] of Object.entries(PRUEF_ALIAS))if(ids.has(k)&&al.some(a=>spkNorm(a)===n))return k;return null};
   let hr=-1,map={};
@@ -2452,7 +2515,7 @@ function pruefSpkApply(t,aoa){const ids=new Set(t.cols.map(c=>c.id));
     if(!rec.sk&&!rec.bez&&!rec.inv)continue;let r=find(rec);if(!r){r={id:uid(),c:{}};sh.rows.push(r);neu++}else hit++;
     t.cols.forEach(c=>{if(!(c.id in rec))return;const v=rec[c.id];if(v==='')return;
       if(c.type==='haken')r.c[c.id]=/^(x|ja|ok|i\.?\s*o\.?|bestanden|pass(ed)?|1|true|✓)$/i.test(v);
-      else r.c[c.id]=c.type==='zahl'?v.replace(/\s*(m?Ω|ohm|mohm|kΩ|MΩ|mA|A|ms|V)$/i,'').replace(/^(\d+)\.(\d+)$/,'$1,$2'):v});
+      else r.c[c.id]=c.type==='zahl'?v.replace(/\s*(m?Ω|ohm|mohm|kΩ|MΩ|mA|A|ms|V)$/i,'').replace(/^([<>]?\s*\d+)\.(\d+)$/,'$1,$2'):v});
     if(r.lk)r.ed=1}
   saveSheet(skey(t));renderMain();
   return `Sparkify: ${hit} Zeilen mit Messwerten ergänzt${neu?`, ${neu} neu angelegt`:''}.`}
@@ -2474,7 +2537,7 @@ function printSheet(p,t,key){
   const fv=f=>String(sh.fields&&sh.fields[f]||'').trim();
   const bx=on=>`<span class="bx${on?' on':''}">${on?'✓':''}</span>`;
   const dl=pairs=>`<dl>${pairs.map(([k,v,cls])=>`<dt>${esc(k)}</dt><dd class="${cls||''}">${v?esc(v):'&nbsp;'}</dd>`).join('')}</dl>`;
-  const isProt=!!t.source;
+  const isVde=!!t.onDemand,isProt=!!t.source||isVde;
   /* Formelzeichen (Un, fn, InA) mit tiefgestelltem Index */
   const lab=f=>/^[UIfP]n[A-Z]{0,2}$/.test(f)?`${esc(f[0])}<sub>${esc(f.slice(1))}</sub>`:esc(f);
   const cols=t.cols||[];const W={s:1,m:1.7,l:2.6,xl:4};const tw=cols.reduce((a,c)=>a+(W[c.w||'m']||1.7),0)||1;
@@ -2490,7 +2553,7 @@ function printSheet(p,t,key){
    <div class="pbox"><h3>${isProt?'Anlage und Prüfer':'Ausführung'}</h3>${dl([['Projekt',p.titel],['Anlagenort',[p.strasse,p.ort].filter(Boolean).join(', ')],[isProt?'Prüfer (Elektrofachkraft)':'Elektro-Kontrolleur',p.kontrolleur],['Unternehmen',p.unternehmen||'PD Elektrotechnik Riedl']])}</div></div>`;
   /* Prüfgrundlage und Prüfgrund (DIN VDE 0100-600 / DIN VDE 0105-100) */
   let fields=t.fields||[];
-  if(isProt){const pg=fv('Prüfgrund').toLowerCase();fields=fields.filter(f=>f!=='Prüfgrund'&&f!=='Nächste Prüfung');
+  if(isProt&&!isVde){const pg=fv('Prüfgrund').toLowerCase();fields=fields.filter(f=>f!=='Prüfgrund'&&f!=='Nächste Prüfung');
     const art=[['Neuanlage',/neu/],['Erweiterung',/erweit/],['Änderung',/änder|aender/],['Instandsetzung',/instand|repar/],['Wiederholungsprüfung',/wiederhol|wiederkehr|e-?check|dguv/]];
     h+=`<div class="pbox"><h3>Prüfung nach DIN VDE 0100-600 (Erstprüfung) bzw. DIN VDE 0105-100 (wiederkehrende Prüfung)</h3>
      <div class="pchk">${art.map(([l,re])=>`<span>${bx(pg&&re.test(pg))}${l}</span>`).join('')}</div></div>`}
@@ -2517,10 +2580,10 @@ function printSheet(p,t,key){
     if(cols.some(c=>c.sum)&&rows.length)h+=`<tfoot><tr class="sum">${cols.map((c,i)=>c.sum?`<td class="r">${c.type==='euro'?fmtE(rows.reduce((a,{r})=>a+num(r.c[c.id]),0)):fmtN(rows.reduce((a,{r})=>a+num(r.c[c.id]),0))}</td>`:`<td>${i===0?'Summe':''}</td>`).join('')}</tr></tfoot>`;
     h+='</table>'}
   /* Ergebnis und Unterschrift */
-  if(isProt){const okc=cols.find(c=>c.type==='haken');const all=okc&&rows.length&&rows.every(({r})=>r.c[okc.id]===true);
+  if(isProt){const okc=cols.find(c=>c.id==='ok')||cols.find(c=>c.type==='haken');const all=okc&&rows.length&&rows.every(({r})=>r.c[okc.id]===true);
     h+=`<div class="pbox res"><h3>Prüfergebnis</h3><div class="pchk">
       <span>${bx(all)}Keine Mängel festgestellt</span><span>${bx(false)}Mängel festgestellt (siehe Bemerkungen)</span></div>
-      <p>Die geprüfte elektrische Anlage entspricht den anerkannten Regeln der Elektrotechnik (DIN VDE 0100-600). Der Auftraggeber wurde auf die Prüffristen hingewiesen.</p>
+      <p>Bei „Keine Mängel festgestellt“: ${/^p070[12]$/.test(t.id)?'Die geprüften Geräte entsprechen':t.id==='p0113'?'Die geprüfte elektrische Ausrüstung der Maschine entspricht':'Die geprüfte elektrische Anlage entspricht'} den anerkannten Regeln der Elektrotechnik (${isVde?'DIN '+esc(t.name):'DIN VDE 0100-600'}). Der Auftraggeber wurde auf die Prüffristen hingewiesen.</p>
       ${dl([['Nächster Prüftermin',fv('Nächste Prüfung')]])}</div>`}
   if(isProt||(t.checks&&t.checks.length))h+=`<div class="sig"><div><i></i><span>Ort, Datum</span></div><div><i>${esc(p.kontrolleur||'')}</i><span>Elektrofachkraft (Name, Unterschrift)</span></div><div><i>${esc(p.unternehmen||'')}</i><span>Unternehmen (Stempel)</span></div></div>`;
   return h+'</section>';

@@ -122,7 +122,10 @@ VDE 0100-600, VDE 0105-100, VDE 0701, VDE 0702, VDE 0113 – pro Auftrag nur bei
   stehen lassen → Handy an das NFC-Symbol am Wiha PAT one / MFT one halten. Erkannte Werte werden **direkt eingetragen**
   („Rückgängig“ stellt die alten wieder her). Für die nächste Messung derselben Zeile einfach wieder auflegen. Bei VDE 0701/0702 ohne
   gewählte Zeile wird ein neues Gerät angelegt.
-  Das Wiha-Datenformat ist nicht veröffentlicht: Ist ein Datensatz unbekannt, wird nichts geraten. Dann die Werte vom Display eintippen →
+  Vom PAT one werden RISO, IEA und RPE samt PASS/FAIL übernommen; „i.O.“ wird nur gesetzt, wenn kein Wert der Zeile FAIL ist.
+  RPE bitte noch mit dem Display vergleichen.
+  Vom MFT one („Auto Sequenz“) werden Zs, Ik, IΔ, tA und UB übernommen; U, Zi und Ik(Zi) stehen in der Bemerkung („NFC: …“).
+  RISO bitte von Hand eintippen, „i.O.“ selbst setzen – das MFT one liefert keine Bewertung. Das Wiha-Datenformat ist nicht veröffentlicht: Ist ein Datensatz unbekannt, wird nichts geraten. Dann die Werte vom Display eintippen →
   „Eintragen und merken“ → „Alle Auslesungen kopieren“ liefert Anzeige + Rohdaten zum Entschlüsseln.
 
 ## Verknüpfen (Unterverteilungen aus einem älteren Auftrag)
@@ -169,3 +172,12 @@ Funktioniert in Chrome oder Edge am PC; am Handy die OneDrive-App benutzen.
 Dafür einmal in der Fotos-Ansicht unter „OneDrive-Verknüpfung“ die Adresse des Ordners 01_Projekte aus onedrive.com
 (Adressleiste im Browser) eintragen. Bei OneDrive for Business führt der Link direkt in den Projektordner, bei privatem
 OneDrive in 01_Projekte. Für einen genauen Link pro Auftrag: im Auftragskopf „OneDrive-Link“ (Link aus OneDrive „Link kopieren“).
+
+## Datensicherung am PC
+
+Der Ordner Datensicherung (neben projektuebersicht) enthält die letzten 3 Tagessicherungen: App-Dateien und alle Daten aus Supabase. Eine Windows-Aufgabe sichert täglich, sobald der PC läuft; die älteste Sicherung wird ersetzt.
+
+- Einrichten bzw. neu anmelden: „Sicherung einrichten.bat“. Sofort sichern: „Sicherung jetzt machen.bat“.
+- In jeder Sicherung liegt eine LIESMICH.txt: App ohne GitHub starten, Sicherung ohne Internet ansehen, Daten wiederherstellen.
+- Die Sicherungen enthalten Kundendaten und gehören nicht auf GitHub.
+- Fotos und Dokumente sind nicht enthalten, sie liegen in OneDrive.
