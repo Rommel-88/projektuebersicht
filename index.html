@@ -578,6 +578,9 @@ aside{background:var(--panel)}
 .xt tbody tr:nth-child(even) td{background:#f7f7f7}
 .xt.small th{font-size:7.5pt;padding:3px 2px}
 .xt.small td{font-size:8.5pt;padding:1px 3px}
+/* breite Prüftabellen: umbrechen statt abschneiden */
+.xt.small th,.xt.small td{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;line-height:1.15}.xt.small th{hyphens:auto}
+.xt.small td.r{white-space:nowrap}
 .xt .r{text-align:right}
 .xt .c{text-align:center}
 .xt td.code{font-family:Consolas,"Courier New",monospace;font-weight:600}
@@ -715,8 +718,9 @@ VDE 0113 (EN 60204-1) / DGUV 3: 4 Jahre, Elektrofachkraft
 const DEFAULT_BUCKETS=[{id:'b1',name:'Zu erledigen'},{id:'b2',name:'In Arbeit'},{id:'b3',name:'Warten / Bestellt'}];
 DEFAULT_CFG.buckets=DEFAULT_BUCKETS.map(b=>({...b}));
 /* Prüfprotokolle nach VDE – Unterpunkte von „Messprotokoll“, pro Auftrag nur bei Bedarf (p.pruef = Liste der aktiven) */
+const NETZ_COLS=()=>[col('u','U (V)','zahl','s'),col('zi','Zi (Ω)','zahl','s'),col('iki','Ik(Zi) (A)','zahl','s')];/* Anzeige „Auto Sequenz“ am Wiha MFT one */
 const ANL_COLS=()=>[col('uv','Verteiler','text','s'),col('sk','BMK','text','s',{code:true}),col('bez','Bezeichnung','text','l'),col('kabel','Leitung','text','m'),
-  col('ls','Schutzorgan','text','s'),col('rcd','RCD','text','s'),col('rlow','RLOW (Ω)','zahl','s'),col('riso','RISO (MΩ)','zahl','s'),col('zs','Zs (Ω)','zahl','s'),
+  col('ls','Schutzorgan','text','s'),col('rcd','RCD','text','s'),col('rlow','RLOW (Ω)','zahl','s'),col('riso','RISO (MΩ)','zahl','s'),...NETZ_COLS(),col('zs','Zs (Ω)','zahl','s'),
   col('ik','Ik (A)','zahl','s'),col('ircd','IΔ (mA)','zahl','s'),col('trcd','tA (ms)','zahl','s'),col('ub','UB (V)','zahl','s'),col('ok','i.O.','haken','s'),col('bem','Bemerkung','text','m')];
 const GER_COLS=()=>[col('nr','Nr.','nr','s'),col('bez','Gerät','text','l'),col('typ','Hersteller/Typ','text','m'),col('inv','Inventar-/Serien-Nr.','text','m'),col('ort','Standort','text','m'),
   col('skl','SK','auswahl','s',{opts:'I,II,III'}),col('rpe','RPE (Ω)','zahl','s'),col('riso','RISO (MΩ)','zahl','s'),col('ipe','IPE (mA)','zahl','s'),col('iea','IEA (mA)','zahl','s'),col('ib','IB (mA)','zahl','s'),
@@ -760,7 +764,15 @@ function migrateCfg(c){c=clone(c);
   if(!c.pruefV){c.pruefV=1;addPruefPages(c)}
   /* VDE 0701/0702: Ersatz-Ableitstrom IEA (Anzeige am Wiha PAT one) einmalig ergänzen */
   if(!c.ieaV){c.ieaV=1;for(const p of c.pages||[])if((p.id==='p0701'||p.id==='p0702')&&p.cols&&!p.cols.some(x=>x.id==='iea')){const i=p.cols.findIndex(x=>x.id==='ipe');p.cols.splice(i<0?p.cols.length:i+1,0,col('iea','IEA (mA)','zahl','s'))}}
+  /* VDE 0100-600/0105-100: U, Zi und Ik(Zi) einmalig als eigene Spalten vor Zs ergänzen */
+  if(!c.netzV){c.netzV=1;for(const p of c.pages||[])if((p.id==='p0600'||p.id==='p0105')&&p.cols){const neu=NETZ_COLS().filter(x=>!p.cols.some(y=>y.id===x.id));const i=p.cols.findIndex(x=>x.id==='zs');p.cols.splice(i<0?p.cols.length:i,0,...neu)}}
   return c}
+/* Frühere NFC-Übernahme schrieb „NFC: U 224 V, Zi 0,42 Ω, Ik(Zi) 551 A“ in die Bemerkung → in die Spalten verschieben */
+function nfcBemZuSpalten(t,key,sh){const has=id=>t.cols.some(c=>c.id===id);if(!S.sheetsReady||S.backup||!['u','zi','iki'].every(has))return;let ch=false;
+  for(const r of sh.rows){const ps=String(r.c.bem||'').split('; ');const i=ps.findIndex(x=>/^NFC: (U|Zi) \d/.test(x));if(i<0)continue;
+    for(const [id,re] of [['u',/\bU (\d+) V/],['zi',/\bZi ([\d,]+) Ω/],['iki',/Ik\(Zi\) ([\d,]+) A/]]){const m=ps[i].match(re);if(m&&!String(r.c[id]??'').trim())r.c[id]=m[1]}
+    ps.splice(i,1);r.c.bem=ps.join('; ');ch=true}
+  if(ch)saveSheet(key)}
 const LOGO='logo.png?v=neu';
 const FILTERS=[['offen','Offen'],['fertig','Abgeschlossen'],['alle','Alle']];
 const PRIOS=[['','Normal'],['hoch','Wichtig'],['dringend','Dringend']];
@@ -1160,7 +1172,7 @@ function headHtml(p){
 
 function pageHtml(t){
   if(t.onDemand&&!pageOn(t)&&tplById(t.parent)){t=tplById(t.parent);S.page=t.id}
-  const key=skey(t);const sh=getSheet(key);
+  const key=skey(t);const sh=getSheet(key);if(t.onDemand)nfcBemZuSpalten(t,key,sh);
   const root=rootOf(t);const kids=childrenOf(root);const fam=[root,...kids.filter(k=>pageOn(k))];const offer=kids.filter(k=>!pageOn(k));
   const bar=`<div class="pagebar"><h2>${fam.length>1&&t!==root?esc(root.name)+' › ':''}${esc(t===root&&fam.length+offer.length>1&&root.famName?root.famName:t.name)}</h2><span class="meta">${metaText(t,sh)}</span><div class="sp">${t.onDemand?pruefTools(t):''}<button class="btn sm" data-act="print" title="Diese Seite drucken oder als PDF speichern">Drucken</button><button class="btn sm" data-act="edittpl">Seite anpassen</button></div></div>`;
   let h=bar;
@@ -1316,7 +1328,7 @@ function nfcWiha(recs){const out={};
 function nfcMft(b){const g=i=>({v:b[i]|b[i+1]<<8,c:b[i+2]}),ok=x=>x.c<=2&&x.v>0&&x.v<32767,num=x=>x.v/10**x.c,de=x=>num(x).toFixed(x.c).replace(".",",");
   const pair=(z,k)=>ok(z)&&ok(k)&&Math.abs(num(z)*num(k)-230)<=3+num(k)*.6/10**z.c+num(z)*1.1/10**k.c;
   const u=g(28),zi=g(37),iki=g(67),zs=g(40),iks=g(70),ub=g(73),i1=g(43),t1=g(46),i2=g(91),t2=g(76);const pi=pair(zi,iki),ps=pair(zs,iks);if(!pi&&!ps)return null;
-  const o={vals:{},bem:[]};
+  const o={vals:{}};
   if(ps){o.vals.zs=de(zs);o.vals.ik=de(iks)}
   const k1=x=>ok(x)&&x.c===1;
   if(k1(i1)&&k1(i2))o.vals.ircd=de(i1.v>i2.v?i1:i2);
@@ -1325,8 +1337,8 @@ function nfcMft(b){const g=i=>({v:b[i]|b[i+1]<<8,c:b[i+2]}),ok=x=>x.c<=2&&x.v>0&
   const ri=[g(49),g(52),g(64)];
   if(ri.every(x=>x.c===128&&x.v>0&&x.v===ri[0].v))o.vals.riso='>'+ri[0].v;else if(ri[0].c===64&&ri[0].v===199)o.vals.riso='<0,01';
   if(ub.c===0&&ub.v<1000&&(ub.v||o.vals.trcd))o.vals.ub=(ub.v/10).toFixed(1).replace(".",",");
-  if(u.c===0&&u.v>0&&u.v<6000)o.bem.push(`U ${Math.floor(u.v/10)} V`);
-  if(pi)o.bem.push(`Zi ${de(zi)} Ω`,`Ik(Zi) ${de(iki)} A`);
+  if(u.c===0&&u.v>0&&u.v<6000)o.vals.u=String(Math.floor(u.v/10));
+  if(pi){o.vals.zi=de(zi);o.vals.iki=de(iki)}
   return o}
 /* PAT one, 20 Byte: 0-1 Prüfart, 2-3 Datum, ab Byte 4 acht Messwerte zu je 16 Bit (little endian):
    Bit 0-10 Zahl (0-1999, zwei Nachkommastellen) · Bit 11-13 Bereich (0 normal, 1 "<", 2 ">") · Bit 14 bestanden · Bit 15 Wert vorhanden.
@@ -1354,7 +1366,7 @@ function nfcRead(ev){const n=S.nfc;if(!n||$('#modal').hidden||S.modalKind!=='nfc
   const pat=nfcIsGer(n.t)&&w.pat;if(pat)Object.assign(vals,pat.vals);n.offen=pat?pat.offen:[];n.unklar=pat?pat.unklar:[];
   const mft=n.t.cols.some(c=>c.id==='zs')&&w.mft;if(mft)Object.assign(vals,mft.vals);
   const own=Object.fromEntries(Object.entries(vals).filter(([k])=>n.t.cols.some(c=>c.id===k)));
-  n.fehlt=mft?['zs','ik','ircd','trcd','ub','riso'].filter(k=>!(k in own)&&n.t.cols.some(c=>c.id===k)):[];n.bem=mft&&n.t.cols.some(c=>c.id==='bem')?mft.bem.join(', '):'';
+  n.fehlt=mft?['u','zi','iki','zs','ik','ircd','trcd','ub','riso'].filter(k=>!(k in own)&&n.t.cols.some(c=>c.id===k)):[];
   Object.assign(n,{state:'read',leer,sig,at,sn:ev.serialNumber,recs,w,vals:own,learn:{},learnOp:{},learnOk:false,applied:false});
   if(n.mode!=='test'&&Object.keys(own).length)nfcApply(own,pat&&pat.fail);
   navigator.vibrate&&navigator.vibrate(n.applied?80:[60,60,60]);renderNfc()}
@@ -1364,8 +1376,7 @@ function nfcApply(vals,fail){const n=S.nfc;const key=skey(n.t);const sh=getSheet
     r={id:uid(),c:{}};sh.rows.push(r);created=true;n.rowId=S.selRow=r.id}
   /* PASS/FAIL je Messwert merken: i.O. nur, solange kein übernommener Wert durchgefallen ist */
   const nfPrev=r.nf&&{...r.nf};if(!fail&&vals.ok===true)delete r.nf;/* von Hand bestätigt */if(fail&&n.t.cols.some(c=>c.id==="ok")){const nf={...(r.nf||{})};for(const k in fail)if(fail[k])nf[k]=1;else delete nf[k];r.nf=nf;vals={...vals,ok:!Object.keys(nf).length&&!n.offen.length}}
-  /* U, Zi und Ik(Zi) haben keine eigene Spalte: in die Bemerkung, bei neuer Messung ersetzt, eigener Text bleibt */
-  if(n.bem&&!('bem' in vals)){const rest=String(r.c.bem||'').split('; ').filter(x=>x&&!/^NFC: /.test(x));vals={...vals,bem:[...rest,'NFC: '+n.bem].join('; ')}}
+
   const prev={};for(const [k,v] of Object.entries(vals)){prev[k]=r.c[k];r.c[k]=v}
   if(r.lk)r.ed=1;
   const f=sh.fields||(sh.fields={}),ff=n.t.fields||[],fPrev={};
@@ -1415,7 +1426,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b
   else if(b.dataset.m==='nfclearn'){const v=Object.fromEntries(Object.entries(n.learn).map(([k,x])=>[k,String(x).replace(/\s+/g,'').replace('.',',')]).filter(([,x])=>x).map(([k,x])=>[k,/^[<>]/.test(x)?x:(n.learnOp[k]||'')+x]));
     if(n.learnOk)v.ok=true;
     if(!Object.keys(v).length){toast('Bitte mindestens einen Wert eintragen.');return}
-    const log=nfcLog();const l=log.find(x=>x.at===n.at);if(l){l.disp=v;nfcLogSave(log)}n.offen=[];n.unklar=[];n.fehlt=n.fehlt.filter(k=>!(k in v));n.bem='';nfcApply(v);renderNfc()}
+    const log=nfcLog();const l=log.find(x=>x.at===n.at);if(l){l.disp=v;nfcLogSave(log)}n.offen=[];n.unklar=[];n.fehlt=n.fehlt.filter(k=>!(k in v));nfcApply(v);renderNfc()}
   else if(b.dataset.m==='nfccopy'){navigator.clipboard.writeText(nfcLogText()).then(()=>toast('Auslesungen kopiert'),()=>toast('Kopieren nicht möglich'))}
   else if(b.dataset.m==='close'){S.nfc=null;nfcCtrl&&nfcCtrl.abort()}});
 ['focusin','pointerdown'].forEach(ev=>document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest('#main tr[data-row]');if(!el)return;const t=tplById(S.page);if(!t||!t.onDemand)return;
