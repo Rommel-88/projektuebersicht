@@ -1316,7 +1316,7 @@ function nfcWiha(recs){const out={};
     if(r.media==='application/octet-stream'){const b=r.hex.split(' ').filter(Boolean).map(x=>parseInt(x,16));if(b.length<7)continue;
       const lo=b[2]|b[3]<<8,d=lo&31,mo=lo>>5&15,y=2000+(lo>>9);if(b.length===20&&d&&mo&&mo<13&&y>2020)out.date=String(d).padStart(2,'0')+'.'+String(mo).padStart(2,'0')+'.'+y;
       out.bin=true;out.empty=b.slice(4).every(x=>!x);if(b.length===20&&b[0]===0&&out.date)out.pat=nfcPat(b);
-      if(b.length===128&&b[0]===0){out.mft=nfcMft(b);if(b[3]>0&&b[3]<13&&b[4]>0&&b[4]<32&&b[6]<60&&b[7]<24){const z=x=>String(x).padStart(2,"0");out.date=`${z(b[4])}.${z(b[3])}., ${z(b[7])}:${z(b[6])} Uhr`}}}}
+      if(b.length>=34&&b[0]===0){out.mft=b[15]!==0x7e?nfcMftEinzel(b):b.length===128?nfcMft(b):null;if(b[3]>0&&b[3]<13&&b[4]>0&&b[4]<32&&b[6]<60&&b[7]<24){const z=x=>String(x).padStart(2,"0");out.date=`${z(b[4])}.${z(b[3])}., ${z(b[7])}:${z(b[6])} Uhr`}}}}
   return out}
 /* MFT one, Auto-Sequenz, 128 Byte: 3 = Monat, 4 = Tag, 6 = Minute, 7 = Stunde; ab Byte 28 Dreiergruppen
    Zahl (16 Bit, little endian) + Code (Nachkommastellen; 0x0f/0x40/0x80 = kein sicherer Messwert). Spannungen immer in 0,1 V mit Code 0.
@@ -1327,7 +1327,9 @@ function nfcWiha(recs){const out={};
    Gegenprobe Ik = 230 V / Z: passt kein Paar, wird NICHTS eingetragen. */
 function nfcMft(b){const g=i=>({v:b[i]|b[i+1]<<8,c:b[i+2]}),ok=x=>x.c<=2&&x.v>0&&x.v<32767,num=x=>x.v/10**x.c,de=x=>num(x).toFixed(x.c).replace(".",",");
   const pair=(z,k)=>ok(z)&&ok(k)&&Math.abs(num(z)*num(k)-230)<=3+num(k)*.6/10**z.c+num(z)*1.1/10**k.c;
-  const u=g(28),zi=g(37),iki=g(67),zs=g(40),iks=g(70),ub=g(73),i1=g(43),t1=g(46),i2=g(91),t2=g(76);const pi=pair(zi,iki),ps=pair(zs,iks);if(!pi&&!ps)return null;
+  const u=g(28),zi=g(37),iki=g(67),zs=g(40),iks=g(70),ub=g(73),i1=g(43),t1=g(46),i2=g(91),t2=g(76);const pi=pair(zi,iki),ps=pair(zs,iks);
+  /* da = im Datensatz belegt; nicht gemessene Größen sind 0 bzw. Code 0x0f und werden weder eingetragen noch abgefragt */
+  const da=x=>x.v>0&&x.c!==15;if(!pi&&!ps&&[zi,iki,zs,iks].some(da))return null;
   const o={vals:{}};
   if(ps){o.vals.zs=de(zs);o.vals.ik=de(iks)}
   const k1=x=>ok(x)&&x.c===1;
@@ -1339,7 +1341,28 @@ function nfcMft(b){const g=i=>({v:b[i]|b[i+1]<<8,c:b[i+2]}),ok=x=>x.c<=2&&x.v>0&
   if(ub.c===0&&ub.v<1000&&(ub.v||o.vals.trcd))o.vals.ub=(ub.v/10).toFixed(1).replace(".",",");
   if(u.c===0&&u.v>0&&u.v<6000)o.vals.u=String(Math.floor(u.v/10));
   if(pi){o.vals.zi=de(zi);o.vals.iki=de(iki)}
+  if(!Object.keys(o.vals).length)return null;
+  o.fehlt=Object.entries({u:[u],zi:[zi],iki:[iki],zs:[zs],ik:[iks],ircd:[i1,i2],trcd:[t1,t2],ub:[ub],riso:[ri[0]]}).filter(([k,x])=>!(k in o.vals)&&x.some(da)).map(([k])=>k);
   return o}
+/* MFT one, Einzelmessung: Byte 15 = Messart (0x7e Auto-Sequenz, 0x81 RISO), 16-18 Unterart, Werte ab Byte 28 als Dreiergruppen wie oben.
+   Belegt (23.12.2026): RISO = Gruppe 28 ("4f 00 80" = >79 MΩ), Gruppe 31 = Messspannung 52 V.
+   Andere Messarten lernt die App: Der Nutzer tippt die Anzeige einmal ein, der Platz des Werts wird in cfg.mftLern gemerkt
+   ({Messart:{Spalte:[[Platz,Teiler],…]}}) – gilt für alle Geräte. Nur ein eindeutiger Platz wird automatisch übernommen. */
+const mftG=(b,i)=>({v:b[i]|b[i+1]<<8,c:b[i+2]});
+const mftTxt=(x,t)=>!x.v?'':x.c<=3?(x.v/10**x.c/t).toFixed(x.c+(t===10?1:0)).replace('.',','):x.c===128&&t===1?'>'+x.v:'';
+function nfcMftEinzel(b){const o={vals:{},fehlt:[],unklar:[],b};
+  if(b[15]===0x81){const x=mftG(b,28);const s=x.c===64&&x.v===199?'<0,01':mftTxt(x,1);if(s){o.vals.riso=s;if(x.c<=3)o.unklar.push('riso')}else o.fehlt.push('riso');return o}
+  o.key=[15,16,17,18].map(i=>b[i].toString(16).padStart(2,'0')).join('')+'-'+b.length;
+  for(const [k,pl] of Object.entries((cfg().mftLern||{})[o.key]||{})){const s=pl.length===1?mftTxt(mftG(b,pl[0][0]),pl[0][1]):'';if(s){o.vals[k]=s;o.gelernt=true}else o.fehlt.push(k)}
+  return o}
+/* eingetippte Anzeige in den Rohdaten suchen; bei mehreren Fundstellen entscheidet die nächste Messung */
+function nfcMftLern(m,v){const neu=[],offen=[];ensureCfg();const L=S.cfg.mftLern||(S.cfg.mftLern={});const e=L[m.key]||(L[m.key]={});
+  const nz=s=>{const x=String(s).match(/^([<>]?)(\d+(?:,\d+)?)$/);return x?x[1]+Number(x[2].replace(',','.')):null};
+  for(const [k,s] of Object.entries(v)){const w=typeof s==='string'&&nz(s);if(!w)continue;const hit=[];
+    for(let i=28;i+2<m.b.length;i+=3)for(const t of [1,10]){const x=mftG(m.b,i);if(t===10&&x.c)continue;const y=mftTxt(x,t);if(y&&nz(y)===w)hit.push([i,t])}
+    const alt=e[k]||[];const beide=hit.filter(h=>alt.some(a=>a[0]===h[0]&&a[1]===h[1]));const r=beide.length?beide:hit;
+    if(r.length)e[k]=r;else delete e[k];(r.length===1?neu:offen).push(k)}
+  if(!Object.keys(e).length)delete L[m.key];saveCfg();return{neu,offen}}
 /* PAT one, 20 Byte: 0-1 Prüfart, 2-3 Datum, ab Byte 4 acht Messwerte zu je 16 Bit (little endian):
    Bit 0-10 Zahl (0-1999, zwei Nachkommastellen) · Bit 11-13 Bereich (0 normal, 1 "<", 2 ">") · Bit 14 bestanden · Bit 15 Wert vorhanden.
    Belegt durch echte Auslesungen mit Display-Foto (22.12.2026): Platz 10 = IEA, 12 = RISO. Platz 4 = RPE ist erschlossen.
@@ -1364,9 +1387,9 @@ function nfcRead(ev){const n=S.nfc;if(!n||$('#modal').hidden||S.modalKind!=='nfc
   /* Binärdaten nie als Text deuten – sonst könnten Zufallswerte ins Protokoll geraten */
   const vals=nfcParse(recs.filter(r=>r.media!=='application/octet-stream').map(r=>r.text).join('\n'));
   const pat=nfcIsGer(n.t)&&w.pat;if(pat)Object.assign(vals,pat.vals);n.offen=pat?pat.offen:[];n.unklar=pat?pat.unklar:[];
-  const mft=n.t.cols.some(c=>c.id==='zs')&&w.mft;if(mft)Object.assign(vals,mft.vals);
+  const mft=(n.t.cols.some(c=>c.id==='zs')||n.t.id==='p0113')&&w.mft;if(mft){Object.assign(vals,mft.vals);if(mft.unklar)n.unklar=mft.unklar}n.lern=mft&&mft.key?mft:null;
   const own=Object.fromEntries(Object.entries(vals).filter(([k])=>n.t.cols.some(c=>c.id===k)));
-  n.fehlt=mft?['u','zi','iki','zs','ik','ircd','trcd','ub','riso'].filter(k=>!(k in own)&&n.t.cols.some(c=>c.id===k)):[];
+  n.fehlt=mft?mft.fehlt.filter(k=>!(k in own)&&n.t.cols.some(c=>c.id===k)):[];
   Object.assign(n,{state:'read',leer,sig,at,sn:ev.serialNumber,recs,w,vals:own,learn:{},learnOp:{},learnOk:false,applied:false});
   if(n.mode!=='test'&&Object.keys(own).length)nfcApply(own,pat&&pat.fail);
   navigator.vibrate&&navigator.vibrate(n.applied?80:[60,60,60]);renderNfc()}
@@ -1405,10 +1428,10 @@ function renderNfc(){const n=S.nfc;if(!n)return;const t=n.t;const lbl=id=>((t.co
    ${n.state==='wait'?`<div class="nfcwait"><i></i><b>Handy ans Messgerät halten</b><span>Messung fertig machen, Ergebnis im Display stehen lassen, dann die Handy-Rückseite an das NFC-Symbol halten.</span></div>`:''}
    ${n.state==='err'?`<p class="banner err">${esc(n.err||'Fehler')}</p>`:''}
    ${n.applied?`<div class="nfcok"><b>✓ Eingetragen</b><table class="nfcv">${Object.entries(n.shown).map(([k,v])=>`<tr><td>${esc(lbl(k))}</td><td><b${v===false?' class="nfcbad"':''}>${v===true?'✓':v===false?'nein – Wert mit FAIL oder ungeklärt':esc(v)}</b></td><td class="old">${n.undo&&n.undo.prev[k]&&typeof v!=='boolean'?'vorher '+esc(n.undo.prev[k]):''}</td></tr>`).join('')}</table>
-     <button class="btn sm" data-m="nfcundo">Rückgängig</button></div><p class="hint">Nächste Messung für dieselbe Zeile: einfach wieder auflegen.</p>`:''}
+     <button class="btn sm" data-m="nfcundo">Rückgängig</button></div>${n.lern&&n.lern.gelernt?`<p class="hint">Diese Messart hat die App von dir gelernt. <button class="linkbtn" data-m="nfcneu">Wert stimmt nicht mit dem Display überein</button></p>`:''}<p class="hint">Nächste Messung für dieselbe Zeile: einfach wieder auflegen.</p>`:''}
    ${n.applied&&n.unklar&&n.unklar.length?`<p class="banner warn"><b>Bitte mit dem Display vergleichen:</b> ${n.unklar.map(k=>esc(lbl(k))).join(', ')} ist im Datenformat noch nicht durch eine bekannte Messung bestätigt.</p>`:''}
-   ${read&&!test&&(!n.applied||n.offen.length||n.fehlt.length)?`<p class="banner warn">${n.applied&&n.fehlt.length?`<b>Nicht automatisch übernommen: ${esc(n.fehlt.map(lbl).join(', '))}.</b> Falls am Display angezeigt, bitte hier eintippen.`:n.offen.length?`<b>Noch nicht zugeordnet: ${esc(n.offen.join(' · '))}</b> – bitte selbst eintragen, welche Größe das ist.`:n.leer?'<b>Der Chip ist leer.</b> Das Messgerät hat diese Messung nicht per NFC bereitgestellt. Kurz warten und noch einmal auflegen. Bleibt er leer (beim MFT one z. B. nach einer einzelnen RISO-Messung), den Wert hier eintippen.':w.bin&&w.empty?'<b>Auf dem Chip stehen keine Messwerte.</b> Das Gerät hat nur Kennung und Datum geliefert. Messung wiederholen, das Ergebnis im Display stehen lassen und noch einmal auflegen.':'<b>Daten gelesen, Messwert-Format noch nicht bekannt.</b> Es wurde nichts eingetragen.'}</p>
-     <div class="nfclearn"><b>Was zeigt das Messgerät an?</b><span class="hint">Nur Angezeigtes ausfüllen, es kommt in die Zeile.${n.leer?'':' Es wird mit den Rohdaten gemerkt – daraus lässt sich die automatische Übernahme ableiten.'}</span>
+   ${read&&!test&&(!n.applied||n.offen.length||n.fehlt.length)?`<p class="banner warn">${n.applied&&n.fehlt.length?`<b>Nicht automatisch übernommen: ${esc(n.fehlt.map(lbl).join(', '))}.</b> Falls am Display angezeigt, bitte hier eintippen.`:n.offen.length?`<b>Noch nicht zugeordnet: ${esc(n.offen.join(' · '))}</b> – bitte selbst eintragen, welche Größe das ist.`:n.leer?'<b>Der Chip ist leer.</b> Das Messgerät hat diese Messung nicht per NFC bereitgestellt. Kurz warten und noch einmal auflegen. Bleibt er leer (beim MFT one z. B. nach einer einzelnen RISO-Messung), den Wert hier eintippen.':n.lern?'<b>Diese Einzelmessung kennt die App noch nicht.</b> Bitte einmal eintippen, was das Display zeigt. Danach übernimmt die App diese Messart selbst.':w.bin&&w.empty?'<b>Auf dem Chip stehen keine Messwerte.</b> Das Gerät hat nur Kennung und Datum geliefert. Messung wiederholen, das Ergebnis im Display stehen lassen und noch einmal auflegen.':'<b>Daten gelesen, Messwert-Format noch nicht bekannt.</b> Es wurde nichts eingetragen.'}</p>
+     <div class="nfclearn"><b>Was zeigt das Messgerät an?</b><span class="hint">Nur Angezeigtes ausfüllen, es kommt in die Zeile.${n.leer||n.lern?'':' Es wird mit den Rohdaten gemerkt – daraus lässt sich die automatische Übernahme ableiten.'}</span>
       <div class="nfcgrid">${nums.filter(c=>!(n.applied&&n.fehlt.length)||n.fehlt.includes(c.id)).map(c=>`<label class="fld"><span>${esc(c.label)}</span><span class="nfcop"><select data-nlop="${c.id}" aria-label="Zeichen vor ${esc(c.label)}">${['','>','<'].map(o=>`<option value="${o.replace('<','&lt;')}"${(n.learnOp[c.id]||'')===o?' selected':''}>${o?esc(o):'='}</option>`).join('')}</select><input inputmode="decimal" data-nl="${c.id}" value="${esc(n.learn[c.id]||'')}"></span></label>`).join('')}</div>
       ${t.cols.some(c=>c.id==='ok')&&!w.mft?`<label class="nfcpass"><input type="checkbox" data-nlok${n.learnOk?' checked':''}> Gerät zeigt PASS → i.O.</label>`:''}
       <button class="btn pri" data-m="nfclearn">${n.leer?'Eintragen':'Eintragen und merken'}</button></div>`:''}
@@ -1423,10 +1446,14 @@ document.addEventListener('input',e=>{const el=e.target;const n=S.nfc;if(!n||!n.
   if(el.dataset.nl)n.learn[el.dataset.nl]=el.value;else if(el.dataset.nlop)n.learnOp[el.dataset.nlop]=el.value;else if('nlok' in el.dataset)n.learnOk=el.checked});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||!S.nfc)return;const n=S.nfc;
   if(b.dataset.m==='nfcundo')nfcUndo();
+  else if(b.dataset.m==='nfcneu'){const m=n.lern;nfcUndo();if(S.cfg&&S.cfg.mftLern){delete S.cfg.mftLern[m.key];saveCfg()}Object.assign(n,{state:'read',lern:{...m,vals:{},gelernt:false},fehlt:[],offen:[],unklar:[],learn:{},learnOp:{}});renderNfc()}
   else if(b.dataset.m==='nfclearn'){const v=Object.fromEntries(Object.entries(n.learn).map(([k,x])=>[k,String(x).replace(/\s+/g,'').replace('.',',')]).filter(([,x])=>x).map(([k,x])=>[k,/^[<>]/.test(x)?x:(n.learnOp[k]||'')+x]));
     if(n.learnOk)v.ok=true;
     if(!Object.keys(v).length){toast('Bitte mindestens einen Wert eintragen.');return}
-    const log=nfcLog();const l=log.find(x=>x.at===n.at);if(l){l.disp=v;nfcLogSave(log)}n.offen=[];n.unklar=[];n.fehlt=n.fehlt.filter(k=>!(k in v));nfcApply(v);renderNfc()}
+    const log=nfcLog();const l=log.find(x=>x.at===n.at);if(l){l.disp=v;nfcLogSave(log)}n.offen=[];n.unklar=[];n.fehlt=n.fehlt.filter(k=>!(k in v));nfcApply(v);
+    if(n.lern&&n.applied){const g=nfcMftLern(n.lern,v);const nm=a=>a.map(k=>(n.t.cols.find(c=>c.id===k)||{}).label||k).join(', ');
+      toast(g.neu.length?`Gelernt: ${nm(g.neu)} wird ab jetzt automatisch übernommen${g.offen.length?`, ${nm(g.offen)} bitte beim nächsten Mal noch einmal eintippen`:''}`:'Eingetragen. Der Platz in den Daten ist noch nicht eindeutig – beim nächsten Mal bitte noch einmal eintippen.')}
+    renderNfc()}
   else if(b.dataset.m==='nfccopy'){navigator.clipboard.writeText(nfcLogText()).then(()=>toast('Auslesungen kopiert'),()=>toast('Kopieren nicht möglich'))}
   else if(b.dataset.m==='close'){S.nfc=null;nfcCtrl&&nfcCtrl.abort()}});
 ['focusin','pointerdown'].forEach(ev=>document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest('#main tr[data-row]');if(!el)return;const t=tplById(S.page);if(!t||!t.onDemand)return;

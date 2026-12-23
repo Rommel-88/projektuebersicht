@@ -125,7 +125,7 @@ VDE 0100-600, VDE 0105-100, VDE 0701, VDE 0702, VDE 0113 – pro Auftrag nur bei
   Vom PAT one werden RISO, IEA und RPE samt PASS/FAIL übernommen; „i.O.“ wird nur gesetzt, wenn kein Wert der Zeile FAIL ist.
   RPE bitte noch mit dem Display vergleichen.
   Vom MFT one („Auto Sequenz“) werden RISO, U, Zi, Ik(Zi), Zs, Ik, IΔ, tA und UB übernommen.
-  Einzelne RISO-Messungen gibt das MFT one nicht per NFC aus, bitte eintippen. „i.O.“ selbst setzen – das MFT one liefert keine Bewertung. Das Wiha-Datenformat ist nicht veröffentlicht: Ist ein Datensatz unbekannt, wird nichts geraten. Dann die Werte vom Display eintippen →
+  Einzelne RISO-Messungen werden ebenfalls übernommen. Andere Einzelmessungen beim ersten Mal eintippen, danach übernimmt die App diese Messart selbst (gilt für alle Geräte). „i.O.“ selbst setzen – das MFT one liefert keine Bewertung. Das Wiha-Datenformat ist nicht veröffentlicht: Ist ein Datensatz unbekannt, wird nichts geraten. Dann die Werte vom Display eintippen →
   „Eintragen und merken“ → „Alle Auslesungen kopieren“ liefert Anzeige + Rohdaten zum Entschlüsseln.
 
 ## Verknüpfen (Unterverteilungen aus einem älteren Auftrag)
