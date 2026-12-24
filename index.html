@@ -547,7 +547,7 @@ aside{background:var(--panel)}
   .grid tr.klapp:not(.auf)>td:not(.kopf){display:none}
   .grid tr.klapp.auf{padding-bottom:8px}.grid tr.klapp.auf td.kopf{border-bottom:1px solid var(--line);margin-bottom:4px}
   .grid tr.klapp td[data-st]{order:1}.grid tr.klapp td.act{order:2}
-  .kopfb{display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:1px 10px;align-items:center;width:100%;min-height:48px;padding:9px 0;border:0;background:none;text-align:left}
+  .kopfb{display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:1px 10px;align-items:center;width:100%;min-height:48px;padding:9px 0;border:0;background:none;text-align:left;touch-action:manipulation;user-select:none;-webkit-user-select:none}
   .kopfb>*{grid-column:1;min-width:0;overflow-wrap:anywhere}
   .kopfb .kz{font-family:var(--f-mono);font-size:13px;color:var(--muted)}.kopfb b{font-size:15.5px;font-weight:600}.kopfb small{font-size:13px;color:var(--muted)}
   .kopfb i{grid-column:2;grid-row:1 / span 3;width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);justify-self:center}
@@ -1307,7 +1307,7 @@ function cellHtml(t,c,r,i,derived){
 const KOPF_ANL=['uv','sk','bez','kabel','ls'],KOPF_GER=['bez','typ','inv'];
 const KOPF={p0600:KOPF_ANL,p0105:KOPF_ANL,p0701:KOPF_GER,p0702:KOPF_GER};
 const isOk=r=>r.c.ok===true||r.c.ok==='x'||r.c.ok==='X';
-const openRows=new Set();
+const openRows=new Set();let tipp={id:'',t:0};
 function kopfInner(t,r){const has=KOPF[t.id].filter(id=>t.cols.some(c=>c.id===id));const v=id=>has.includes(id)?String(r.c[id]??'').trim():'';
   const oben=[v('uv'),v('sk')].filter(Boolean).join(' · '),unten=[v('typ'),v('inv')&&'Nr. '+v('inv'),v('kabel'),v('ls')].filter(Boolean).join(' · ');
   return `${oben?`<span class="kz">${esc(oben)}</span>`:''}${v('bez')||!oben&&!unten?`<b>${esc(v('bez')||'Ohne Bezeichnung')}</b>`:''}${unten?`<small>${esc(unten)}</small>`:''}<i aria-hidden="true"></i>`}
@@ -1802,7 +1802,9 @@ document.addEventListener('click',async e=>{
     case 'import':$('#xlfile').value='';$('#xlfile').click();break;
     case 'export':exportXlsx();break;
     case 'delp':if(S.armed==='delp:'+S.pid){S.armed=null;await deleteProject(S.pid)}else{S.armed='delp:'+S.pid;renderMain()}break;
-    case 'rowtog':{const id=b.dataset.id,on=!openRows.has(id);if(on)openRows.add(id);else openRows.delete(id);const tr=b.closest('tr');if(tr)tr.classList.toggle('auf',on);b.setAttribute('aria-expanded',on);break}
+    case 'rowtog':{const id=b.dataset.id,on=!openRows.has(id);
+      /* Doppeltipp auf dieselbe Zeile; einfaches Tippen wählt sie nur aus. Tastatur/Vorlesehilfe (detail 0) klappt direkt */
+      if(e.detail){const z=tipp.id===id&&e.timeStamp-tipp.t<450;tipp=z?{id:'',t:0}:{id,t:e.timeStamp};if(!z)break}if(on)openRows.add(id);else openRows.delete(id);const tr=b.closest('tr');if(tr)tr.classList.toggle('auf',on);b.setAttribute('aria-expanded',on);break}
     case 'addrow':{const k=skey(t),sh=getSheet(k);const nr={id:uid(),c:{}};openRows.add(nr.id);sh.rows.push(nr);saveSheet(k);renderMain();focusRow(nr.id);break}
     case 'insrow':{const k=skey(t),sh=getSheet(k);const i=sh.rows.findIndex(r=>r.id===b.dataset.id);const nr={id:uid(),c:{}};openRows.add(nr.id);sh.rows.splice(i+1,0,nr);saveSheet(k);renderMain();focusRow(nr.id);break}
     case 'delrow':{const k=skey(t),sh=getSheet(k);const dr=sh.rows.find(r=>r.id===b.dataset.id);if(dr&&dr.lk)sh.gone=[...new Set([...(sh.gone||[]),dr.lk])];if(dr&&dr.slp)sh.slpSkip=[...new Set([...(sh.slpSkip||[]),dr.slp])];sh.rows=sh.rows.filter(r=>r.id!==b.dataset.id);saveSheet(k);renderMain();break}

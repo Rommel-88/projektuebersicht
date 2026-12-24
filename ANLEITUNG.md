@@ -111,7 +111,7 @@ Neue Aufträge bekommen automatisch Jahr + laufende Nummer, z. B. 202601, 202602
 Im Messprotokoll gibt es oben die Reiter **Messungen** (bisherige Seite, Stromkreise aus der Kabelliste) und **+ Prüfung**:
 VDE 0100-600, VDE 0105-100, VDE 0701, VDE 0702, VDE 0113 – pro Auftrag nur bei Bedarf. Entfernen über „⋯“ (Werte bleiben gespeichert).
 - **Am Handy** sind die Zeilen zugeklappt: 0100-600/0105-100 zeigen Verteiler, BMK, Bezeichnung, Leitung und Schutzorgan,
-  0701/0702 Gerät, Hersteller und Inventar-Nr. Antippen öffnet und schließt die restlichen Felder. Zeilen mit „i.O.“ sind grün.
+  0701/0702 Gerät, Hersteller und Inventar-Nr. Doppelt antippen öffnet und schließt die restlichen Felder, einmal antippen wählt die Zeile nur für NFC aus. Zeilen mit „i.O.“ sind grün.
 - **QR stromlaufplan.de** (0100-600 / 0105-100): QR-Code aus „Projekt teilen“ scannen oder Link einfügen, ggf. Passwort der
   Freigabe eingeben (wird nicht gespeichert, nur das Freigabe-Token auf dem Gerät). Übernommen werden BMK, Bezeichnung,
   LS/Kennwert, zugehöriger RCD und die Leitung(en) aus dem Stromlaufplan (mehrere mit „ / “). Änderst du einen dieser Werte
