@@ -522,6 +522,30 @@ aside{background:var(--panel)}
   html{overflow-x:clip}
 }
 
+/* i.O. abgehakte Zeilen leicht grün */
+.grid tr.iok td,.grid tr.iok:hover td{background:var(--ok-soft)}
+/* Lampe in der Auftragsliste: leuchtet, wenn die Summe der Stundenseite 0 oder im Minus ist (nur am PC) */
+.pst{display:inline-flex;align-items:center;gap:8px}
+.lamp{flex:none;width:11px;height:11px;border-radius:50%;background:var(--line);box-shadow:inset 0 0 0 1px rgb(0 0 0 / .18)}
+.lamp.an{background:#2fd158;box-shadow:inset 0 0 0 1px #1e9a3d,0 0 7px 2px rgb(47 209 88 / .65)}
+/* Prüfprotokolle am Handy: nur die Kopfdaten der Zeile, Rest beim Antippen */
+.grid td.kopf{display:none}
+@media (max-width:760px){
+  .lamp{display:none}
+  .grid tr.iok{background:var(--ok-soft)}.grid tr.iok td,.grid tr.iok:hover td{background:none}
+  .grid tr.klapp{padding:0 10px;scroll-margin-top:170px}
+  .grid tr.klapp td.kopf{display:block;grid-column:1 / -1;order:-1}
+  .grid tr.klapp td.kopf::before{content:none}
+  .grid tr.klapp:not(.auf)>td:not(.kopf){display:none}
+  .grid tr.klapp.auf{padding-bottom:8px}.grid tr.klapp.auf td.kopf{border-bottom:1px solid var(--line);margin-bottom:4px}
+  .grid tr.klapp td[data-st]{order:1}.grid tr.klapp td.act{order:2}
+  .kopfb{display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:1px 10px;align-items:center;width:100%;min-height:48px;padding:9px 0;border:0;background:none;text-align:left}
+  .kopfb>*{grid-column:1;min-width:0;overflow-wrap:anywhere}
+  .kopfb .kz{font-family:var(--f-mono);font-size:13px;color:var(--muted)}.kopfb b{font-size:15.5px;font-weight:600}.kopfb small{font-size:13px;color:var(--muted)}
+  .kopfb i{grid-column:2;grid-row:1 / span 3;width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);justify-self:center}
+  tr.auf .kopfb i{transform:rotate(-135deg)}
+}
+
 /* Druck: A4, Firmenlogo, alle Kopfangaben oben, Tabellenkopf wiederholt sich auf Folgeseiten */
 #print{display:none}
 @page{size:A4 portrait;margin:12mm 11mm 14mm 14mm;
@@ -786,7 +810,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36).slice(-4)+Math.random().toString(36).slice(2,8);
 const clone=o=>JSON.parse(JSON.stringify(o??null));
-const num=v=>{if(typeof v==='number')return v;const s=String(v??'').trim().replace(/\s|€/g,'');if(!s)return 0;const n=parseFloat(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return isFinite(n)?n:0};
+/* „1.500“ und „-1.500“ sind Tausenderpunkte; „−“ und „–“ zählen als Minus */
+const num=v=>{if(typeof v==='number')return v;let s=String(v??'').trim().replace(/\s|€/g,'').replace(/^[−–]/,'-');if(!s)return 0;if(/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=parseFloat(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return isFinite(n)?n:0};
 const fmtN=n=>n.toLocaleString('de-DE',{maximumFractionDigits:2});
 const fmtE=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
 const norm=s=>String(s??'').toLowerCase().replace(/[:\s.\-_]/g,'');
@@ -825,8 +850,10 @@ const LocalStore={mode:'local',d:null,
   async setConfig(o){this.d.config=clone(o);this.save()},
   async setProject(id,o){this.d.projects[id]=clone(o);this.save()},
   async delProject(id){delete this.d.projects[id];this.save()},
-  async setSheet(id,o){this.d.sheets[id]=clone(o);this.save()},
-  async delSheet(id){delete this.d.sheets[id];this.save()},
+  async setSheet(id,o){this.d.sheets[id]=clone(o);this.save();this.sum&&this.sum({[id]:clone(o)})},
+  async delSheet(id){delete this.d.sheets[id];this.save();this.sum&&this.sum({[id]:null})},
+  onSums(pages,cb){this.sum=cb;this.loadSums()},
+  loadSums(){this.sum&&this.sum(clone(this.d.sheets),{full:true})},
   async listSheets(pid){return Object.keys(this.d.sheets).filter(k=>this.d.sheets[k].project===pid)},
   async getSheet(id){return clone(this.d.sheets[id]||null)},
   async getHartl(){return clone(this.d.hartl||null)},
@@ -837,7 +864,7 @@ function SupaStore(sb){
   const TAB=uid();const T='docs';
   /* Aufgaben der ToDo-Liste: id "todos/<id>", kind 'sheet', project '_todos' (passt zur bestehenden Tabellenregel, keine Datenbankänderung nötig) */
   const TP='_todos';
-  const subs={cfg:null,proj:null,sheets:null,sheetsPid:null,todo:null};let projCache={},todoCache={};
+  const subs={cfg:null,proj:null,sheets:null,sheetsPid:null,todo:null,sum:null,sumPages:null};let projCache={},todoCache={};
   const chk=({data,error})=>{if(error)throw error;return data};
   /* die Datenbank liefert höchstens 1000 Zeilen je Abfrage – deshalb seitenweise */
   const all=async mk=>{const out=[];for(let i=0;;i+=1000){const d=chk(await mk().order('id').range(i,i+999));out.push(...d);if(d.length<1000)return out}};
@@ -847,6 +874,10 @@ function SupaStore(sb){
   const loadProj=async()=>{const t0=Date.now();const d=await all(()=>sb.from(T).select('id,data').eq('kind','project'));projCache={};d.forEach(r=>projCache[r.id.slice(9)]=r.data);subs.proj&&subs.proj(clone(projCache),{fromCache:false,full:true,t0})};
   const loadSheets=async()=>{const pid=subs.sheetsPid;if(!pid||!subs.sheets)return;const t0=Date.now();const d=await all(()=>sb.from(T).select('id,data').eq('kind','sheet').eq('project',pid));
     const o={};d.forEach(r=>o[r.id.slice(7)]=r.data);if(pid===subs.sheetsPid&&subs.sheets)subs.sheets(o,{fromCache:false,full:true,t0})};
+  /* Stunden- und Materialblätter aller Aufträge für die Lampe in der Auftragsliste; ohne Antwort bleibt sie aus („wird geladen“) */
+  const loadSums=async()=>{if(!subs.sum)return;const t0=Date.now(),o={};
+    for(const pg of subs.sumPages()){const d=await all(()=>sb.from(T).select('id,data').eq('kind','sheet').like('id','sheets/%__'+pg));d.forEach(r=>{if(r.id.endsWith('__'+pg))o[r.id.slice(7)]=r.data})}
+    subs.sum(o,{full:true,t0})};
   const reportErr=e=>{S.error=e;S.loaded=true;updSync();toast('Verbindung zur Datenbank fehlgeschlagen: '+(e&&e.message||e))};
   sb.channel('docs-'+TAB).on('postgres_changes',{event:'*',schema:'public',table:T},p=>{
     const row=p.new&&p.new.id?p.new:null;const id=row?row.id:(p.old&&p.old.id);if(!id)return;
@@ -854,20 +885,23 @@ function SupaStore(sb){
     if(id==='config/main'){if(row&&subs.cfg)subs.cfg(row.data,{fromCache:false});return}
     if(id.startsWith('todos/')){const k=id.slice(6);if(row)todoCache[k]=row.data;else delete todoCache[k];subs.todo&&subs.todo(clone(todoCache));return}
     if(id.startsWith('projects/')){const k=id.slice(9);if(row)projCache[k]=row.data;else delete projCache[k];subs.proj&&subs.proj(clone(projCache),{fromCache:false,full:true});return}
+    if(id.startsWith('sheets/')&&subs.sum)subs.sum({[id.slice(7)]:row?row.data:null});
     if(id.startsWith('sheets/')&&row&&subs.sheets&&row.project===subs.sheetsPid)subs.sheets({[id.slice(7)]:row.data},{fromCache:false});
     else if(id.startsWith('sheets/')&&!row&&subs.sheets&&subs.sheetsPid&&id.slice(7).startsWith(subs.sheetsPid+'__'))subs.sheets({},{deleted:id.slice(7+subs.sheetsPid.length+2)});
   }).subscribe();
-  const reload=()=>{loadCfg().catch(reportErr);loadProj().catch(reportErr);loadSheets().catch(reportErr);loadTodos().catch(reportErr)};
+  const reload=()=>{loadCfg().catch(reportErr);loadProj().catch(reportErr);loadSheets().catch(reportErr);loadTodos().catch(reportErr);loadSums().catch(()=>{})};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reload()});
   addEventListener('online',()=>setTimeout(()=>{retryFailed();reload()},1500));
   /* eigene Änderungen auch in den Zwischenspeicher – sonst holt die nächste Meldung eines anderen Geräts den alten Stand zurück */
   const cache=(id,data)=>{const [c,k]=id.startsWith('projects/')?[projCache,id.slice(9)]:id.startsWith('todos/')?[todoCache,id.slice(6)]:[];if(!c)return;if(data===undefined)delete c[k];else c[k]=clone(data)};
-  const put=async(id,kind,project,data)=>{const r=chk(await sb.from(T).upsert({id,kind,project,data,client:TAB,updated_at:new Date().toISOString()}));cache(id,data);return r};
-  const del=async id=>{const r=chk(await sb.from(T).delete().eq('id',id));cache(id);return r};
+  const put=async(id,kind,project,data)=>{const r=chk(await sb.from(T).upsert({id,kind,project,data,client:TAB,updated_at:new Date().toISOString()}));cache(id,data);if(id.startsWith('sheets/')&&subs.sum)subs.sum({[id.slice(7)]:data});return r};
+  const del=async id=>{const r=chk(await sb.from(T).delete().eq('id',id));cache(id);if(id.startsWith('sheets/')&&subs.sum)subs.sum({[id.slice(7)]:null});return r};
   return{mode:'db',
     onConfig(cb){subs.cfg=cb;loadCfg().catch(reportErr);return()=>{subs.cfg=null}},
     onProjects(cb){subs.proj=cb;loadProj().catch(reportErr);return()=>{subs.proj=null}},
     onSheets(pid,cb){subs.sheets=cb;subs.sheetsPid=pid;loadSheets().catch(reportErr);return()=>{subs.sheets=null;subs.sheetsPid=null}},
+    onSums(pages,cb){subs.sumPages=pages;subs.sum=cb;loadSums().catch(()=>{})},
+    loadSums:()=>loadSums().catch(()=>{}),
     setConfig:o=>put('config/main','config',null,o),
     setProject:(id,o)=>put('projects/'+id,'project',null,o),
     delProject:id=>del('projects/'+id),
@@ -1024,7 +1058,8 @@ async function start(local){
   B.getHartl().then(h=>{if(h&&h.items&&(!S.hartl||h.ts>S.hartl.ts)){S.hartl=h;hartlMap=null;if(S.page==='material')renderMain()}})
     .catch(()=>{}).finally(()=>window.postMessage({hartlPUreq:1},location.origin));
   fsInit();
-  B.onConfig((c,mt)=>{S.cfgReady=true;if(newer('cfg',mt))return;const m=c&&c.pages?migrateCfg(c):null;if(m&&S.cfg&&canon(m)===canon(S.cfg))return;S.cfg=m;renderSoft();if(S.view==='todo')renderSide()});
+  B.onConfig((c,mt)=>{S.cfgReady=true;if(newer('cfg',mt))return;const m=c&&c.pages?migrateCfg(c):null;if(m&&S.cfg&&canon(m)===canon(S.cfg))return;S.cfg=m;renderSoft();if(S.view==='todo')renderSide();const k=sumPages().join();if(k!==S.sumK){S.sumK=k;B.loadSums()}});
+  S.sumK=sumPages().join();B.onSums(sumPages,sumsIn);
   B.onTodos((o,m)=>{let ch=false;
     for(const id of Object.keys(o)){if(newer('t:'+id,m))continue;if(canon(o[id])===canon(S.todos[id]))continue;S.todos[id]=o[id];ch=true}
     for(const id of Object.keys(S.todos)){if(!(id in o)&&!newer('t:'+id,m)){delete S.todos[id];ch=true}}
@@ -1111,12 +1146,27 @@ function renderSide(){
    <input class="search" id="search" type="search" placeholder="Aufträge durchsuchen" value="${esc(S.search)}" aria-label="Aufträge durchsuchen">
    <div class="seg" role="group" aria-label="Aufträge filtern">${FILTERS.map(([v,l])=>`<button data-act="filter" data-v="${v}" class="${S.filter===v?'on':''}" aria-pressed="${S.filter===v}">${l} <small>${cnt[v]}</small></button>`).join('')}</div>
    <div class="plist">${!S.loaded?'<div class="empty">Aufträge werden geladen …</div>':list.length?list.map(([id,p])=>`
-     <button class="pitem${id===S.pid&&S.view!=='todo'?' on':''}${p.status==='fertig'?' done':''}" data-act="open" data-id="${id}"><span class="nr">${esc(p.nr||'—')}</span><b>${esc(p.titel||p.name||'Ohne Titel')}</b>${statusChip(p.status)}<small>${esc([p.name,p.ort].filter(Boolean).join(' · ')||'Kein Auftraggeber eingetragen')}</small></button>`).join('')
+     <button class="pitem${id===S.pid&&S.view!=='todo'?' on':''}${p.status==='fertig'?' done':''}" data-act="open" data-id="${id}"><span class="nr">${esc(p.nr||'—')}</span><b>${esc(p.titel||p.name||'Ohne Titel')}</b><span class="pst">${statusChip(p.status)}${lampHtml(id)}</span><small>${esc([p.name,p.ort].filter(Boolean).join(' · ')||'Kein Auftraggeber eingetragen')}</small></button>`).join('')
      :`<div class="empty">${S.search?'Kein Auftrag passt zur Suche.':all.length?(S.filter==='fertig'?'Keine abgeschlossenen Aufträge.':'Keine offenen Aufträge.'):'Noch keine Aufträge. Lege einen neuen an oder importiere eine Projektübersicht oder einen ganzen Ordner aus Excel.'}</div>`}</div>
    <div class="side-foot">${list.length} von ${all.length} Aufträgen${S.filter==='offen'&&nDone?` · ${nDone} abgeschlossene ausgeblendet`:''}${S.netWarn?' · Verbindung langsam, Daten evtl. nicht aktuell':''}</div>`;
   if(ae){const s=$('#search');s.focus();s.setSelectionRange(s.value.length,s.value.length)}
 }
 const statusChip=s=>{const f=STATUS.find(x=>x[0]===s);return f?`<span class="chip s-${f[0]}">${f[1]}</span>`:'<span></span>'};
+
+/* Lampe: Summe der Stundenseite (Lohn + Material) 0 oder im Minus. Ohne einen einzigen Eintrag bleibt sie aus. */
+const sumTpl=()=>{const t=tplById('stunden');return t&&t.kind==='stunden'?t:cfg().pages.find(p=>p.kind==='stunden')};
+const sumPages=()=>{const t=sumTpl();return t?[t.id,t.materialFrom].filter(Boolean):[]};
+function sumsIn(o,m){if(!S.sums)S.sums={};const pg=sumPages(),pids=new Set();const mine=sid=>pg.includes(sid.slice(sid.lastIndexOf('__')+2));
+  for(const [sid,d] of Object.entries(o)){if(!mine(sid)||newer('s:'+sid,m)&&m)continue;if(d)S.sums[sid]=d;else delete S.sums[sid];pids.add(sid.slice(0,sid.lastIndexOf('__')))}
+  if(m&&m.full){for(const sid of Object.keys(S.sums))if(!(sid in o)&&!newer('s:'+sid,m))delete S.sums[sid];S.sumsOk=true;document.querySelectorAll('#side .pitem').forEach(b=>updLamp(b.dataset.id))}
+  else pids.forEach(updLamp)}
+function lampInfo(pid){const t=sumTpl(),p=S.projects[pid];if(!t||!p)return null;
+  const live=pid===S.pid&&S.sheetsReady;if(!live&&!S.sumsOk)return{an:false,txt:'Summe Stunden wird geladen'};
+  const get=id=>live?S.sheets[id]:S.sums[sheetId(pid,id)];const c=stundenCalc(t,p,get);
+  if(!c.any)return{an:false,txt:'Noch keine Stunden oder Material eingetragen'};
+  const ct=Math.round((c.lohn+c.mat)*100);return{an:ct<=0,txt:'Summe Stunden: '+fmtE((ct||0)/100)}}
+function lampHtml(pid){const l=lampInfo(pid);return l?`<span class="lamp${l.an?' an':''}" role="img" title="${esc(l.txt)}" aria-label="${esc(l.txt)}"></span>`:''}
+function updLamp(pid){const el=pid&&document.querySelector(`#side .pitem[data-id="${CSS.escape(pid)}"] .lamp`);if(!el)return;const h=lampHtml(pid);if(h&&el.outerHTML!==h)el.outerHTML=h}
 
 const FOCUS_ATTRS=['data-odbase','data-r','data-c','data-f','data-k','data-h','data-notes','data-rate','data-gtext','data-tadd','data-bk'];
 function focusKey(){const a=document.activeElement;if(!a||!$('#main').contains(a))return null;
@@ -1137,7 +1187,7 @@ function renderMain(){
   m.innerHTML=`${headHtml(p)}
    <nav class="tabs" aria-label="Seiten">${pages.filter(pg=>!isChild(pg)).map(pg=>`<div class="tabw${pg.id===top?' on':''}"><button class="tab" data-act="tab" data-id="${pg.id}">${esc(pg.name)}</button><button class="tabdots" data-act="tabmenu" data-id="${pg.id}" title="Seitenmenü" aria-label="Menü für ${esc(pg.name)}" aria-haspopup="menu">⋯</button></div>`).join('')}<button class="tab add" data-act="addpage" title="Neue Seite für alle Aufträge">+ Seite</button></nav>
    <section class="page">${!fp&&!S.sheetsReady?'<div class="empty">Auftrag wird geladen …</div>':fp?filesHtml(S.page):tpl?pageHtml(tpl):'<div class="empty">Keine Seiten vorhanden. Lege mit „+ Seite“ die erste an.</div>'}</section>`;
-  restoreFocus(f);growAll();if(fp){hydrateFiles();if(fsReady()&&!scanOf(S.pid))fsScan(S.pid)}
+  restoreFocus(f);growAll();updLamp(S.pid);if(fp){hydrateFiles();if(fsReady()&&!scanOf(S.pid))fsScan(S.pid)}
   const on=m.querySelector('.tabw.on');if(on&&!f){const tb=on.parentElement;tb.scrollLeft=Math.max(0,on.offsetLeft-tb.clientWidth/2+on.offsetWidth/2)}
 }
 function welcome(){return `<div class="welcome"><h1>Projektübersicht</h1>
@@ -1207,18 +1257,19 @@ function derivedRows(t){
   const refs=t.cols.filter(c=>c.type==='ref');
   return src.rows.filter(r=>refs.some(c=>String(r.c[c.ref]??'').trim()!==''));
 }
-function personsOf(t){const p=proj()||{};const names=(t.persons||[]).map(x=>x.name);
-  Object.keys(p.rates||{}).forEach(n=>{if(!names.includes(n))names.push(n)});return names}
-function rateOf(t,name){const p=proj()||{};if(p.rates&&p.rates[name]!=null&&p.rates[name]!=='')return num(p.rates[name]);const x=(t.persons||[]).find(x=>x.name===name);return x?num(x.rate):0}
-function colSum(pg,cid){const sh=S.sheets[pg];if(!sh)return 0;return sh.rows.reduce((a,r)=>a+num(r.c[cid]),0)}
-function stundenCalc(t){
-  const sh=S.sheets[t.id]||{rows:[]};const names=personsOf(t);const first=names[0]||'';
-  const per=names.map(n=>{const h=sh.rows.filter(r=>(r.c.person||first)===n).reduce((a,r)=>a+num(r.c.std),0);return{n,h,r:rateOf(t,n)}});
+/* auch Personen, die nur noch in den Zeilen stehen (in der Vorlage umbenannt oder entfernt) – sonst fehlen ihre Stunden */
+function personsOf(t,p=proj(),sh=S.sheets[t.id]){const names=(t.persons||[]).map(x=>x.name);
+  [...Object.keys(p&&p.rates||{}),...(sh&&sh.rows||[]).map(r=>r.c.person).filter(Boolean)].forEach(n=>{if(!names.includes(n))names.push(n)});return names}
+function rateOf(t,name,p=proj()){p=p||{};if(p.rates&&p.rates[name]!=null&&p.rates[name]!=='')return num(p.rates[name]);const x=(t.persons||[]).find(x=>x.name===name);return x?num(x.rate):0}
+function stundenCalc(t,p=proj(),get=id=>S.sheets[id]){
+  const sh=get(t.id)||{rows:[]};const names=personsOf(t,p,sh);const first=names[0]||'';
+  const per=names.map(n=>{const h=sh.rows.filter(r=>(r.c.person||first)===n).reduce((a,r)=>a+num(r.c.std),0);return{n,h,r:rateOf(t,n,p)}});
   const lohn=per.reduce((a,x)=>a+x.h*x.r,0);
   const matSt=sh.rows.reduce((a,r)=>a+num(r.c.mat),0);
   const mp=t.materialFrom&&tplById(t.materialFrom);const euroCol=mp&&mp.cols.find(c=>c.type==='euro');
-  const matList=euroCol?colSum(mp.id,euroCol.id):0;
-  return{sh,first,per,lohn,matSt,mp,matList,mat:matSt+matList};
+  const mRows=euroCol&&(get(mp.id)||{}).rows||[];const matList=mRows.reduce((a,r)=>a+num(r.c[euroCol.id]),0);
+  const any=sh.rows.some(r=>num(r.c.std)||num(r.c.mat))||mRows.some(r=>num(r.c[euroCol.id]));
+  return{any,sh,first,per,lohn,matSt,mp,matList,mat:matSt+matList};
 }
 function stundenCards(t){
   const {first,per,lohn,matSt,mp,matList,mat}=stundenCalc(t);
@@ -1243,8 +1294,17 @@ function cellHtml(t,c,r,i,derived){
   const tip=hartl&&c.id==='preis'&&r.c.hek!=null?` title="${esc(hartlTip(r))}"`:'';
   return `<td class="${isNum?'num':''}${c.code?' code':''}${wide}${tip?' hartl':''}" data-l="${L}"><input type="text" ${da} value="${esc(v??'')}"${isNum?' inputmode="decimal"':` list="${list}"`} aria-label="${L}"${tip}></td>`;
 }
+/* Prüfprotokolle am Handy: zugeklappt nur diese Spalten, Antippen öffnet/schließt den Rest */
+const KOPF_ANL=['uv','sk','bez','kabel','ls'],KOPF_GER=['bez','typ','inv'];
+const KOPF={p0600:KOPF_ANL,p0105:KOPF_ANL,p0701:KOPF_GER,p0702:KOPF_GER};
+const isOk=r=>r.c.ok===true||r.c.ok==='x'||r.c.ok==='X';
+const openRows=new Set();
+function kopfInner(t,r){const has=KOPF[t.id].filter(id=>t.cols.some(c=>c.id===id));const v=id=>has.includes(id)?String(r.c[id]??'').trim():'';
+  const oben=[v('uv'),v('sk')].filter(Boolean).join(' · '),unten=[v('typ'),v('inv')&&'Nr. '+v('inv'),v('kabel'),v('ls')].filter(Boolean).join(' · ');
+  return `${oben?`<span class="kz">${esc(oben)}</span>`:''}${v('bez')||!oben&&!unten?`<b>${esc(v('bez')||'Ohne Bezeichnung')}</b>`:''}${unten?`<small>${esc(unten)}</small>`:''}<i aria-hidden="true"></i>`}
+function kopfHtml(t,r){const on=openRows.has(r.id);return `<td class="kopf"><button type="button" class="kopfb" data-act="rowtog" data-id="${r.id}" aria-expanded="${on}">${kopfInner(t,r)}</button></td>`}
 function tableHtml(t,sh){
-  const derived=!!t.source;let rows;
+  const derived=!!t.source;let rows;const kopf=!derived&&KOPF[t.id];
   if(derived){rows=derivedRows(t).map(sr=>({sr,r:sh.rows.find(x=>x.id===sr.id)||{id:sr.id,c:{}}}))}
   else rows=sh.rows.map(r=>({r}));
   const cols=t.cols;const sums=cols.some(c=>c.sum);
@@ -1253,10 +1313,11 @@ function tableHtml(t,sh){
   let h=`<div class="twrap"><table class="grid"><colgroup>${cols.map(c=>`<col class="w-${c.w||'m'}">`).join('')}<col class="w-act"></colgroup>
    <thead><tr>${cols.map(c=>`<th${c.type==='zahl'||c.type==='euro'?' class="num"':''}>${esc(c.label)}</th>`).join('')}<th class="addcol"><button class="btn sm ghost" data-act="quickcol" title="Spalte hinzufügen (für alle Aufträge)">+</button></th></tr></thead><tbody>`;
   if(!rows.length)h+=`<tr><td colspan="${cols.length+1}" class="empty" style="padding:14px">${derived?`Noch keine Stromkreise. Sie erscheinen hier, sobald die ${esc((tplById(t.source)||{}).name||'Quellseite')} Einträge hat.`:'Noch keine Einträge. Mit „+ Zeile“ beginnen oder eine Excel-Datei importieren.'}</td></tr>`;
+  const hatOk=cols.some(c=>c.id==='ok'&&c.type==='haken');
   const lkNr=sh.link?((S.projects[sh.link.pid]||{}).nr||''):'';
   rows.forEach(({r,sr},i)=>{const lk=!derived&&r.lk;const tip=lk?`aus Auftrag ${lkNr} übernommen${r.ed?' – hier geändert':''}`:'';
-    const cls=[lk?'lk':'',lk&&r.ed?'ed':'',r.gone?'gone':'',t.onDemand&&r.id===S.selRow?'sel':''].filter(Boolean).join(' ');
-    h+=`<tr data-row="${r.id}"${cls?` class="${cls}"`:''}${lk||r.gone?` title="${esc(r.gone?'Stromkreis ist im Stromlaufplan nicht mehr vorhanden':tip)}"`:''}>${cols.map(c=>cellHtml(t,c,r,i,sr)).join('')}<td class="act">${derived?'':`<button data-act="insrow" data-id="${r.id}" title="Zeile darunter einfügen" aria-label="Zeile darunter einfügen">+</button><button class="del" data-act="delrow" data-id="${r.id}" title="${lk?'Stromkreis entfällt – nur in diesem Auftrag löschen':'Zeile löschen'}" aria-label="Zeile löschen">×</button>`}</td></tr>`});
+    const cls=[lk?'lk':'',lk&&r.ed?'ed':'',r.gone?'gone':'',t.onDemand&&r.id===S.selRow?'sel':'',hatOk&&isOk(r)?'iok':'',kopf?'klapp':'',kopf&&openRows.has(r.id)?'auf':''].filter(Boolean).join(' ');
+    h+=`<tr data-row="${r.id}"${cls?` class="${cls}"`:''}${lk||r.gone?` title="${esc(r.gone?'Stromkreis ist im Stromlaufplan nicht mehr vorhanden':tip)}"`:''}>${kopf?kopfHtml(t,r):''}${cols.map(c=>{const h=cellHtml(t,c,r,i,sr);return kopf&&kopf.includes(c.id)?h.replace('<td','<td data-st'):h}).join('')}<td class="act">${derived?'':`<button data-act="insrow" data-id="${r.id}" title="Zeile darunter einfügen" aria-label="Zeile darunter einfügen">+</button><button class="del" data-act="delrow" data-id="${r.id}" title="${lk?'Stromkreis entfällt – nur in diesem Auftrag löschen':'Zeile löschen'}" aria-label="Zeile löschen">×</button>`}</td></tr>`});
   h+='</tbody>';
   if(sums&&rows.length)h+=`<tfoot><tr>${cols.map(c=>c.sum?`<td data-sum="${c.id}">${sumText(t,c)}</td>`:'<td></td>').join('')}<td></td></tr></tfoot>`;
   h+=`</table></div>${dls}${t.id==='material'?hartlDatalist():''}`;
@@ -1266,7 +1327,7 @@ function tableHtml(t,sh){
 const suggOf=c=>String(c.sugg||'').split(';').map(s=>s.trim()).filter(Boolean);
 function sumText(t,c){const s=getSheet(skey(t)).rows.reduce((a,r)=>a+num(r.c[c.id]),0);return 'Σ '+(c.type==='euro'?fmtE(s):fmtN(s))}
 function refreshSums(t){
-  document.querySelectorAll('#main [data-sum]').forEach(td=>{const c=t.cols.find(x=>x.id===td.dataset.sum);if(c)td.textContent=sumText(t,c)});
+  document.querySelectorAll('#main [data-sum]').forEach(td=>{const c=t.cols.find(x=>x.id===td.dataset.sum);if(c)td.textContent=sumText(t,c)});updLamp(S.pid);
   if(t.kind==='stunden'){const f=focusKey();const old=$('#main .cards');if(old){const d=document.createElement('div');d.innerHTML=stundenCards(t);old.replaceWith(d.firstElementChild);restoreFocus(f)}}
 }
 
@@ -1396,7 +1457,7 @@ function nfcRead(ev){const n=S.nfc;if(!n||$('#modal').hidden||S.modalKind!=='nfc
 /* Werte ohne Rückfrage eintragen; „Rückgängig“ stellt die vorherigen Werte wieder her */
 function nfcApply(vals,fail){const n=S.nfc;const key=skey(n.t);const sh=getSheet(key);let r=n.rowId&&sh.rows.find(x=>x.id===n.rowId);let created=false;
   if(!r){if(!nfcIsGer(n.t)){toast('Die Zeile gibt es nicht mehr – bitte neu auswählen.');return}
-    r={id:uid(),c:{}};sh.rows.push(r);created=true;n.rowId=S.selRow=r.id}
+    r={id:uid(),c:{}};sh.rows.push(r);created=true;n.rowId=S.selRow=r.id;openRows.add(r.id)}
   /* PASS/FAIL je Messwert merken: i.O. nur, solange kein übernommener Wert durchgefallen ist */
   const nfPrev=r.nf&&{...r.nf};if(!fail&&vals.ok===true)delete r.nf;/* von Hand bestätigt */if(fail&&n.t.cols.some(c=>c.id==="ok")){const nf={...(r.nf||{})};for(const k in fail)if(fail[k])nf[k]=1;else delete nf[k];r.nf=nf;vals={...vals,ok:!Object.keys(nf).length&&!n.offen.length}}
 
@@ -1456,7 +1517,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b
     renderNfc()}
   else if(b.dataset.m==='nfccopy'){navigator.clipboard.writeText(nfcLogText()).then(()=>toast('Auslesungen kopiert'),()=>toast('Kopieren nicht möglich'))}
   else if(b.dataset.m==='close'){S.nfc=null;nfcCtrl&&nfcCtrl.abort()}});
-['focusin','pointerdown'].forEach(ev=>document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest('#main tr[data-row]');if(!el)return;const t=tplById(S.page);if(!t||!t.onDemand)return;
+/* „click“ statt „pointerdown“: beim Scrollen am Handy darf die Auswahl (Ziel für NFC) nicht wechseln */
+['focusin','click'].forEach(ev=>document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest('#main tr[data-row]');if(!el)return;const t=tplById(S.page);if(!t||!t.onDemand)return;
   if(S.selRow!==el.dataset.row){S.selRow=el.dataset.row;document.querySelectorAll('#main tr.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
     const z=$('#main .nfcbig small');if(z)z.textContent=nfcTarget(t,getSheet(skey(t)))}}));
 /* stromlaufplan.de: QR-Code scannen (Kamera, BarcodeDetector) oder Link einfügen. Abgleich über Verteiler + BMK:
@@ -1659,6 +1721,8 @@ document.addEventListener('input',e=>{
     if(!row){row={id:el.dataset.r,c:{}};sh.rows.push(row)}
     row.c[el.dataset.c]=el.type==='checkbox'?el.checked:el.value;if(row.lk)row.ed=1;/* übernommene Zeile hier geändert */
     if(t.id==='material')hartlRow(row,el.dataset.c);
+    const tr=el.closest('tr');if(tr&&el.dataset.c==='ok'&&el.type==='checkbox')tr.classList.toggle('iok',el.checked);
+    if(tr&&KOPF[t.id]&&KOPF[t.id].includes(el.dataset.c)){const kb=tr.querySelector('.kopfb');if(kb)kb.innerHTML=kopfInner(t,row)}
     saveSheet(key);
     const c=t.cols.find(x=>x.id===el.dataset.c);
     if(c&&(c.sum||t.kind==='stunden'))refreshSums(t);
@@ -1729,8 +1793,9 @@ document.addEventListener('click',async e=>{
     case 'import':$('#xlfile').value='';$('#xlfile').click();break;
     case 'export':exportXlsx();break;
     case 'delp':if(S.armed==='delp:'+S.pid){S.armed=null;await deleteProject(S.pid)}else{S.armed='delp:'+S.pid;renderMain()}break;
-    case 'addrow':{const k=skey(t),sh=getSheet(k);const nr={id:uid(),c:{}};sh.rows.push(nr);saveSheet(k);renderMain();focusRow(nr.id);break}
-    case 'insrow':{const k=skey(t),sh=getSheet(k);const i=sh.rows.findIndex(r=>r.id===b.dataset.id);const nr={id:uid(),c:{}};sh.rows.splice(i+1,0,nr);saveSheet(k);renderMain();focusRow(nr.id);break}
+    case 'rowtog':{const id=b.dataset.id,on=!openRows.has(id);if(on)openRows.add(id);else openRows.delete(id);const tr=b.closest('tr');if(tr)tr.classList.toggle('auf',on);b.setAttribute('aria-expanded',on);break}
+    case 'addrow':{const k=skey(t),sh=getSheet(k);const nr={id:uid(),c:{}};openRows.add(nr.id);sh.rows.push(nr);saveSheet(k);renderMain();focusRow(nr.id);break}
+    case 'insrow':{const k=skey(t),sh=getSheet(k);const i=sh.rows.findIndex(r=>r.id===b.dataset.id);const nr={id:uid(),c:{}};openRows.add(nr.id);sh.rows.splice(i+1,0,nr);saveSheet(k);renderMain();focusRow(nr.id);break}
     case 'delrow':{const k=skey(t),sh=getSheet(k);const dr=sh.rows.find(r=>r.id===b.dataset.id);if(dr&&dr.lk)sh.gone=[...new Set([...(sh.gone||[]),dr.lk])];if(dr&&dr.slp)sh.slpSkip=[...new Set([...(sh.slpSkip||[]),dr.slp])];sh.rows=sh.rows.filter(r=>r.id!==b.dataset.id);saveSheet(k);renderMain();break}
     case 'edittpl':openTplEditor(S.page);break;
     case 'quickcol':{ensureCfg();const c=col('c'+uid(),'Neue Spalte','text','m');t.cols.push(c);saveCfg();renderMain();openTplEditor(t.id,c.id);break}

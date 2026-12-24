@@ -17,6 +17,8 @@ Dateien in diesem Ordner, die hochgeladen werden:
 - **Drucken:** „Drucken“ auf jeder Seite oder „Alles drucken“ im Kopf. Layout wie die Excel mit Logo. Im Druckdialog „Als PDF speichern“ geht auch.
 - **⋯ am Reiter:** Seite duplizieren, umbenennen, verschieben, drucken, entfernen. Das gilt für alle Aufträge.
 - **Filter links:** Offen / Abgeschlossen / Alle. Den Status stellst du im Kopf des Auftrags ein.
+- **Grüne Lampe neben dem Status (am PC):** leuchtet, wenn die Summe auf der Seite Stunden 0 € oder im Minus ist.
+  Ohne Einträge bei Stunden und Material bleibt sie aus. Mit der Maus darüber steht der Betrag.
 - **Unterverteilung:** Unterreiter UV1, UV2, … pro Auftrag. Beim Import werden die Blätter UV1, UV2, UV10 … automatisch zugeordnet.
 - **ToDo-Liste:** Buckets wie im Planner, Karten abhaken, Fälligkeit, Zuständig, Priorität, Checkliste, Zuordnung zu einem Auftrag.
   Die Aufgaben liegen in derselben Tabelle `docs` (id `todos/…`), es ist keine Datenbankänderung nötig.
@@ -107,6 +109,8 @@ Neue Aufträge bekommen automatisch Jahr + laufende Nummer, z. B. 202601, 202602
 
 Im Messprotokoll gibt es oben die Reiter **Messungen** (bisherige Seite, Stromkreise aus der Kabelliste) und **+ Prüfung**:
 VDE 0100-600, VDE 0105-100, VDE 0701, VDE 0702, VDE 0113 – pro Auftrag nur bei Bedarf. Entfernen über „⋯“ (Werte bleiben gespeichert).
+- **Am Handy** sind die Zeilen zugeklappt: 0100-600/0105-100 zeigen Verteiler, BMK, Bezeichnung, Leitung und Schutzorgan,
+  0701/0702 Gerät, Hersteller und Inventar-Nr. Antippen öffnet und schließt die restlichen Felder. Zeilen mit „i.O.“ sind grün.
 - **QR stromlaufplan.de** (0100-600 / 0105-100): QR-Code aus „Projekt teilen“ scannen oder Link einfügen, ggf. Passwort der
   Freigabe eingeben (wird nicht gespeichert, nur das Freigabe-Token auf dem Gerät). Übernommen werden BMK, Bezeichnung,
   LS/Kennwert, zugehöriger RCD und die Leitung(en) aus dem Stromlaufplan (mehrere mit „ / “). Änderst du einen dieser Werte
