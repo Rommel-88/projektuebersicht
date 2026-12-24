@@ -135,18 +135,32 @@ VDE 0100-600, VDE 0105-100, VDE 0701, VDE 0702, VDE 0113 – pro Auftrag nur bei
   Einzelne RISO-Messungen werden ebenfalls übernommen. Andere Einzelmessungen beim ersten Mal eintippen, danach übernimmt die App diese Messart selbst (gilt für alle Geräte). „i.O.“ selbst setzen – das MFT one liefert keine Bewertung. Das Wiha-Datenformat ist nicht veröffentlicht: Ist ein Datensatz unbekannt, wird nichts geraten. Dann die Werte vom Display eintippen →
   „Eintragen und merken“ → „Alle Auslesungen kopieren“ liefert Anzeige + Rohdaten zum Entschlüsseln.
 
-## Angebotskalkulation
+## Angebotskalkulation und Grundrissplan
 
-Bei Status „Angebot“ zeigt ein Auftrag nur Kabelliste, Materialliste, Stunden und Angebotskalkulation. Mit „In Arbeit“
-erscheinen die übrigen Seiten, die Kalkulation wird ausgeblendet. Einträge gehen dabei nicht verloren.
+Bei Status „Angebot“ zeigt ein Auftrag nur Kabelliste, Materialliste, Stunden und Angebotskalkulation. Mit jedem anderen
+Status erscheinen die übrigen Seiten, und derselbe Plan steht unter „Grundrissplan“. Beide Reiter zeigen dieselben Daten:
+Änderungen im Grundrissplan ändern auch die Stückliste.
 
 1. Oben Installationsart, Installationsweise und KNX wählen.
-2. „+ Plan hochladen (PDF)“. Aus dem PDF liest die App Räume mit m², den Maßstab und Kürzel (z. B. St, 2St, AbS, HA) aus.
+2. Pläne auf die Seite ziehen oder „+ Pläne hochladen“ wählen, auch mehrere auf einmal (PDF, JPG, PNG). Aus dem PDF liest die App Räume mit m², den Maßstab und Kürzel (z. B. St, 2St, AbS, HA) aus.
    Sind keine Symbole eingezeichnet, schlägt sie die Ausstattung je Raum vor (Richtwerte, nicht der Normtext der DIN 18015-2).
    Gescannte Pläne enthalten keinen Text: Maßstab über „Nachmessen“ setzen, Räume mit „+ Raum“ anlegen.
 3. „UV“ wählen und in den Plan klicken. In anderen Geschossen stattdessen den Steigpunkt (↑) setzen.
-4. Symbole ziehen, anklicken zum Ändern oder Löschen. Raumname anklicken: umbenennen, neu vorschlagen, leeren.
+4. Symbole ziehen oder anklicken: Art, Montagehöhe, Raum, Stromkreis und Bemerkung ändern, drehen, duplizieren, löschen. Raumname anklicken: umbenennen, neu vorschlagen, leeren.
 5. Eine Wandansicht (Küchenplan) einem Raum im Grundriss zuordnen. Sie ersetzt dort die vorgeschlagenen Steckdosen und Geräte.
+   Gibt es genau eine Küche, passiert das von selbst.
+6. „Leitung“, „Maß“ und „Text“ zeichnen. Gezeichnete Leitungen und Rohre zählen in der Stückliste mit.
+7. Rechts neben dem Plan Montagehöhen, Stromkreise und Leitungswege ein- und ausblenden.
+8. „Gesamtprojekt als PDF“: Deckblatt, Pläne mit Schriftfeld und Legende in A3 oder A4 (maßstäblich, ohne Skalierung drucken),
+   Raumbuch, Stromkreise, Stückliste. Ist der Projektordner verbunden, kann es zusätzlich unter „Dokumentation“ landen.
+
+Montagehöhen gelten von Oberkante Fertigfußboden bis Mitte Gerät. Die Vorgabe je Geräteart steht unter „Montagehöhen“.
+Tasten am PC: Strg+Z / Strg+Y rückgängig und wiederholen, Entf löschen, R drehen, Pfeiltasten 5 cm (mit Umschalt 50 cm),
+Strg + Mausrad zoomen, Esc abbrechen.
+
+Die Schaltzeichen sind den Zeichen nach DIN EN 60617-11 / DIN 40900-11 nachgezeichnet, Vorlage war die Übersicht bei Wikipedia.
+Keine Normvorlage hatten: Jalousie, Raumthermostat, Bewegungs- und Rauchmelder, Access Point, Wallbox, Dunstabzug, Verteiler,
+Steigpunkt, Klingeltaster, Abzweigdose, Einbaustrahler und Wandleuchte. Die Legende im PDF erklärt jedes Zeichen.
 
 Gerechnet wird so: jeder Raum ein Stromkreis, Großgeräte je eigene Leitung und Sicherung. Leitung zur UV = Länge im Plan
 (rechtwinklig) + 6 m. Im Raum geht es von Dose zu Dose weiter, Mehrfachdosen werden gebrückt. Decke, Fußboden und Wand haben
