@@ -84,7 +84,7 @@ gleicher Dateiname überschreibt. Die Daten in Supabase bleiben unberührt.
 
 ## Datensicherung
 
-Supabase sichert im Gratis-Tarif nicht automatisch dauerhaft. Pro Auftrag kann man jederzeit
+Supabase sichert im Gratis-Tarif nicht automatisch dauerhaft. Deshalb läuft täglich eine Sicherung am PC (siehe „Datensicherung am PC“ ganz unten). Pro Auftrag kann man jederzeit
 **Als Excel speichern** nutzen. Komplett-Export: Supabase → Table Editor → `docs` → Export als CSV.
 Hinweis: Gratis-Projekte werden nach 7 Tagen ohne Nutzung pausiert und lassen sich im Dashboard
 mit einem Klick wieder starten.
@@ -160,7 +160,7 @@ Funktioniert in Chrome oder Edge am PC; am Handy die OneDrive-App benutzen.
   (Auftrags-Nr. am Anfang, auch im Ordner „Archiv“) gefunden. Gibt es keinen, kann er angelegt oder gewählt werden.
 - **Fotos** = alle Bilder/Videos im Projektordner (nach Unterordnern), **Dokumentation** = alle anderen Dateien.
 - Dateien hineinziehen (auch ganze Ordner, auch auf die beiden Knöpfe) oder „hinzufügen“: sie werden im Projektordner
-  unter **Fotos** bzw. **Dokumentation** gespeichert und von OneDrive wie gewohnt abgeglichen. Gleiche Dateien werden übersprungen.
+  unter **Bilder** bzw. **Dokumentation** gespeichert und von OneDrive wie gewohnt abgeglichen. Gleiche Dateien werden übersprungen.
 - Löschen entfernt die Datei im Projektordner (wiederherstellbar über den OneDrive-Papierkorb).
 - **Neuer Auftrag:** Sobald Projektname eingetragen ist (Feld verlassen oder „Kopf schließen“), legt die App den
   OneDrive-Ordner „<Nr> - <Projekt> -“ an – als Kopie des Vorlage-Ordners **„202901 - X“** (Bilder, Dokumentation,
