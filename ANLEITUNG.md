@@ -12,7 +12,9 @@ Dateien in diesem Ordner, die hochgeladen werden:
 `index.html`, `config.js`, `logo.png` (Firmenlogo für den Druck), `manifest.webmanifest`, `icon.svg`, `icon-180.png`, `icon-512.png`
 
 **Funktionen (Stand 06.12.2026):**
-- **Ordner-Import:** Ordner `OneDrive\01_Projekte` auswählen. Pro Projektordner wird die „Projektübersicht“-Datei gelesen.
+- **Optionen (drei Punkte oben rechts neben Abmelden):** Excel-Import, Ordner-Import und OneDrive-Projektordner. Ein gelber Punkt am Knopf heißt:
+  Der Browser braucht wieder deine Erlaubnis für den Projektordner.
+- **Ordner-Import** (unter Optionen): Ordner `OneDrive\01_Projekte` auswählen. Pro Projektordner wird die „Projektübersicht“-Datei gelesen.
   Ordner mit „- X“ am Ende oder im Unterordner „Archiv“ kommen als *Abgeschlossen* rein. Vorhandene Aufträge werden übersprungen oder aktualisiert.
 - **Drucken:** „Drucken“ auf jeder Seite oder „Alles drucken“ im Kopf. Layout wie die Excel mit Logo. Im Druckdialog „Als PDF speichern“ geht auch.
 - **⋯ am Reiter:** Seite duplizieren, umbenennen, verschieben, drucken, entfernen. Das gilt für alle Aufträge.
@@ -69,7 +71,7 @@ Dateien in diesem Ordner, die hochgeladen werden:
 ## 3. Benutzen
 
 - Adresse im Browser öffnen, mit E-Mail + Passwort anmelden.
-- **Excel-Import** links: die bestehenden `… Projektübersicht.xlsx` nacheinander importieren.
+- **Excel-Import** oben rechts unter den drei Punkten: die bestehenden `… Projektübersicht.xlsx` nacheinander importieren.
 - **Handy**: Adresse öffnen, anmelden, dann
   - iPhone (Safari): Teilen-Symbol → **Zum Home-Bildschirm**
   - Android (Chrome): ⋮ → **Zum Startbildschirm hinzufügen** / **App installieren**
@@ -159,8 +161,8 @@ Wird der Preis von Hand geändert, rechnet die Zeile nicht mehr automatisch.
 Fotos und Dokumente bleiben in den **OneDrive-Projektordnern** – nichts wird in Supabase hochgeladen.
 Funktioniert in Chrome oder Edge am PC; am Handy die OneDrive-App benutzen.
 
-- Einmalig links **„OneDrive-Projektordner verbinden“** und den Ordner mit allen Projektordnern wählen
-  (z. B. OneDrive\01_Projekte). Der Browser merkt sich das; ggf. fragt er später einmal „Zugriff erlauben“.
+- Einmalig oben rechts unter den drei Punkten **„OneDrive-Projektordner verbinden“** und den Ordner mit allen Projektordnern wählen
+  (z. B. OneDrive\01_Projekte). Der Browser merkt sich das; ggf. braucht er später wieder die Erlaubnis (gelber Punkt an den drei Punkten).
 - Im Auftragskopf **Fotos** bzw. **Dokumentation** öffnen. Der Projektordner wird über den Ordnernamen
   (Auftrags-Nr. am Anfang, auch im Ordner „Archiv“) gefunden. Gibt es keinen, kann er angelegt oder gewählt werden.
 - **Fotos** = alle Bilder/Videos im Projektordner (nach Unterordnern), **Dokumentation** = alle anderen Dateien.

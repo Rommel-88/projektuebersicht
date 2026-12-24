@@ -289,7 +289,7 @@ tr.gone td{opacity:.5;text-decoration:line-through}
 .linkinfo{grid-column:1/-1;margin-top:6px;font-size:13px;color:var(--muted)}
 tr.lk td{background:color-mix(in srgb,var(--gelb) 10%,transparent)}
 tr.lk td:first-child{box-shadow:inset 3px 0 0 var(--gelb)}tr.lk.ed td:first-child{box-shadow:inset 3px 0 0 var(--rot)}
-.fdimp{width:100%}.fdimp.ok{border-color:var(--gelb)}
+
 .fsconnect{border:1px solid var(--line);border-left:4px solid var(--gelb);border-radius:8px;background:var(--panel);padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .fsconnect p{flex:1 1 100%;margin:0 0 4px}.fsconnect a.btn,.pagebar a.btn{text-decoration:none}
 .odset{margin-top:14px;font-size:13px}.odset summary{cursor:pointer;color:var(--muted);font-weight:600}.odset .fld{margin-top:8px}.odset .hint{margin:6px 0 0}
@@ -410,6 +410,9 @@ body::before{background:var(--chrome)}
 .ver{font-family:var(--f-ui);font-style:normal;font-weight:600;font-size:11.5px;line-height:1.25;letter-spacing:0;color:var(--gelb)}.ver i{font-style:normal;white-space:nowrap}
 .top .sync,.top .user{color:#c9c9c9}
 .top .user .btn{color:#fff;border-color:#444}.top .user .btn svg{display:none}
+.optb{position:relative;flex:none;width:32px;height:32px;padding:0;border:1px solid #444;border-radius:999px;background:transparent;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.optb[hidden]{display:none}.optb:hover{background:#2a2a2a;color:var(--gelb)}
+.optb.warn::after{content:"";position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:var(--gelb);border:2px solid var(--chrome)}
 .top .user .btn:hover{background:#2a2a2a;color:var(--gelb)}
 .sync i{box-shadow:0 0 0 3px rgb(255 255 255 / .08)}
 .sync.busy i{background:var(--gelb)}
@@ -520,11 +523,11 @@ aside{background:var(--panel)}
   .brand small{display:none}
   .top .sync span,.top .user span{display:none}/* E-Mail machte die Seite breiter als das Handy */
   .top .sync.err span{display:inline}
-  .top .user .btn{width:30px;height:34px;padding:0;justify-content:center}.top .user .btn svg{display:block}
-  .top .brand{min-width:0;gap:6px}.top .brand>span{overflow:hidden;text-overflow:ellipsis}
+  .top .user .btn,.optb{width:28px;height:34px;padding:0;justify-content:center}.top .user .btn svg{display:block}
+  .top .brand{min-width:0;gap:5px}.top .brand>span{overflow:hidden;text-overflow:ellipsis}
   /* Platz für Titel und Version auf 360 px, auch mit Zurück-Knopf der installierten App */
-  .top{gap:6px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
-  .top .brand>span{flex:0 1 auto;font-size:13.5px;letter-spacing:0}.top .brand img{height:30px}.appback{width:32px;height:32px}
+  .top{gap:4px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+  .top .brand>span{flex:0 1 auto;font-size:12.8px;letter-spacing:0}.top .brand img{height:27px;padding:2px 3px}.appback{width:30px;height:32px}
   .ver{flex:none;font-size:10px}.ver i{display:block}
   .top:has(.sync.err) .ver{display:none}/* Warnung „Nicht gespeichert!“ geht vor */
   html{overflow-x:clip}
@@ -640,6 +643,7 @@ aside{background:var(--panel)}
   </div>
   <div class="sync local" id="sync"><i></i><span>Lädt …</span></div>
   <div class="user" id="user" hidden></div>
+  <button class="optb" id="opt" data-act="options" type="button" title="Optionen" aria-label="Optionen" aria-haspopup="menu" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="10" cy="4" r="1.800"/><circle cx="10" cy="10" r="1.800"/><circle cx="10" cy="16" r="1.800"/></svg></button>
 </header>
 <div class="gate" id="gate" hidden></div>
 <div class="shell" id="shell">
@@ -1058,7 +1062,7 @@ async function boot(){
 }
 let started=false;
 async function start(local){
-  if(started)return;started=true;hideGate();
+  if(started)return;started=true;hideGate();$('#opt').hidden=false;
   if(!local){B=SupaStore(SB);S.mode='db';
     const {data}=await SB.auth.getUser();const mail=data&&data.user&&data.user.email||'';
     const u=$('#user');u.hidden=false;u.innerHTML=`<span>${esc(mail)}</span><button class="btn sm ghost" data-gate="logout" title="Abmelden" aria-label="Abmelden"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H4v14h4M12.500 6.500L16 10l-3.500 3.500M16 10H8"/></svg><span>Abmelden</span></button>`;}
@@ -1142,21 +1146,20 @@ function sortedProjects(){
     .filter(([id,p])=>S.filter==='alle'||(S.filter==='fertig')===(p.status==='fertig'))
     .sort((a,b)=>String(b[1].nr||'').localeCompare(String(a[1].nr||''),'de',{numeric:true})||String(a[1].titel||'').localeCompare(String(b[1].titel||'')));
 }
-function renderSide(){
+function renderSide(){updOpt();
   const list=sortedProjects();
   const ae=document.activeElement&&document.activeElement.id==='search';
   const all=Object.values(S.projects);const nDone=all.filter(p=>p.status==='fertig').length;
   const cnt={offen:all.length-nDone,fertig:nDone,alle:all.length};const nTodo=openTodoCount();
   $('#side').innerHTML=`
    <div class="side-actions"><button class="btn pri" data-act="newp">+ Neuer Auftrag</button></div>
-   <div class="side-actions"><button class="btn" data-act="import" title="Eine Projektübersicht.xlsx importieren">Excel-Import</button><button class="btn" data-act="importdir" title="Einen Ordner mit allen Projektordnern importieren, z. B. OneDrive\\01_Projekte">Ordner-Import</button></div>
-   ${fsOk()?`<button class="btn fdimp${fsReady()?' ok':''}" data-act="${S.fs.root&&S.fs.perm!=='granted'?'fsgrant':'fsconnect'}" title="Ordner mit allen Projektordnern (z. B. OneDrive\\01_Projekte) für Fotos und Dokumentation">${!S.fs.root?'OneDrive-Projektordner verbinden':fsReady()?'Projektordner: '+esc(S.fs.root.name)+' ✓ (ändern)':'Zugriff auf '+esc(S.fs.root.name)+' erlauben'}</button>`:''}
+
    <button class="navbtn${S.view==='todo'?' on':''}" data-act="todo"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.5"/><path d="M4.5 8.2l2.2 2.2 4.6-4.8" fill="none" stroke="var(--ok)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>ToDo-Liste<span class="cnt">${nTodo} offen</span></button>
    <input class="search" id="search" type="search" placeholder="Aufträge durchsuchen" value="${esc(S.search)}" aria-label="Aufträge durchsuchen">
    <div class="seg" role="group" aria-label="Aufträge filtern">${FILTERS.map(([v,l])=>`<button data-act="filter" data-v="${v}" class="${S.filter===v?'on':''}" aria-pressed="${S.filter===v}">${l} <small>${cnt[v]}</small></button>`).join('')}</div>
    <div class="plist">${!S.loaded?'<div class="empty">Aufträge werden geladen …</div>':list.length?list.map(([id,p])=>`
      <button class="pitem${id===S.pid&&S.view!=='todo'?' on':''}${p.status==='fertig'?' done':''}" data-act="open" data-id="${id}"><span class="nr">${esc(p.nr||'—')}</span><b>${esc(p.titel||p.name||'Ohne Titel')}</b><span class="pst">${statusChip(p.status)}${lampHtml(id)}</span><small>${esc([p.name,p.ort].filter(Boolean).join(' · ')||'Kein Auftraggeber eingetragen')}</small></button>`).join('')
-     :`<div class="empty">${S.search?'Kein Auftrag passt zur Suche.':all.length?(S.filter==='fertig'?'Keine abgeschlossenen Aufträge.':'Keine offenen Aufträge.'):'Noch keine Aufträge. Lege einen neuen an oder importiere eine Projektübersicht oder einen ganzen Ordner aus Excel.'}</div>`}</div>
+     :`<div class="empty">${S.search?'Kein Auftrag passt zur Suche.':all.length?(S.filter==='fertig'?'Keine abgeschlossenen Aufträge.':'Keine offenen Aufträge.'):'Noch keine Aufträge. Lege einen neuen an oder importiere eine Projektübersicht oder einen ganzen Ordner aus Excel (oben rechts unter „⋮“).'}</div>`}</div>
    <div class="side-foot">${list.length} von ${all.length} Aufträgen${S.filter==='offen'&&nDone?` · ${nDone} abgeschlossene ausgeblendet`:''}${S.netWarn?' · Verbindung langsam, Daten evtl. nicht aktuell':''}</div>`;
   if(ae){const s=$('#search');s.focus();s.setSelectionRange(s.value.length,s.value.length)}
 }
@@ -1201,7 +1204,7 @@ function renderMain(){
 }
 function welcome(){return `<div class="welcome"><h1>Projektübersicht</h1>
   <p>Jeder Auftrag hat dieselben Seiten: Kabelliste, Materialliste, Stunden, Unterverteilung, Netzwerk, KNX, Messprotokoll und Merkzettel. Deine Einträge gelten nur für den jeweiligen Auftrag. Nur der Merkzettel ist überall gleich.</p>
-  <ol><li>Links einen Auftrag öffnen, neu anlegen oder eine bestehende <b>Projektübersicht.xlsx</b> importieren.</li>
+  <ol><li>Links einen Auftrag öffnen, neu anlegen oder oben rechts unter <b>⋮</b> eine bestehende <b>Projektübersicht.xlsx</b> importieren.</li>
   <li>Mit <b>+ Seite</b> rechts neben den Reitern neue Seiten hinzufügen, mit <b>Seite anpassen</b> Spalten ändern. Das gilt sofort für alle Aufträge.</li>
   <li>Alles wird automatisch gespeichert${S.mode==='db'?' und ist auf jedem Gerät verfügbar, auch am Handy':''}.</li></ol>
   ${S.mode==='local'?'<p class="banner warn">Diese Ansicht speichert nur im Browser dieses Geräts. Für alle Geräte die Supabase-Verbindung in config.js eintragen (siehe ANLEITUNG.md).</p>':''}</div>`}
@@ -1765,6 +1768,7 @@ document.addEventListener('click',async e=>{
     case 'lbdl':{const f=lbCur();if(f)downloadFile(f);break}
     case 'lbdel':{const f=lbCur();if(!f)break;if(b.classList.contains('armed')){removeFiles(S.lb.kind,[f.id]);lbAfterDelete()}else{b.classList.add('armed');b.textContent='Wirklich löschen?'}break}
     case 'lbclose':closeModal();break;
+    case 'options':openOptions(b);break;
     case 'fsconnect':fsConnect();break;
     case 'fsgrant':fsGrant();break;
     case 'fsrescan':S.fs.scans[S.pid]=null;renderMain();fsScan(S.pid);break;
@@ -1777,7 +1781,7 @@ document.addEventListener('click',async e=>{
     case 'filter':S.filter=b.dataset.v;try{localStorage.setItem('pu-filter',S.filter)}catch(x){}renderSide();break;
     case 'todo':S.view='todo';S.todoPid='';remember();render();window.scrollTo(0,0);break;
     case 'ptodos':S.view='todo';S.todoPid=S.pid;remember();render();window.scrollTo(0,0);break;
-    case 'importdir':$('#xldir').value='';$('#xldir').click();break;
+
     case 'print':printPages(printList([S.page],false));break;
     case 'printall':printPages(printList(cfg().pages.filter(x=>pageOn(x)).map(x=>x.id),true));break;
     case 'pruefadd':openPruefAdd(b);break;
@@ -1799,7 +1803,7 @@ document.addEventListener('click',async e=>{
     case 'unlink':unlinkProject();break;
     case 'head':S.headOpen=!S.headOpen;renderMain();if(!S.headOpen)maybeCreateDir();break;
     case 'newp':newProject();break;
-    case 'import':$('#xlfile').value='';$('#xlfile').click();break;
+
     case 'export':exportXlsx();break;
     case 'delp':if(S.armed==='delp:'+S.pid){S.armed=null;await deleteProject(S.pid)}else{S.armed='delp:'+S.pid;renderMain()}break;
     case 'rowtog':{const id=b.dataset.id,on=!openRows.has(id);
@@ -1852,6 +1856,17 @@ function openSubMenu(btn,t,id){if(!t||!t.multi)return;const subs=subsOf(t);const
     {label:'Nach rechts →',disabled:i<1||i>=subs.length-1,run:()=>subMove(t,id,1)},
     '-',
     {label:nm+' entfernen',danger:true,disabled:subs.length<2,confirm:'Mit allen Zeilen entfernen?',run:()=>subDel(t,k)}])}
+
+/* ---------- Optionen (drei Punkte oben rechts) ---------- */
+/* gelber Punkt am Knopf: der Browser verlangt die Freigabe des Projektordners neu, sonst fehlen Fotos/Ordner unbemerkt */
+const fsAsk=()=>!!(fsOk()&&S.fs.root&&S.fs.perm!=='granted');
+function updOpt(){const o=$('#opt');if(!o)return;const w=fsAsk();o.classList.toggle('warn',w);const t=w?`Optionen – Zugriff auf „${S.fs.root.name}“ erlauben`:'Optionen';o.title=t;o.setAttribute('aria-label',t)}
+function openOptions(btn){
+  const pick=id=>{const i=$(id);i.value='';i.click()};
+  const m=[{label:'Excel-Import',run:()=>pick('#xlfile')},{label:'Ordner-Import',run:()=>pick('#xldir')}];
+  if(fsOk())m.push('-',fsAsk()?{label:`Zugriff auf „${S.fs.root.name}“ erlauben`,run:fsGrant}:{label:S.fs.root?`Projektordner: ${S.fs.root.name} ✓ (ändern)`:'OneDrive-Projektordner verbinden',run:fsConnect});
+  if(fsAsk())m.push({label:'Anderen Projektordner wählen',run:fsConnect});
+  openMenu(btn,m)}
 
 /* ---------- Seiten-Menü (drei Punkte am Reiter) ---------- */
 function closeMenu(){const m=$('#menu');if(m)m.remove()}
@@ -2204,7 +2219,7 @@ async function fsRootProblem(h){if(rootNameBad(h.name))return `„${h.name}“ i
   let n=0;try{for await(const [nm,e] of h.entries())if(e.kind==='directory'&&PROJ_DIR_RE.test(nm)&&++n>=2)break}catch(e){}
   return n>=2||/projekt/i.test(h.name)?'':`In „${h.name}“ liegen keine Projektordner („JJJJNN - …“).`}
 async function fsInit(){if(!fsOk())return;try{const h=await FsDb.get('h','root');if(!h)return;
-  if(rootNameBad(h.name)){await FsDb.put('h','root',null).catch(()=>{});renderSide();toast(`Falscher Ordner „${h.name}“ war verbunden – bitte in der Seitenleiste neu mit „01_Projekte“ verbinden.`);return}
+  if(rootNameBad(h.name)){await FsDb.put('h','root',null).catch(()=>{});renderSide();toast(`Falscher Ordner „${h.name}“ war verbunden – bitte oben rechts unter „⋮“ neu mit „01_Projekte“ verbinden.`);return}
   S.fs.root=h;S.fs.perm=await h.queryPermission({mode:'readwrite'});
   renderSide();if(S.fs.perm==='granted'){if(S.pid)fsScan(S.pid);setTimeout(fsCreatePending,4000)}}catch(e){}}
 async function fsConnect(){if(!fsOk()){toast('Das geht nur in Chrome oder Edge am PC.');return}
