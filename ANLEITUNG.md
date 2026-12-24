@@ -141,7 +141,7 @@ Bei Status „Angebot“ zeigt ein Auftrag nur Kabelliste, Materialliste, Stunde
 Status erscheinen die übrigen Seiten, und derselbe Plan steht unter „Grundrissplan“. Beide Reiter zeigen dieselben Daten:
 Änderungen im Grundrissplan ändern auch die Stückliste.
 
-1. Oben Installationsart, Installationsweise und KNX wählen.
+1. Oben Schalterprogramm, Installationsart, Installationsweise und KNX wählen.
 2. Pläne auf die Seite ziehen oder „+ Pläne hochladen“ wählen, auch mehrere auf einmal (PDF, JPG, PNG). Aus dem PDF liest die App Räume mit m², den Maßstab und Kürzel (z. B. St, 2St, AbS, HA) aus.
    Sind keine Symbole eingezeichnet, schlägt sie die Ausstattung je Raum vor (Richtwerte, nicht der Normtext der DIN 18015-2).
    Gescannte Pläne enthalten keinen Text: Maßstab über „Nachmessen“ setzen, Räume mit „+ Raum“ anlegen.
@@ -167,6 +167,11 @@ Gerechnet wird so: jeder Raum ein Stromkreis, Großgeräte je eigene Leitung und
 verschiedene Wege; beim Fußboden kommen Leerrohre dazu. Zuschlag, Raumhöhe und Leitungstypen stehen unter „Rechenannahmen“.
 Kein Verschnitt enthalten. Querschnitt, Absicherung und Spannungsfall vor der Ausführung prüfen.
 
+**Schalterprogramm** (Busch-Jaeger, Gira, Jung): füllt Steckdosen, Rahmen, Schalter, Taster, Dimmer, Jalousieschalter, Raumthermostat,
+Bewegungsmelder, Netzwerk- und Antennendosen mit Hartl-Artikeln. Preis je Einheit = Einsatz + Abdeckung, jeweils EK × 1,19 × 1,2.
+Ein eigener Preis oder Artikel gilt nur für dieses Programm; Feld leeren stellt den Hartl-Preis wieder her.
+In der Materialliste stehen Einsatz und Abdeckung als eigene Zeilen mit Hartl-Nummer. KNX-Taster und Außensteckdosen gehören nicht dazu.
+
 Preise einmal eintragen oder einen Hartl-Artikel wählen, sie gelten dann für alle Aufträge. „In Materialliste übernehmen“ und
 „In Kabelliste übernehmen“ kann man wiederholen: Es entstehen keine doppelten Zeilen, von Hand geänderte Felder bleiben.
 In der Datenbank liegt nur ein Bild des Plans, nicht die PDF selbst.
@@ -183,7 +188,8 @@ Im Auftragskopf **Verknüpfen** → älteren Auftrag wählen → **Verknüpfen u
 
 ## Hartl-Preise (Materialliste)
 
-1. Tampermonkey-Skript `Userscripts/hartl-bestellte-artikel.user.js` (ab Version 1.2) installieren bzw. aktualisieren.
+1. Tampermonkey-Skript `Userscripts/hartl-bestellte-artikel.user.js` (ab Version 1.3) installieren bzw. aktualisieren.
+   Version 1.3 fragt auch die Artikel der Schalterprogramme ab. Vorher die Projektübersicht einmal im selben Browser öffnen.
 2. Bei Hartl anmelden, **Strg+Y** → **„Preise → Projektübersicht“**. Das Skript liest für jeden bestellten Artikel
    den persönlichen Netto-Preis inkl. Zuschläge (z. B. Kupfer) und rechnet auf 1 Stück bzw. 1 Meter um (dauert ca. 1 Minute).
 3. Projektübersicht im selben Browser öffnen oder neu laden → Meldung „Hartl-Preise übernommen“.

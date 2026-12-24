@@ -559,7 +559,7 @@ aside{background:var(--panel)}
 
 /* Angebotskalkulation */
 .tabs{overflow-y:hidden}
-.kopts{display:flex;flex-wrap:wrap;gap:12px 22px}.kseg{align-self:flex-start;max-width:100%}.kseg button{padding:7px 13px}
+.kopts{display:flex;flex-wrap:wrap;gap:12px 22px}.kprog select{min-width:250px}.kseg{align-self:flex-start;max-width:100%}.kseg button{padding:7px 13px}
 .kmore summary{cursor:pointer;font-weight:600;font-size:13px}.kmore>*+*{margin-top:10px}
 .kbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.kwarn{color:var(--warn);font-size:13px;font-weight:600}.kzoom{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12.5px}
 .ktools{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 14px}.kgrp{display:flex;flex-wrap:wrap;gap:4px}.kgrp small{flex-basis:100%;font-size:11px;color:var(--muted)}
@@ -1108,7 +1108,7 @@ async function start(local){
   const t=setTimeout(()=>{if(!S.loaded){S.loaded=true;S.netWarn=true;render()}},10000);
   /* Hartl-Preise laden, danach beim Tampermonkey-Skript nach neueren fragen */
   B.getHartl().then(h=>{if(h&&h.items&&(!S.hartl||h.ts>S.hartl.ts)){S.hartl=h;hartlMap=null;if(S.page==='material')renderMain()}})
-    .catch(()=>{}).finally(()=>window.postMessage({hartlPUreq:1},location.origin));
+    .catch(()=>{}).finally(()=>window.postMessage({hartlPUreq:1,arts:[...KP_ARTS].map(a=>{const i=hartlIndex().get(a);return{a,d:i?i.d:'',t:i?i.t:''}})},location.origin));
   fsInit();
   B.onConfig((c,mt)=>{S.cfgReady=true;if(newer('cfg',mt))return;const m=c&&c.pages?migrateCfg(c):null;if(m&&S.cfg&&canon(m)===canon(S.cfg))return;S.cfg=m;renderSoft();if(S.view==='todo')renderSide();const k=sumPages().join();if(k!==S.sumK){S.sumK=k;B.loadSums()}});
   S.sumK=sumPages().join();B.onSums(sumPages,sumsIn);
@@ -1748,8 +1748,11 @@ function hartlRow(row,cid){
   const pi=document.getElementById(`c-${row.id}-preis`);if(pi){pi.value=row.c.preis;pi.title=hartlTip(row);pi.parentElement.classList.add('hartl')}
   const t=tplById('material');if(t)setTimeout(()=>refreshSums(t),0)}
 async function hartlReceive(d){if(!d||!Array.isArray(d.items)||!d.items.length)return;
+  if(!S.hartl)try{S.hartl=await B.getHartl()}catch(e){return}
   if(S.hartl&&S.hartl.ts>=d.ts)return;
-  S.hartl={ts:d.ts,items:d.items.map(it=>({a:String(it.a||''),d:String(it.d||''),t:String(it.t||''),u:String(it.u||''),ek:+it.ek||0})).filter(it=>it.a&&it.ek>0)};hartlMap=null;
+  /* Artikel der Schalterprogramme behalten, wenn die neue Liste sie nicht enthält */
+  const da=new Set(d.items.map(i=>String(i.a))),alt=((S.hartl&&S.hartl.items)||[]).filter(i=>KP_ARTS.has(i.a)&&!da.has(i.a));
+  S.hartl={ts:d.ts,items:alt.concat(d.items).map(it=>({a:String(it.a||''),d:String(it.d||''),t:String(it.t||''),u:String(it.u||''),ek:+it.ek||0})).filter(it=>it.a&&it.ek>0)};hartlMap=null;
   try{await B.setHartl(S.hartl)}catch(e){toast('Hartl-Preise konnten nicht gespeichert werden: '+(e.message||e))}
   toast(`Hartl-Preise übernommen: ${S.hartl.items.length} Artikel`);if(S.page==='material')renderMain()}
 window.addEventListener('message',e=>{if(e.source===window&&e.data&&e.data.hartlPU&&B)hartlReceive(e.data)});
@@ -2715,7 +2718,7 @@ const kOn=()=>S.page==='_kalk'||S.page==='_plan';
 const pageVis=(t,p=proj())=>pageOn(t,p)&&(!isAng(p)||ANG_PAGES.includes(rootOf(t).id));
 const K_BAU=[['mauer','Mauerwerk'],['hohl','Hohlwand'],['alt','Altbestand'],['holz','Holzhaus']];
 const K_WEG=[['decke','Decke'],['boden','Fußboden'],['wand','Nur Wand']];
-const K_DEF={bau:'mauer',weg:'decke',knx:false,rh:2.5,zu:6,kRaum:'NYM-J 5x1,5 mm²',kDose:'NYM-J 3x1,5 mm²'};
+const K_DEF={prog:'',bau:'mauer',weg:'decke',knx:false,rh:2.5,zu:6,kRaum:'NYM-J 5x1,5 mm²',kDose:'NYM-J 3x1,5 mm²'};
 /* Symbole: [Kürzel, Name, Gruppe, Einbauhöhe in m, eigener Stromkreis (Leitung, LS, Pole)] */
 const KT={
   uv:['UV','Unterverteilung','uv',1.4],steig:['↑','Steigpunkt zur UV (anderes Geschoss)','uv',0],
@@ -2773,6 +2776,26 @@ const KM={
   kHeiz:[4,'KNX-Heizungsaktor 6-fach','Stk.'],kNetz:[4,'KNX-Spannungsversorgung 640 mA','Stk.'],kIp:[4,'KNX-IP-Schnittstelle','Stk.'],kKl:[4,'KNX-Busklemme','Stk.'],
   ls1:[5,'LS-Schalter B16 1-polig','Stk.'],ls3:[5,'LS-Schalter B16 3-polig','Stk.'],ls332:[5,'LS-Schalter B32 3-polig','Stk.'],ls10:[5,'LS-Schalter B10 1-polig','Stk.'],rcd:[5,'RCD 40 A / 30 mA Typ A, 4-polig','Stk.'],
   schiene:[5,'Phasenschiene 3-phasig','Stk.'],spd:[5,'Überspannungsschutz Typ 2','Stk.'],hs:[5,'Hauptschalter 63 A 3-polig','Stk.'],rk:[5,'Installations-Reihenklemme L/N/PE','Stk.'],verdr:[5,'Verdrahtungsmaterial Verteiler','Psch.'],patch:[5,'Patchpanel 24 Ports Cat.6A','Stk.']};
+/* Schalterprogramme: Position der Stückliste → Hartl-Artikelnummern (Einsatz + Abdeckung). Preise stehen nur in der Datenbank (config/hartl). */
+const kpBau=(E,c)=>{const [sd,r1,r2,r3,w,s,p,dim,rt,lan,tv,...bwm]=c.split(' ');return{sd:[sd],r1:[r1],r2:[r2],r3:[r3],sch:[E.sch,w],ser:[E.ser,s],krz:[E.krz,w],tas:[E.tas,w],jal:[E.jal,p],dim:[E.dim,dim],rt:[E.rt,rt],lan:['7335500',lan],tv:['3825510',tv],bwm}};
+const KP_BJ={sch:'3021300',ser:'3021200',krz:'3021400',tas:'3021511',jal:'3021910',dim:'5306594',rt:'1938004'},
+  KP_GI={sch:'7728234',ser:'7728231',krz:'7728237',tas:'7728257',jal:'7728266',dim:'3189554',rt:'8128468'},
+  KP_JU={sch:'3051300',ser:'3051200',krz:'3051400',tas:'3051511',jal:'3051913',dim:'5488320',rt:'7709013'},
+  KP_G55=r=>kpBau(KP_GI,`8170504 ${r} 7728334 7728325 7728316 3038628 8170291 3038371 3034141 1969068 1969023`);
+const KPROG={
+  'bj-balance':['Busch-Jaeger','Busch-balance SI, alpinweiß',kpBau(KP_BJ,'5306292 5306245 5306248 5306250 5306254 5306257 5306215 5306597 1938018 5306274 5306220 5789128 1388241')],
+  'bj-reflex':['Busch-Jaeger','Reflex SI, alpinweiß',kpBau(KP_BJ,'3025585 3025815 3025855 3025860 3025190 3025205 3025235 3025295 1938016 3028323 3021974 5789128 1388231')],
+  'bj-future':['Busch-Jaeger','future linear, studioweiß',kpBau(KP_BJ,'3022634 3023341 3023350 3023359 3022356 3022342 3022349 3025593 1938027 3022618 3022181 5789128 1388236')],
+  'bj-axcent':['Busch-Jaeger','Busch-axcent, studioweiß',kpBau(KP_BJ,'3022634 3024752 3024812 3024753 3022356 3022342 3022349 3025593 1938027 3022618 3022181 5789128 1388236')],
+  'gi-st55':['Gira','Standard 55, reinweiß glänzend',KP_G55('3038305 3038308 3038311')],
+  'gi-e2':['Gira','E2, reinweiß glänzend',KP_G55('3038306 3038309 3038312')],
+  'gi-e3':['Gira','E3, reinweiß',KP_G55('3139666 3139682 3139698')],
+  'gi-esprit':['Gira','Esprit, Glas weiß',KP_G55('3034168 3034169 3034170')],
+  'ju-as500':['Jung','AS 500, alpinweiß',kpBau(KP_JU,'1197103 3055380 3055393 3055412 3055496 3055445 3055444 6518895 7709024 3057023 3052975 5488312 5488356')],
+  'ju-a550':['Jung','A 550, alpinweiß',kpBau(KP_JU,'1197103 3197318 3197319 3197320 3053038 3053058 3053053 6518895 7709024 3057023 3052975 5488312 5488356')],
+  'ju-ls990':['Jung','LS 990, alpinweiß',kpBau(KP_JU,'1197693 3055116 3055126 3055136 3055306 3055406 3055416 6518915 7709041 3052026 3055198 5488312 5488603')]};
+const KP_ARTS=new Set(Object.values(KPROG).flatMap(p=>Object.values(p[2]).flat()));
+const kpName=v=>KPROG[v]?`${KPROG[v][0]} ${KPROG[v][1]}`:'';
 const kZ0=()=>innerWidth<=760?2:1;
 const K={sel:'',ann:'',pts:[],full:false,vis:{h:true,sk:false,weg:false,raum:true},hist:[],fut:[],last:'',hp:'',tool:'',plan:'',zoom:kZ0(),cal:null,busy:'',url:{},drag:null};
 const kSheet=()=>{const sh=getSheet('kalk');if(!sh.plans)sh.plans=[];return sh};
@@ -3032,10 +3055,16 @@ function kalkCalc(sh){const o=kOpt(sh),M=new Map(),warn=[],kr=[];const add=(k,q)
   if(weg==='boden'){if(rohrLen)add('rschelle',Math.ceil(rohrLen/.8))}else if(homeLen){if(weg==='decke')add('sammel',Math.ceil(homeLen/6/.6));add('nagel',Math.ceil((weg==='decke'?feinLen:feinLen+homeLen)*2))}
   if(nSym&&ohneUv)warn.unshift('Unterverteilung fehlt. Bitte „Unterverteilung“ wählen und in den Plan klicken (in anderen Geschossen den Steigpunkt). Bis dahin zählt nur der Zuschlag je Leitung.');
   const ord=Object.keys(KM);const items=[...M].filter(([,q])=>q>0).map(([k,q])=>{const d=k.startsWith('k:')?[2,k.slice(2),'m']:k.startsWith('r:')?[3,`Leerrohr flexibel ${k.slice(2)}, für Estrich/Beton (750 N)`,'m']:k.startsWith('ls:')?[5,`LS-Schalter ${k.split(':')[1]} ${k.split(':')[2]}-polig`,'Stk.']:k.startsWith('uv:')?[5,`Verteiler ${k.slice(3)}-reihig (12 TE je Reihe)`,'Stk.']:KM[k];
-    const calc=Math.ceil(q-1e-6);const ov=(sh.ovr||{})[k];return{k,g:d[0],n:d[1],u:d[2],calc,q:ov!=null?ov:calc,ov:ov!=null,...kPreis(k)}}).sort((a,b)=>a.g-b.g||(ord.indexOf(a.k)-ord.indexOf(b.k))||a.n.localeCompare(b.n,'de',{numeric:true}));
+    const calc=Math.ceil(q-1e-6);const ov=(sh.ovr||{})[k];return{k,g:d[0],n:d[1],u:d[2],calc,q:ov!=null?ov:calc,ov:ov!=null,...kPreis(k,o.prog)}}).sort((a,b)=>a.g-b.g||(ord.indexOf(a.k)-ord.indexOf(b.k))||a.n.localeCompare(b.n,'de',{numeric:true}));
   return{o,items,kr,warn,nSym,ways,own,sum:items.reduce((a,x)=>a+(x.vk||0)*x.q,0),ohne:items.filter(x=>x.vk==null).length}}
 /* Preise: einmal je Position gewählt, gilt für alle Aufträge (Vorlage). Hartl-Artikel rechnen mit dem aktuellen Einkaufspreis. */
-function kPreis(k){const a=(cfg().kalkArt||{})[k];if(!a)return{};if(a.a){const it=hartlIndex().get(String(a.a));if(it)return{vk:Math.round(it.ek*HARTL_F*100)/100,it};return{vk:a.vk,lbl:a.l}}return{vk:a.vk}}
+/* Mit Schalterprogramm gilt dessen Artikel; ein von Hand gewählter Preis oder Artikel wird je Programm gemerkt. */
+const kpArt=(prog,k)=>KPROG[prog]&&KPROG[prog][2][k];
+const kPk=(prog,k)=>kpArt(prog,k)?prog+'|'+k:k;
+const kVk=it=>Math.round(it.ek*HARTL_F*100)/100;
+function kPreis(k,prog){const a=(cfg().kalkArt||{})[kPk(prog,k)],P=kpArt(prog,k);
+  if(!a&&P){const I=P.map(x=>hartlIndex().get(x));return I.every(Boolean)?{vk:Math.round(I.reduce((s,i)=>s+kVk(i),0)*100)/100,its:I}:{lbl:'Nr. '+P.join(' + '),pf:true}}
+  if(!a)return{};if(a.a){const it=hartlIndex().get(String(a.a));if(it)return{vk:Math.round(it.ek*HARTL_F*100)/100,it};return{vk:a.vk,lbl:a.l}}return{vk:a.vk}}
 function kSetArt(k,v){ensureCfg();const c=cfg();c.kalkArt=c.kalkArt||{};if(v)c.kalkArt[k]=v;else delete c.kalkArt[k];saveCfg()}
 
 /* ---- Anzeige ---- */
@@ -3044,7 +3073,7 @@ const kSeg=(k,opts,v)=>`<div class="seg kseg" role="group">${opts.map(([a,l])=>`
 function kImg(id){if(K.url[id])return K.url[id];const s=S.sheets['kalk~'+id];if(!s||!s.img)return'';const [h,b]=s.img.split(',');const bin=atob(b);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return K.url[id]=URL.createObjectURL(new Blob([u],{type:'image/jpeg'}))}
 function kalkHtml(){const sh=kSheet();if(K.hp!==S.pid){K.sel=K.ann='';K.pts=[];K.cal=null}if(K.hp!==S.pid||K.last!==kSnap(sh))kHist0();const r=kalkCalc(sh),o=r.o,p=kPlan(sh);if(p)K.plan=p.id;const ang=S.page==='_kalk';
   let h=`<div class="pagebar"><h2>${ang?'Angebotskalkulation':'Grundrissplan'}</h2><span class="meta">${r.nSym?`${r.nSym} Symbole · ${r.kr.filter(k=>k.ls).length} Stromkreise`:'Installationsplan hochladen, Material wird berechnet'}</span><div class="sp"><button class="btn sm" data-act="kprint"${r.items.length?'':' disabled'}>Stückliste drucken</button><button class="btn sm pri" data-act="kpdf"${sh.plans.length&&!K.busy?'':' disabled'}>Gesamtprojekt als PDF</button></div></div>
-  <div class="kopts"><div class="fld"><span>Installationsart</span>${kSeg('bau',K_BAU,o.bau)}</div><div class="fld"><span>Installationsweise</span>${kSeg('weg',K_WEG,o.weg)}</div><div class="fld"><span>KNX</span>${kSeg('knx',[['false','Nein'],['true','Ja']],o.knx)}</div></div>
+  <div class="kopts"><label class="fld kprog"><span>Schalterprogramm</span><select id="kx-prog" data-kx="opt:prog"><option value="">nicht gewählt</option>${['Busch-Jaeger','Gira','Jung'].map(m=>`<optgroup label="${m}">${Object.entries(KPROG).filter(([,d])=>d[0]===m).map(([k,d])=>`<option value="${k}"${k===o.prog?' selected':''}>${esc(d[1])}</option>`).join('')}</optgroup>`).join('')}</select></label><div class="fld"><span>Installationsart</span>${kSeg('bau',K_BAU,o.bau)}</div><div class="fld"><span>Installationsweise</span>${kSeg('weg',K_WEG,o.weg)}</div><div class="fld"><span>KNX</span>${kSeg('knx',[['false','Nein'],['true','Ja']],o.knx)}</div></div>
   <details class="kmore"${K.more?' open':''}><summary>Rechenannahmen</summary><div class="fgrid">
    <label class="fld"><span>Zuschlag je Leitung (m)</span><input type="text" inputmode="decimal" id="kx-zu" data-kx="opt:zu" value="${esc(String(o.zu).replace('.',','))}"></label><label class="fld"><span>Raumhöhe (m)</span><input type="text" inputmode="decimal" id="kx-rh" data-kx="opt:rh" value="${esc(String(o.rh).replace('.',','))}"></label>
    ${[['kRaum','Zuleitung Raum'],['kDose','Leitung von Dose zu Dose']].map(([k,l])=>`<label class="fld"><span>${l}</span><select id="kx-${k}" data-kx="opt:${k}">${['NYM-J 3x1,5 mm²','NYM-J 3x2,5 mm²','NYM-J 5x1,5 mm²','NYM-J 5x2,5 mm²'].map(x=>`<option${x===o[k]?' selected':''}>${x}</option>`).join('')}</select></label>`).join('')}</div>
@@ -3072,9 +3101,9 @@ function kalkHtml(){const sh=kSheet();if(K.hp!==S.pid){K.sel=K.ann='';K.pts=[];K
     h+=`<div class="pagebar"><h2>Stückliste</h2><span class="meta">${r.ohne?`${r.ohne} von ${r.items.length} Positionen ohne Preis`:'alle Positionen mit Preis'}</span><div class="sp"><button class="btn sm" data-act="kkabel">In Kabelliste übernehmen</button><button class="btn sm pri" data-act="kmat">In Materialliste übernehmen</button></div></div>
     <div class="ktw"><table class="ktab kstk"><thead><tr><th>Bezeichnung</th><th class="r">Menge</th><th></th>${hl?'<th>Hartl-Artikel</th>':''}<th class="r">Preis je Einheit</th><th class="r">Summe</th></tr></thead><tbody>${r.items.map(x=>`${x.g!==g?(g=x.g,`<tr class="kg"><td colspan="${hl?6:5}">${K_MG[g]}</td></tr>`):''}<tr><td>${esc(x.n)}</td>
       <td class="r"><input type="text" inputmode="decimal" id="kq-${esc(x.k)}" data-kx="q:${esc(x.k)}" value="${fmtQ(x.q)}" aria-label="Menge ${esc(x.n)}">${x.ov?`<button class="linkbtn" data-act="kreset" data-id="${esc(x.k)}" title="Berechnet: ${x.calc}">zurück auf ${x.calc}</button>`:''}</td><td>${x.u}</td>
-      ${hl?`<td><input type="text" class="kart" list="dl-hartl" id="ka-${esc(x.k)}" data-kx="a:${esc(x.k)}" value="${esc(x.it?hartlLabel(x.it):x.lbl||'')}" placeholder="Artikel wählen" aria-label="Hartl-Artikel für ${esc(x.n)}"></td>`:''}
+      ${hl?`<td><input type="text" class="kart" list="dl-hartl" id="ka-${esc(x.k)}" data-kx="a:${esc(x.k)}" value="${esc(x.its?x.its.map(i=>i.t||i.a).join(' + '):x.it?hartlLabel(x.it):x.lbl||'')}"${x.its?` title="${esc(x.its.map(i=>`${i.a} ${hartlLabel(i)}: EK ${eur4(i.ek)} €`).join('\n')+'\nVK = EK × 1,19 × 1,2')}"`:''} placeholder="Artikel wählen" aria-label="Hartl-Artikel für ${esc(x.n)}"></td>`:''}
       <td class="r"><input type="text" inputmode="decimal" id="kp-${esc(x.k)}" data-kx="p:${esc(x.k)}" value="${x.vk!=null?x.vk.toFixed(2).replace('.',','):''}" placeholder="–" aria-label="Preis ${esc(x.n)}"></td><td class="r">${x.vk!=null?fmtE(x.vk*x.q):''}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="${hl?5:4}">Material gesamt${r.ohne?' (nur Positionen mit Preis)':''}</td><td class="r">${fmtE(r.sum)}</td></tr></tfoot></table></div>${hl?hartlDatalist():''}
-    <p class="hint">Preise merkt sich die App für alle Aufträge. Beleuchtungskörper, Jalousiemotoren, Zuleitung zur Unterverteilung und Netzwerkschrank sind nicht enthalten.</p>`}
+    <p class="hint">${!KPROG[o.prog]?'':r.items.some(x=>x.pf)?`<b>Für ${esc(kpName(o.prog))} fehlen noch Hartl-Preise.</b> Bei Hartl mit Strg+Y die Liste öffnen, „Preise → Projektübersicht“ anklicken und diese Seite neu laden. `:`${esc(kpName(o.prog))}: Preis je Einheit aus Hartl-Einkaufspreis × 1,19 × 1,2, Einsatz und Abdeckung zusammen. Eigenen Preis löschen stellt den Hartl-Preis wieder her. `}Preise merkt sich die App für alle Aufträge. Beleuchtungskörper, Jalousiemotoren, Zuleitung zur Unterverteilung und Netzwerkschrank sind nicht enthalten.</p>`}
   return h}
 const fmtQ=n=>String(n).replace('.',',');
 
@@ -3174,7 +3203,7 @@ async function kPdfBau(sh,W){await loadJsPdf();const r=kalkCalc(sh),p0=proj();co
   if(W.stk&&r.items.length){const rows=[];let g=-1;r.items.forEach(x=>{if(x.g!==g){g=x.g;rows.push({g:K_MG[g]})}rows.push({c:[x.n,`${fmtQ(x.q)} ${x.u}`,...(W.preise?[x.vk!=null?fmtE(x.vk):'',x.vk!=null?fmtE(x.vk*x.q):'']:[])]})});liste('Stückliste',W.preise?[{t:'Bezeichnung',w:102},{t:'Menge',w:24,r:1},{t:'Preis je Einheit',w:28,r:1},{t:'Summe',w:28,r:1}]:[{t:'Bezeichnung',w:150},{t:'Menge',w:32,r:1}],rows,W.preise?`Material gesamt${r.ohne?` (${r.ohne} Positionen ohne Preis)`:''}: ${fmtE(r.sum)}`:'')}
   /* Deckblatt zuletzt, weil die Seitenzahlen dann feststehen */
   doc.setPage(1);if(logo)doc.addImage(logo,'JPEG',20,22,34*lv,34,'logo');band(20,64,170);F(24,1);T('Elektroinstallationsplan',20,82);F(15,0);doc.splitTextToSize(Z(auftrag),170).slice(0,3).forEach((l,i)=>T(l,20,92+i*7));
-  const bau=(L,v)=>(L.find(x=>x[0]===v)||['',''])[1];y=118;[['Auftraggeber',[p0.name,p0.strasse,p0.ort].filter(Boolean).join(', ')],['Unternehmen',p0.unternehmen||'PD Elektrotechnik Riedl'],['Stand',fmtD(today())],['Installationsart',bau(K_BAU,r.o.bau)],['Installationsweise',bau(K_WEG,r.o.weg)],['KNX',r.o.knx?'ja':'nein']].forEach(([l,v])=>{if(!v)return;F(10,0,'#555555');T(l,20,y);F(10,1);const L=doc.splitTextToSize(Z(v),125);T(L,62,y);y+=Math.max(1,L.length)*5+1.5});
+  const bau=(L,v)=>(L.find(x=>x[0]===v)||['',''])[1];y=118;[['Auftraggeber',[p0.name,p0.strasse,p0.ort].filter(Boolean).join(', ')],['Unternehmen',p0.unternehmen||'PD Elektrotechnik Riedl'],['Stand',fmtD(today())],['Schalterprogramm',kpName(r.o.prog)],['Installationsart',bau(K_BAU,r.o.bau)],['Installationsweise',bau(K_WEG,r.o.weg)],['KNX',r.o.knx?'ja':'nein']].forEach(([l,v])=>{if(!v)return;F(10,0,'#555555');T(l,20,y);F(10,1);const L=doc.splitTextToSize(Z(v),125);T(L,62,y);y+=Math.max(1,L.length)*5+1.5});
   y+=8;F(12,1);T('Inhalt',20,y);y+=7;inh.slice(0,18).forEach(([t,n])=>{F(10,0);T(passt(t,150),20,y);T(String(n),190,y,{align:'right'});doc.link(20,y-4,170,5.5,{pageNumber:n});y+=6});
   F(8,0,'#555555');doc.splitTextToSize('Leitungslängen und Mengen sind aus dem Plan berechnet. Querschnitt, Absicherung und Spannungsfall vor der Ausführung prüfen.',170).forEach((l,i)=>T(l,20,280+i*3.6));
   const n=doc.getNumberOfPages();for(let i=2;i<=n;i++){doc.setPage(i);const w=doc.internal.pageSize.getWidth(),h=doc.internal.pageSize.getHeight();F(7,0,'#555555');T(`Seite ${i} von ${n}`,w-8,h-3.2,{align:'right'})}
@@ -3197,7 +3226,7 @@ function kAsk(title,fields,ok){openModal(()=>{if($('#kform'))return;$('#modal').
     const f=$('#kform');f.addEventListener('submit',e=>{e.preventDefault();const v={};fields.forEach(([k])=>v[k]=f.elements[k].value.trim());const err=ok(v);if(err){toast(err);return}closeModal()});const i=f.querySelector('input');i.focus();i.select()},'kalk')}
 function kChange(el){const sh=kSheet(),p=kPlan(sh),[a,...r]=el.dataset.kx.split(':'),k=r.join(':'),v=el.value.trim();
   const zahl=/^\d+([.,]\d+)?$/.test(v);
-  if(a==='opt'){sh.opt=sh.opt||{};if(k==='zu'||k==='rh'){const n=num(v);if(!zahl||k==='rh'&&(n<1.8||n>8)){toast(k==='rh'?'Raumhöhe zwischen 1,8 und 8 m eintragen.':'Bitte eine Zahl ab 0 eintragen.');kSoon();return}sh.opt[k]=n}else sh.opt[k]=v;K.more=true}
+  if(a==='opt'){sh.opt=sh.opt||{};if(k==='zu'||k==='rh'){const n=num(v);if(!zahl||k==='rh'&&(n<1.8||n>8)){toast(k==='rh'?'Raumhöhe zwischen 1,8 und 8 m eintragen.':'Bitte eine Zahl ab 0 eintragen.');kSoon();return}sh.opt[k]=n}else sh.opt[k]=v;if(k!=='prog')K.more=true}
   else if(a==='vis'){K.vis[k]=el.checked;kSoon();return}
   else if(a==='hd'){sh.opt=sh.opt||{};const n=num(v),hd={...(sh.opt.hd||{})};if(v&&(!zahl||n>8)){toast('Bitte eine Höhe zwischen 0 und 8 m eintragen.');kSoon();return}if(!v||n===KT[k][3])delete hd[k];else hd[k]=n;sh.opt.hd=hd}
   else if(a==='s'){const s=p.syms.find(x=>x.id===K.sel);if(!s)return;
@@ -3210,8 +3239,8 @@ function kChange(el){const sh=kSheet(),p=kPlan(sh),[a,...r]=el.dataset.kx.split(
   else if(a==='link'){const n=kLink(sh,p,v);if(n)toast(`${n} vorgeschlagene Symbole im Grundriss durch diesen Plan ersetzt`)}
   else if(a==='raum')p.raum=v;else if(a==='duv'){if(zahl)p.duv=num(v);else toast('Bitte eine Zahl eintragen.')}
   else if(a==='q'){sh.ovr=sh.ovr||{};if(!zahl)delete sh.ovr[k];else sh.ovr[k]=num(v)}
-  else if(a==='p'){const w=v.replace(/\s*€$/,'');if(w&&!/^\d+([.,]\d+)*$/.test(w))toast('Bitte einen Betrag eintragen.');else kSetArt(k,w?{vk:num(w)}:null);kSoon();return}
-  else if(a==='a'){const it=v&&hartlFind(v);if(v&&!it){toast('Diesen Hartl-Artikel gibt es in der Liste nicht.');kSoon();return}kSetArt(k,it?{a:String(it.a),l:hartlLabel(it),vk:Math.round(it.ek*HARTL_F*100)/100}:null);kSoon();return}
+  else if(a==='p'){const w=v.replace(/\s*€$/,'');if(w&&!/^\d+([.,]\d+)*$/.test(w))toast('Bitte einen Betrag eintragen.');else kSetArt(kPk(kOpt(sh).prog,k),w?{vk:num(w)}:null);kSoon();return}
+  else if(a==='a'){const it=v&&hartlFind(v);if(v&&!it){toast('Diesen Hartl-Artikel gibt es in der Liste nicht.');kSoon();return}kSetArt(kPk(kOpt(sh).prog,k),it?{a:String(it.a),l:hartlLabel(it),vk:Math.round(it.ek*HARTL_F*100)/100}:null);kSoon();return}
   kSave();kSoon()}
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='kfile'){kUploads(el.files);return}if(kOn()&&el.dataset&&el.dataset.kx&&$('#main').contains(el))kChange(el)});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('kmore')){if(d.dataset.kd)K[d.dataset.kd]=d.open;else K.more=d.open}},true);
@@ -3272,12 +3301,13 @@ function kMerge(page,list){const sh=getSheet(page);let neu=0,upd=0,weg=0;const k
     r.kv={...x.c}}
   saveSheet(page);return[neu&&`${neu} neu`,upd&&`${upd} geändert`,weg&&`${weg} entfallen`].filter(Boolean).join(', ')||'keine Änderungen'}
 function kToMaterial(sh){if(!tplById('material')){toast('Die Seite „Materialliste“ fehlt in der Vorlage.');return}const r=kalkCalc(sh);
-  const t=kMerge('material',r.items.map(x=>({k:x.k,c:{bez:x.it?hartlLabel(x.it):x.n,anz:fmtQ(x.q)+' '+x.u,bem:x.it?x.n:'Kalkulation',...(x.vk!=null?{preis:(Math.round(x.vk*x.q*100)/100).toFixed(2).replace('.',',')}:{}),...(x.it?{web:'Hartl',hek:x.it.ek,hu:x.it.u,han:x.it.a}:{})}})));toast('Materialliste: '+t);updLamp(S.pid)}
+  /* Schalterprogramm: Einsatz und Abdeckung als eigene Zeilen, damit jede Hartl-Nummer bestellbar ist */
+  const t=kMerge('material',r.items.flatMap(x=>x.its?x.its.map(i=>({...x,k:x.k+'~'+i.a,it:i,vk:kVk(i)})):[x]).map(x=>({k:x.k,c:{bez:x.it?hartlLabel(x.it):x.n,anz:fmtQ(x.q)+' '+x.u,bem:x.it?x.n:'Kalkulation',...(x.vk!=null?{preis:(Math.round(x.vk*x.q*100)/100).toFixed(2).replace('.',',')}:{}),...(x.it?{web:'Hartl',hek:x.it.ek,hu:x.it.u,han:x.it.a}:{})}})));toast('Materialliste: '+t);updLamp(S.pid)}
 function kToKabel(sh){if(!tplById('kabel')){toast('Die Seite „Kabelliste“ fehlt in der Vorlage.');return}const r=kalkCalc(sh);
   toast('Kabelliste: '+kMerge('kabel',r.kr.map(k=>({k:k.key,c:{kabel:k.kabel,bez:k.name.trim(),rcd:k.rcd?`RCD ${k.rcd}: 40 A / 30 mA Typ A`:'',ls:k.ls+(k.pol===3?' 3p':''),sk:k.bmk||''}}))))}
 function kPrint(sh){const r=kalkCalc(sh);const t={id:'_kprint',name:'Stückliste zum Angebot',kind:'tabelle',cols:[col('pos','Position','nr','s'),col('bez','Bezeichnung','text','xl'),col('anz','Menge','text','s'),col('ep','Preis je Einheit','euro','m'),col('preis','Summe','euro','m',{sum:true})]};
   const l=(L,v)=>(L.find(x=>x[0]===v)||['',''])[1];
-  S.sheets._kprint={rows:r.items.map(x=>({id:x.k,c:{bez:x.n,anz:fmtQ(x.q)+' '+x.u,ep:x.vk??'',preis:x.vk!=null?x.vk*x.q:''}})),fields:{},checks:{},notes:`Installationsart: ${l(K_BAU,r.o.bau)}\nInstallationsweise: ${l(K_WEG,r.o.weg)}\nKNX: ${r.o.knx?'ja':'nein'}`};
+  S.sheets._kprint={rows:r.items.map(x=>({id:x.k,c:{bez:x.n,anz:fmtQ(x.q)+' '+x.u,ep:x.vk??'',preis:x.vk!=null?x.vk*x.q:''}})),fields:{},checks:{},notes:`${r.o.prog?`Schalterprogramm: ${kpName(r.o.prog)}\n`:''}Installationsart: ${l(K_BAU,r.o.bau)}\nInstallationsweise: ${l(K_WEG,r.o.weg)}\nKNX: ${r.o.knx?'ja':'nein'}`};
   try{printPages([{t,key:'_kprint'}])}finally{delete S.sheets._kprint}}
 /* ---------- Drucken ---------- */
 function printList(ids,allSubs){const out=[];
