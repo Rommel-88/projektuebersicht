@@ -16,6 +16,7 @@ Dateien in diesem Ordner, die hochgeladen werden:
   Ordner mit „- X“ am Ende oder im Unterordner „Archiv“ kommen als *Abgeschlossen* rein. Vorhandene Aufträge werden übersprungen oder aktualisiert.
 - **Drucken:** „Drucken“ auf jeder Seite oder „Alles drucken“ im Kopf. Layout wie die Excel mit Logo. Im Druckdialog „Als PDF speichern“ geht auch.
 - **⋯ am Reiter:** Seite duplizieren, umbenennen, verschieben, drucken, entfernen. Das gilt für alle Aufträge.
+- **Version neben dem Titel:** Datum und Uhrzeit, zu denen die geladene App veröffentlicht wurde. Am PC und am Handy muss dasselbe stehen.
 - **Filter links:** Offen / Abgeschlossen / Alle. Den Status stellst du im Kopf des Auftrags ein.
 - **Grüne Lampe neben dem Status (am PC):** leuchtet, wenn die Summe auf der Seite Stunden 0 € oder im Minus ist.
   Ohne Einträge bei Stunden und Material bleibt sie aus. Mit der Maus darüber steht der Betrag.

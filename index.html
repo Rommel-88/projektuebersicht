@@ -406,8 +406,10 @@ body::before{background:var(--chrome)}
 .brand img{width:auto;height:40px;background:#fff;border-radius:6px;padding:2px 4px;flex:none}
 .brand span{font-family:var(--f-head);font-size:16px;letter-spacing:.02em;line-height:1.1;font-weight:900}
 .brand small{display:block;font-family:var(--f-ui);font-size:11.5px;font-weight:400;color:#bdbdbd;letter-spacing:0}
+/* Version = Stand der geladenen index.html; am Handy bricht sie bei wenig Platz in zwei Zeilen um */
+.ver{font-family:var(--f-ui);font-style:normal;font-weight:600;font-size:11.5px;line-height:1.25;letter-spacing:0;color:var(--gelb)}.ver i{font-style:normal;white-space:nowrap}
 .top .sync,.top .user{color:#c9c9c9}
-.top .user .btn{color:#fff;border-color:#444}
+.top .user .btn{color:#fff;border-color:#444}.top .user .btn svg{display:none}
 .top .user .btn:hover{background:#2a2a2a;color:var(--gelb)}
 .sync i{box-shadow:0 0 0 3px rgb(255 255 255 / .08)}
 .sync.busy i{background:var(--gelb)}
@@ -518,7 +520,13 @@ aside{background:var(--panel)}
   .brand small{display:none}
   .top .sync span,.top .user span{display:none}/* E-Mail machte die Seite breiter als das Handy */
   .top .sync.err span{display:inline}
-  .top .brand{min-width:0}.top .brand>span{overflow:hidden;text-overflow:ellipsis}
+  .top .user .btn{width:30px;height:34px;padding:0;justify-content:center}.top .user .btn svg{display:block}
+  .top .brand{min-width:0;gap:6px}.top .brand>span{overflow:hidden;text-overflow:ellipsis}
+  /* Platz für Titel und Version auf 360 px, auch mit Zurück-Knopf der installierten App */
+  .top{gap:6px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  .top .brand>span{flex:0 1 auto;font-size:13.5px;letter-spacing:0}.top .brand img{height:30px}.appback{width:32px;height:32px}
+  .ver{flex:none;font-size:10px}.ver i{display:block}
+  .top:has(.sync.err) .ver{display:none}/* Warnung „Nicht gespeichert!“ geht vor */
   html{overflow-x:clip}
 }
 
@@ -628,7 +636,7 @@ aside{background:var(--panel)}
   <button class="appback" id="appback" type="button" title="Zurück (Alt+←)" aria-label="Zurück" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="brand">
     <img src="logo.png?v=neu" alt="" width="59" height="40">
-    <span>Projektübersicht<small>PD Elektrotechnik Riedl</small></span>
+    <span>Projektübersicht<small>PD Elektrotechnik Riedl</small></span><em class="ver" id="ver" hidden></em>
   </div>
   <div class="sync local" id="sync"><i></i><span>Lädt …</span></div>
   <div class="user" id="user" hidden></div>
@@ -945,7 +953,8 @@ const locked=key=>!!timers[key]||busy[key]>0||!!failed[key];
 const newer=(key,m)=>locked(key)||!!(m&&m.t0&&touched[key]>m.t0);
 const pending=()=>Object.keys(timers).length+inflight+Object.keys(failed).length;
 /* Neue Version selbst holen: Am Handy bleibt die App sonst tagelang auf dem alten Stand */
-const APP_T=Date.parse(document.lastModified)||0;let updBusy=false,updNew=0,updLast=0,lastUse=0;
+const APP_T=Date.parse(document.lastModified)||0;
+if(APP_T){const d=new Date(APP_T),v=$('#ver');v.innerHTML=`<i>Version</i> <i>${d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'})} ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</i>`;v.hidden=false}let updBusy=false,updNew=0,updLast=0,lastUse=0;
 ["pointerdown","keydown","scroll"].forEach(n=>addEventListener(n,()=>{lastUse=Date.now()},{capture:true,passive:true}));
 const updFree=()=>$("#modal").hidden&&!$("#menu")&&Date.now()-lastUse>60000&&!pending()&&!S.importing&&!S.fsWork&&!Object.keys(S.up||{}).length&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"");
 async function updCheck(){
@@ -1052,7 +1061,7 @@ async function start(local){
   if(started)return;started=true;hideGate();
   if(!local){B=SupaStore(SB);S.mode='db';
     const {data}=await SB.auth.getUser();const mail=data&&data.user&&data.user.email||'';
-    const u=$('#user');u.hidden=false;u.innerHTML=`<span>${esc(mail)}</span><button class="btn sm ghost" data-gate="logout">Abmelden</button>`;}
+    const u=$('#user');u.hidden=false;u.innerHTML=`<span>${esc(mail)}</span><button class="btn sm ghost" data-gate="logout" title="Abmelden" aria-label="Abmelden"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H4v14h4M12.500 6.500L16 10l-3.500 3.500M16 10H8"/></svg><span>Abmelden</span></button>`;}
   const t=setTimeout(()=>{if(!S.loaded){S.loaded=true;S.netWarn=true;render()}},10000);
   /* Hartl-Preise laden, danach beim Tampermonkey-Skript nach neueren fragen */
   B.getHartl().then(h=>{if(h&&h.items&&(!S.hartl||h.ts>S.hartl.ts)){S.hartl=h;hartlMap=null;if(S.page==='material')renderMain()}})
