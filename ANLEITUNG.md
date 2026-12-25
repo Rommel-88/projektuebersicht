@@ -17,6 +17,9 @@ Dateien in diesem Ordner, die hochgeladen werden:
 - **Ordner-Import** (unter Optionen): Ordner `OneDrive\01_Projekte` auswählen. Pro Projektordner wird die „Projektübersicht“-Datei gelesen.
   Ordner mit „- X“ am Ende oder im Unterordner „Archiv“ kommen als *Abgeschlossen* rein. Vorhandene Aufträge werden übersprungen oder aktualisiert.
 - **Drucken:** „Drucken“ auf jeder Seite oder „Alles drucken“ im Kopf. Layout wie die Excel mit Logo. Im Druckdialog „Als PDF speichern“ geht auch.
+- **Kategorien über den Reitern:** Projekt (Stunden, Materialliste, Grundrissplan bzw. Angebotskalkulation), Verteilung (Kabelliste,
+  Unterverteilung, Netzwerk, KNX), Messungen (Messprotokoll, Merkzettel). Es sind nur die Seiten der gewählten Kategorie zu sehen.
+  Die App merkt sich bis zum Neuladen je Kategorie die letzte Seite. Eine Seite verschieben: „Seite anpassen“ → „Kategorie“.
 - **⋯ am Reiter:** Seite duplizieren, umbenennen, verschieben, drucken, entfernen. Das gilt für alle Aufträge.
 - **Version neben dem Titel:** Datum und Uhrzeit, zu denen die geladene App veröffentlicht wurde. Am PC und am Handy muss dasselbe stehen.
 - **Filter links:** Offen / Abgeschlossen / Alle. Den Status stellst du im Kopf des Auftrags ein.

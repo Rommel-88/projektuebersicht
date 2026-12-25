@@ -455,6 +455,10 @@ aside{background:var(--panel)}
 .pagebar h2{font-size:18px}
 .fld span,.panel h4,.card .k,.grid th{letter-spacing:.07em}
 
+.gtabs{display:flex;gap:8px;margin-top:16px}.gtabs+.tabs{margin-top:10px}
+.gtab{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;padding:9px 22px;font:inherit;font-weight:700;cursor:pointer}
+.gtab:hover{color:var(--ink);background:var(--hover)}.gtab.on{background:var(--gelb);border-color:var(--gelb);color:var(--schwarz)}
+@media (max-width:760px){.gtabs{gap:6px}.gtab{flex:1 1 0;min-width:0;padding:11px 4px}}
 .tabs{border-bottom:2px solid var(--ink);gap:4px}
 .tab{font-weight:600}
 .tabw.on{border-color:var(--ink);border-top:4px solid var(--rot);border-bottom-color:var(--panel)}
@@ -885,6 +889,14 @@ const proj=()=>S.projects[S.pid];
 /* Unterpunkte: eine Seite mit "parent" erscheint nicht als eigener Reiter, sondern unter ihrer Hauptseite (z. B. KNX › Belegung) */
 const isChild=t=>!!(t&&t.parent&&t.parent!==t.id&&tplById(t.parent)&&!tplById(t.parent).parent);
 const rootOf=t=>isChild(t)?tplById(t.parent):t;
+/* Oberkategorien über den Reitern. Zuordnung einer Seite: t.grp, sonst Vorgabe. '_plan' steht für Grundrissplan bzw. Angebotskalkulation */
+const GRP=[['projekt','Projekt'],['verteilung','Verteilung'],['messung','Messungen']];
+const GRP_STD={stunden:'projekt',material:'projekt',kabel:'verteilung',uv1:'verteilung',netz:'verteilung',knx:'verteilung',knxb:'verteilung',mess:'messung',merk:'messung'};
+const PG_ORD=['stunden','material','_plan','kabel','uv1','netz','knx','mess','merk'];
+const grpT=t=>{t=rootOf(t);return GRP.some(g=>g[0]===t.grp)?t.grp:GRP_STD[t.id]||(t.source||t.onDemand?'messung':'projekt')};
+const grpOf=id=>{if(id==='_plan'||id==='_kalk')return'projekt';const t=tplById(id);return t?grpT(t):''};
+const ordAll=()=>{const o=cfg().ord||PG_ORD,r=id=>{const i=o.indexOf(id);return i<0?999:i};return[...cfg().pages.filter(t=>!isChild(t)).map(t=>t.id),'_plan'].sort((a,b)=>r(a)-r(b))};
+const grpPages=(g,p=proj())=>ordAll().filter(id=>grpOf(id)===g&&(id==='_plan'||pageVis(tplById(id),p)));
 const childrenOf=t=>cfg().pages.filter(p=>p.parent===t.id&&isChild(p));
 /* Bemerkungsfelder wachsen mit dem Text */
 function grow(el){el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px'}
@@ -1238,18 +1250,20 @@ function renderMain(){
   if(S.page==='_kalk'&&!isAng(p))S.page='_plan';else if(S.page==='_plan'&&isAng(p))S.page='_kalk';
   const ang=isAng(p),pages=cfg().pages.filter(x=>pageVis(x,p));const kw=m.querySelector('.kwrap'),ks=kw&&[kw.scrollLeft,kw.scrollTop,kw.scrollWidth,kw.scrollHeight],kt=(m.querySelector('.ktools')||{}).scrollLeft;
   const fp=FILE_PAGES[S.page],kalk=kOn();if(!kalk)K.full=false;
-  if(!fp&&!kalk&&!pages.find(x=>x.id===S.page)&&!(tplById(S.page)&&pageVis(rootOf(tplById(S.page)),p)))S.page=pages[0]&&pages[0].id;
+  if(!fp&&!kalk&&!pages.find(x=>x.id===S.page)&&!(tplById(S.page)&&pageVis(rootOf(tplById(S.page)),p))){const g=grpOf(S.page)||S.grp,id=grpPages(g,p)[0]||grpPages('projekt',p)[0];S.page=id==='_plan'&&ang?'_kalk':id}
   const tpl=fp?null:tplById(S.page);const top=tpl?rootOf(tpl).id:'';
+  const grps=GRP.filter(g=>grpPages(g[0],p).length||!ang);let grp=grpOf(fp?S.lastPage:S.page)||'projekt';if(!grps.some(g=>g[0]===grp))grp='projekt';S.grp=grp;if(!fp)(S.grpLast=S.grpLast||{})[grp]=S.page;
   m.innerHTML=`${headHtml(p)}
-   <nav class="tabs" aria-label="Seiten">${pages.filter(pg=>!isChild(pg)).map(pg=>`<div class="tabw${pg.id===top?' on':''}"><button class="tab" data-act="tab" data-id="${pg.id}">${esc(pg.name)}</button><button class="tabdots" data-act="tabmenu" data-id="${pg.id}" title="Seitenmenü" aria-label="Menü für ${esc(pg.name)}" aria-haspopup="menu">⋯</button></div>`).join('')}${ang?`<div class="tabw${kalk?' on':''}"><button class="tab" data-act="tab" data-id="_kalk" style="padding-right:14px">Angebotskalkulation</button></div>`:`<div class="tabw${kalk?' on':''}"><button class="tab" data-act="tab" data-id="_plan" style="padding-right:14px">Grundrissplan</button></div>`+'<button class="tab add" data-act="addpage" title="Neue Seite für alle Aufträge">+ Seite</button>'}</nav>
+   <nav class="gtabs" aria-label="Kategorien">${grps.map(([g,n])=>`<button type="button" class="gtab${g===grp?' on':''}" data-act="grp" data-id="${g}" aria-pressed="${g===grp}">${n}</button>`).join('')}</nav>
+   <nav class="tabs" aria-label="Seiten in ${esc((GRP.find(g=>g[0]===grp)||['',''])[1])}">${grpPages(grp,p).map(id=>{if(id==='_plan')return`<div class="tabw${kalk?' on':''}"><button class="tab" data-act="tab" data-id="${ang?'_kalk':'_plan'}" style="padding-right:14px">${ang?'Angebotskalkulation':'Grundrissplan'}</button></div>`;const pg=tplById(id);return`<div class="tabw${id===top?' on':''}"><button class="tab" data-act="tab" data-id="${id}">${esc(pg.name)}</button><button class="tabdots" data-act="tabmenu" data-id="${id}" title="Seitenmenü" aria-label="Menü für ${esc(pg.name)}" aria-haspopup="menu">⋯</button></div>`}).join('')}${ang?'':'<button class="tab add" data-act="addpage" title="Neue Seite für alle Aufträge">+ Seite</button>'}</nav>
    <section class="page">${!fp&&!S.sheetsReady?'<div class="empty">Auftrag wird geladen …</div>':fp?filesHtml(S.page):kalk?kalkHtml():tpl?pageHtml(tpl):'<div class="empty">Keine Seiten vorhanden. Lege mit „+ Seite“ die erste an.</div>'}</section>`;
   if(kt&&m.querySelector('.ktools'))m.querySelector('.ktools').scrollLeft=kt;const kn=ks&&m.querySelector('.kwrap');if(kn){kn.scrollLeft=ks[0]+(kn.scrollWidth-ks[2])/2;kn.scrollTop=ks[1]+(kn.scrollHeight-ks[3])/2}
   restoreFocus(f);growAll();updLamp(S.pid);if(fp){hydrateFiles();if(fsReady()&&!scanOf(S.pid))fsScan(S.pid)}
   const on=m.querySelector('.tabw.on');if(on&&!f){const tb=on.parentElement;tb.scrollLeft=Math.max(0,on.offsetLeft-tb.clientWidth/2+on.offsetWidth/2)}
 }
 function welcome(){return `<div class="welcome"><h1>Projektübersicht</h1>
-  <p>Jeder Auftrag hat dieselben Seiten: Kabelliste, Materialliste, Stunden, Unterverteilung, Netzwerk, KNX, Messprotokoll und Merkzettel. Deine Einträge gelten nur für den jeweiligen Auftrag. Nur der Merkzettel ist überall gleich.</p>
-  <p>Solange ein Auftrag den Status „Angebot“ hat, siehst du nur Kabelliste, Materialliste, Stunden und die Angebotskalkulation. Mit „In Arbeit“ kommen die übrigen Seiten dazu, der Plan aus dem Angebot steht dann unter „Grundrissplan“.</p>
+  <p>Jeder Auftrag hat dieselben Seiten in drei Kategorien: <b>Projekt</b> (Stunden, Materialliste, Grundrissplan), <b>Verteilung</b> (Kabelliste, Unterverteilung, Netzwerk, KNX) und <b>Messungen</b> (Messprotokoll, Merkzettel). Deine Einträge gelten nur für den jeweiligen Auftrag. Nur der Merkzettel ist überall gleich.</p>
+  <p>Solange ein Auftrag den Status „Angebot“ hat, siehst du nur Stunden, Materialliste, Angebotskalkulation und unter „Verteilung“ die Kabelliste. Mit „In Arbeit“ kommen die übrigen Seiten dazu, der Plan aus dem Angebot steht dann unter „Grundrissplan“.</p>
   <ol><li>Links einen Auftrag öffnen, neu anlegen oder oben rechts unter <b>⋮</b> eine bestehende <b>Projektübersicht.xlsx</b> importieren.</li>
   <li>Mit <b>+ Seite</b> rechts neben den Reitern neue Seiten hinzufügen, mit <b>Seite anpassen</b> Spalten ändern. Das gilt sofort für alle Aufträge.</li>
   <li>Alles wird automatisch gespeichert${S.mode==='db'?' und ist auf jedem Gerät verfügbar, auch am Handy':''}.</li></ol>
@@ -1867,6 +1881,8 @@ document.addEventListener('click',async e=>{
     case 'addbucket':addBucket();break;
     case 'bmenu':openBucketMenu(b,b.dataset.id);break;
     case 'tab':S.page=b.dataset.id;remember();renderMain();break;
+    case 'grp':{const g=b.dataset.id,l=(S.grpLast||{})[g],ids=grpPages(g),r=l&&(l==='_kalk'?'_plan':tplById(l)?rootOf(tplById(l)).id:l);const id=ids.includes(r)?l:ids[0];if(!id){if(!isAng(proj())){S.grp=g;openAddPage()}break}
+      S.page=id==='_plan'||id==='_kalk'?(isAng(proj())?'_kalk':'_plan'):id;remember();renderMain();break}
     case 'link':S.linkOpen=!S.linkOpen;renderMain();break;
     case 'linkdo':{const v=($('#link-src')||{}).value;if(!v){toast('Bitte zuerst einen Auftrag wählen.');break}b.disabled=true;b.textContent='Übernehme …';linkProject(v);break}
     case 'unlink':unlinkProject();break;
@@ -1960,13 +1976,15 @@ function openTabMenu(btn,id){const pages=cfg().pages;const t=tplById(id);if(!t)r
     {label:'Nach rechts →',disabled:pageNb(id,1)<0,run:()=>movePage(id,1)},
     '-',
     {label:'Seite entfernen',danger:true,confirm:'In allen Aufträgen entfernen?',run:()=>delPage(id)}])}
-function dupPage(id){ensureCfg();const pages=cfg().pages;const t=tplById(id);const i=pages.indexOf(t);
+function dupPage(id){ensureCfg();const pages=cfg().pages;const t=tplById(id);const i=pages.indexOf(t);const ord=ordAll(),oi=ord.indexOf(id);
   const n=clone(t);n.id='pg'+uid();n.name=t.name+' (Kopie)';n.xl=[];if(n.kind==='notiz')n.text=t.text||'';
+  if(oi>=0){n.grp=grpT(t);ord.splice(oi+1,0,n.id);cfg().ord=ord}
   pages.splice(i+1,0,n);saveCfg();S.page=n.id;remember();renderMain();toast(`Seite „${n.name}“ in allen Aufträgen angelegt`)}
 /* Nachbar auf derselben Ebene (Reiter mit Reiter, Unterpunkt mit Unterpunkt) – Unterpunkte dazwischen werden übersprungen */
-function pageNb(id,d){const pages=cfg().pages;const t=tplById(id);const lv=x=>isChild(x)?x.parent:'';let j=pages.indexOf(t);if(j<0)return -1;
+function pageNb(id,d){const pages=cfg().pages;const t=tplById(id);if(t&&!isChild(t)){const L=grpPages(grpT(t)),n=L[L.indexOf(id)+d];return n?ordAll().indexOf(n):-1}const lv=x=>isChild(x)?x.parent:'';let j=pages.indexOf(t);if(j<0)return -1;
   for(j+=d;j>=0&&j<pages.length;j+=d)if(lv(pages[j])===lv(t))return j;return -1}
 function movePage(id,d){ensureCfg();const pages=cfg().pages;const i=pages.findIndex(p=>p.id===id);const j=pageNb(id,d);if(i<0||j<0)return;
+  if(!isChild(pages[i])){const o=ordAll(),a=o.indexOf(id);[o[a],o[j]]=[o[j],o[a]];cfg().ord=o;saveCfg();renderMain();return}
   [pages[i],pages[j]]=[pages[j],pages[i]];saveCfg();renderMain()}
 function delPage(id){ensureCfg();const pages=cfg().pages;const i=pages.findIndex(p=>p.id===id);if(i<0)return;const n=pages[i].name;
   pages.splice(i,1);saveCfg();renderMain();toast(`Seite „${n}“ entfernt`)}
@@ -2010,6 +2028,7 @@ function renderTplEditor(focusCol){
    <label class="fld"><span>Überschrift im Druck</span><input type="text" id="t-ptitle" data-t="printTitle" value="${esc(t.printTitle||'')}" placeholder="${esc(t.name)}"></label>
    ${(()=>{const kids=childrenOf(t);const opts=pages.filter(p=>p.id!==t.id&&!p.parent);
      return kids.length?`<p class="hint">Unterpunkte dieser Seite: ${kids.map(k=>esc(k.name)).join(', ')}</p>`:`<label class="fld"><span>Anzeigen als</span><select id="t-parent" data-t="parent"><option value="">Eigener Reiter</option>${opts.map(o=>`<option value="${o.id}"${t.parent===o.id?' selected':''}>Unterpunkt von ${esc(o.name)}</option>`).join('')}</select></label>`})()}
+   ${isChild(t)?'':`<label class="fld"><span>Kategorie</span><select id="t-grp" data-t="grp">${GRP.map(([g,n])=>`<option value="${g}"${g===grpT(t)?' selected':''}>${n}</option>`).join('')}</select></label>`}
    ${t.kind==='tabelle'&&!t.source?`<div class="checks"><label class="${t.multi?'on':''}"><input type="checkbox" id="t-multi" data-t="multi"${t.multi?' checked':''}> Unterreiter: mehrere Blätter dieser Art pro Auftrag (z. B. UV1, UV2, …)</label></div>
    ${t.multi?`<label class="fld"><span>Name für ein Unterblatt</span><input type="text" id="t-subname" data-t="subName" value="${esc(t.subName||'')}" placeholder="Unterverteilung"></label>`:''}`:''}
    ${t.kind==='notiz'?`<label class="fld"><span>Text (für alle Aufträge gleich)</span><textarea id="t-text" data-t="text" style="min-height:300px;font-family:var(--f-mono)">${esc(t.text||'')}</textarea></label>`:`
@@ -2051,6 +2070,7 @@ $('#modal').addEventListener('input',e=>{const el=e.target;if(!S.editTpl)return;
     else if(k==='xl')t.xl=v.split(',').map(s=>s.trim()).filter(Boolean);
     else if(k==='persons')t.persons=v.split('\n').map(l=>{const m=l.split('=');return{name:m[0].trim(),rate:num(m[1])}}).filter(p=>p.name);
     else if(el.type==='checkbox'){t[k]=el.checked;if(k==='multi'&&t.multi&&!t.subName)t.subName='Unterblatt';saveCfg();renderMain();renderTplEditor();return}
+    else if(k==='grp'){const o=ordAll().filter(i=>i!==t.id);t.grp=v;cfg().ord=[...o,t.id]}
     else t[k]=v;
   } else return;
   saveCfg();clearTimeout(S.tplT);S.tplT=setTimeout(renderMain,250);
@@ -2081,7 +2101,7 @@ function openAddPage(){ensureCfg();S.editTpl=null;S.newPage={kind:'leer',copy:S.
 function renderAddPage(){const np=S.newPage;const pages=cfg().pages.filter(p=>p.kind!=='notiz');
   $('#modal').innerHTML=`<div class="panel" role="dialog" aria-label="Neue Seite">
    <header><h3>Neue Seite</h3><button class="btn" data-m="close">Abbrechen</button></header>
-   <p class="banner">Die Seite wird rechts angefügt und erscheint in allen Aufträgen.</p>
+   <p class="banner">Die Seite wird in der Kategorie „${(GRP.find(g=>g[0]===S.grp)||GRP[0])[1]}“ angefügt und erscheint in allen Aufträgen.</p>
    <label class="fld"><span>Name</span><input type="text" id="np-name" data-np="name" value="${esc(np.name)}" placeholder="z. B. UV2, Beleuchtung, Steckdosen"></label>
    <div class="choice">
     <label><input type="radio" name="npk" value="leer" data-np="kind"${np.kind==='leer'?' checked':''}><div><b>Leere Tabelle</b><small>Mit Position, Bezeichnung und Bemerkung. Spalten danach frei anpassbar.</small></div></label>
@@ -2101,7 +2121,7 @@ function handleAddPageClick(b,m){
     t.cols=src.cols.filter(c=>c.type!=='nr').slice(0,3).map(c=>col(c.id,c.label,'ref',c.w,{ref:c.id})).concat([col('wert','Messwert','zahl','s'),col('ok','i.O.','haken','s')])}
   else if(np.kind==='notiz')t={id,name,kind:'notiz',xl:[name],fields:[],checks:[],cols:[],text:''};
   else t={id,name,kind:'tabelle',xl:[name],fields:[],checks:[],cols:[col('pos','Position','nr','s'),col('bez','Bezeichnung','text','xl'),col('bem','Bemerkung','text','m')]};
-  pages.push(t);saveCfg();S.page=id;remember();S.newPage=null;closeModal();openTplEditor(id);
+  t.grp=S.grp||'projekt';pages.push(t);saveCfg();S.page=id;remember();S.newPage=null;closeModal();openTplEditor(id);
 }
 
 /* ---------- Excel ---------- */
