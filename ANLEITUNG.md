@@ -172,6 +172,10 @@ Bewegungsmelder, Netzwerk- und Antennendosen mit Hartl-Artikeln. Preis je Einhei
 Ein eigener Preis oder Artikel gilt nur für dieses Programm; Feld leeren stellt den Hartl-Preis wieder her.
 In der Materialliste stehen Einsatz und Abdeckung als eigene Zeilen mit Hartl-Nummer. KNX-Taster und Außensteckdosen gehören nicht dazu.
 
+Zum Wählen eines Hartl-Artikels in der Stückliste auf das Feld „Hartl-Artikel“ tippen und oben nach Bezeichnung, Typ oder Nummer suchen.
+Bei Einsatz und Abdeckung oben wählen, welcher Artikel ersetzt wird. In der Materialliste öffnet „Artikel suchen“ dieselbe Auswahl.
+Jalousien rechnen mit NYM-J 5x1,5 mm²; 4x1,5 und 5x4 bietet die App nicht an.
+
 Preise einmal eintragen oder einen Hartl-Artikel wählen, sie gelten dann für alle Aufträge. „In Materialliste übernehmen“ und
 „In Kabelliste übernehmen“ kann man wiederholen: Es entstehen keine doppelten Zeilen, von Hand geänderte Felder bleiben.
 In der Datenbank liegt nur ein Bild des Plans, nicht die PDF selbst.

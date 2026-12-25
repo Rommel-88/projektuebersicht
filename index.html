@@ -590,7 +590,10 @@ i.ks{width:28px;height:28px;flex:none;cursor:default}.ktools .ks{width:34px;heig
 .kpt{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--rot);transform:translate(-50%,-50%)}
 .ktw{overflow-x:auto}.ktab{width:100%;border-collapse:collapse;font-size:13.5px}.ktab th{background:var(--schwarz);color:#fff;text-align:left;font-size:12px;padding:7px 8px;white-space:nowrap}
 .ktab td{padding:4px 8px;border-bottom:1px solid var(--line-soft)}.ktab .r{text-align:right}.ktab td.r{white-space:nowrap;font-variant-numeric:tabular-nums}
-.ktab input{width:84px;text-align:right;padding:4px 7px;border:1px solid var(--line);border-radius:5px;background:var(--cell)}.ktab input.kart{width:100%;min-width:170px;text-align:left}
+.ktab input{width:84px;text-align:right;padding:4px 7px;border:1px solid var(--line);border-radius:5px;background:var(--cell)}.ktab .kart{width:100%;min-width:170px;max-width:340px;text-align:left;padding:4px 7px;border:1px solid var(--line);border-radius:5px;background:var(--cell);color:inherit;font:inherit;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.ktab .kart.leer{color:var(--muted,inherit);opacity:.7}.ktab .kart:hover{border-color:var(--gelb)}
+.hsbtn{display:block;margin:2px 6px 4px;font-size:11.5px}.hsbtn[hidden]{display:none}
+.hpk{gap:0;padding-top:0}.hpk .hpt{position:sticky;top:0;z-index:2;background:var(--panel);padding:max(16px,env(safe-area-inset-top,0px)) 0 10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}.hpk input[type=search]{width:100%;padding:10px 12px;font-size:16px;border:1px solid var(--line);border-radius:7px;background:var(--cell);color:inherit}
+.hpi{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;padding:9px 6px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;cursor:pointer}.hpi:hover,.hpi:focus-visible{background:var(--hover)}.hpi small{opacity:.7}.hpi.on{box-shadow:inset 4px 0 0 var(--gelb);padding-left:12px}.hpi .p{font-weight:700;white-space:nowrap}
 .ktab .kg td{font-weight:700;background:var(--hover);padding-top:8px}.ktab .linkbtn{display:block;margin-left:auto;font-size:11.5px}.ktab tfoot td{background:var(--gelb);color:var(--schwarz);font-weight:700;padding:8px}
 .kpages{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.kpages button{border:1px solid var(--line);border-radius:8px;background:var(--cell);padding:6px;display:flex;flex-direction:column;gap:4px}
 #kform{display:flex;flex-direction:column;gap:12px}
@@ -701,7 +704,7 @@ i.ks{width:28px;height:28px;flex:none;cursor:default}.ktools .ks{width:34px;heig
 /* ---------- Standardseiten (gelten für alle Aufträge) ---------- */
 const col=(id,label,type='text',w='m',x={})=>Object.assign({id,label,type,w,xl:label},x);
 /* Vorauswahl (Vorschläge) für Textspalten, getrennt durch ";" – in „Seite anpassen“ änderbar */
-const SUGG_KABEL=['NYM-J 3x1,5 mm²','NYM-J 3x2,5 mm²','NYM-J 5x1,5 mm²','NYM-J 5x2,5 mm²','NYM-J 5x4 mm²','NYM-J 5x6 mm²','NYM-J 5x10 mm²','NYM-J 5x16 mm²','NYM-J 7x1,5 mm²','NYM-O 2x1,5 mm²',
+const SUGG_KABEL=['NYM-J 3x1,5 mm²','NYM-J 3x2,5 mm²','NYM-J 5x1,5 mm²','NYM-J 5x2,5 mm²','NYM-J 5x6 mm²','NYM-J 5x10 mm²','NYM-J 5x16 mm²','NYM-J 7x1,5 mm²','NYM-O 2x1,5 mm²',
   'NYY-J 3x1,5 mm²','NYY-J 3x2,5 mm²','NYY-J 5x2,5 mm²','NYY-J 5x6 mm²','NYY-J 5x10 mm²','NYY-J 5x16 mm²','NYY-J 5x25 mm²','NYY-J 5x35 mm²','NHXH-J 3x1,5 mm² E30',
   'H07RN-F 3x1,5 mm²','H07RN-F 3x2,5 mm²','H07RN-F 5x2,5 mm²','H07RN-F 5x6 mm²','H07V-K 1x6 mm² gn/ge','H07V-K 1x10 mm² gn/ge','H07V-K 1x16 mm² gn/ge','H07V-K 1x25 mm² gn/ge',
   'J-Y(St)Y 2x2x0,8 mm','J-Y(St)Y 4x2x0,8 mm','KNX J-Y(St)Y 2x2x0,8 mm','Cat.7 S/FTP','Cat.6A U/FTP','Koax 120 dB','LiYY 3x0,75 mm²','LiYCY 4x0,5 mm²','H1Z2Z2-K 1x6 mm² (PV)'].join('; ');
@@ -1347,7 +1350,8 @@ function cellHtml(t,c,r,i,derived){
   const hartl=t.id==='material'&&r&&isHartl(r);
   const list=hartl&&c.id==='bez'?'dl-hartl':`dl-${t.id}-${c.id}`;
   const tip=hartl&&c.id==='preis'&&r.c.hek!=null?` title="${esc(hartlTip(r))}"`:'';
-  return `<td class="${isNum?'num':''}${c.code?' code':''}${wide}${tip?' hartl':''}" data-l="${L}"><input type="text" ${da} value="${esc(v??'')}"${isNum?' inputmode="decimal"':` list="${list}"`} aria-label="${L}"${tip}></td>`;
+  const such=t.id==='material'&&c.id==='bez'&&S.hartl?`<button type="button" class="linkbtn hsbtn" data-act="hsuch"${hartl?'':' hidden'}>Artikel suchen</button>`:'';
+  return `<td class="${isNum?'num':''}${c.code?' code':''}${wide}${tip?' hartl':''}" data-l="${L}"><input type="text" ${da} value="${esc(v??'')}"${isNum?' inputmode="decimal"':` list="${list}"`} aria-label="${L}"${tip}>${such}</td>`;
 }
 /* Prüfprotokolle am Handy: zugeklappt nur diese Spalten, Antippen öffnet/schließt den Rest */
 const KOPF_ANL=['uv','sk','bez','kabel','ls'],KOPF_GER=['bez','typ','inv'];
@@ -1379,7 +1383,8 @@ function tableHtml(t,sh){
   if(!derived)h+=`<button class="btn rowadd" data-act="addrow">+ Zeile</button>`;
   return h;
 }
-const suggOf=c=>String(c.sugg||'').split(';').map(s=>s.trim()).filter(Boolean);
+/* 4x1,5 und 5x4 werden nicht verwendet, auch nicht aus älteren gespeicherten Vorlagen */
+const suggOf=c=>String(c.sugg||'').split(';').map(s=>s.trim()).filter(s=>s&&!/^NYM-J (4x1,5|5x4)( mm²)?$/.test(s));
 function sumText(t,c){const s=getSheet(skey(t)).rows.reduce((a,r)=>a+num(r.c[c.id]),0);return 'Σ '+(c.type==='euro'?fmtE(s):fmtN(s))}
 function refreshSums(t){
   document.querySelectorAll('#main [data-sum]').forEach(td=>{const c=t.cols.find(x=>x.id===td.dataset.sum);if(c)td.textContent=sumText(t,c)});updLamp(S.pid);
@@ -1735,9 +1740,25 @@ function hartlTip(r){const vk=r.c.hek*HARTL_F;const q=num(r.c.anz)||1;
 function hartlDatalist(){const items=(S.hartl&&S.hartl.items)||[];if(!items.length)return '';
   return `<datalist id="dl-hartl">${items.map(it=>`<option value="${esc(hartlLabel(it))}">${esc(eur4(Math.round(it.ek*HARTL_F*100)/100)+' €/'+unitTxt(it.u)+' · Nr. '+it.a)}</option>`).join('')}</datalist>`}
 function hartlBar(){const h=S.hartl;const n=h&&h.items?h.items.length:0;
-  return `<div class="hartlbar${n?'':' warn'}"><b>Hartl-Preise</b> ${n?`${n} Artikel · Stand ${new Date(h.ts).toLocaleDateString('de-DE')} · VK = EK × 1,19 × 1,2. Bei Website „Hartl“ die Bezeichnung aus der Liste wählen, der Preis (VK × Anzahl) wird eingetragen.`
-    :'Noch keine Preise. Bei Hartl mit Strg+Y die Liste öffnen und auf „Preise → Projektübersicht“ klicken (Tampermonkey-Skript ab Version 1.2), danach diese Seite neu laden.'}</div>`}
+  return `<div class="hartlbar${n?'':' warn'}"><b>Hartl-Preise</b> ${n?`${n} Artikel · Stand ${new Date(h.ts).toLocaleDateString('de-DE')} · VK = EK × 1,19 × 1,2. Bei Website „Hartl“ auf „Artikel suchen“ tippen oder die Bezeichnung aus der Liste wählen, der Preis (VK × Anzahl) wird eingetragen.`
+    :'Noch keine Preise. Bei Hartl mit Strg+Y die Liste öffnen und auf „Preise → Projektübersicht“ klicken (Tampermonkey-Skript ab Version 1.3), danach diese Seite neu laden.'}</div>`}
+/* Artikelauswahl mit Suchfeld. teile: aktuelle Artikelnummern (z. B. Einsatz und Abdeckung), ok(neue Nummern), weg: optionaler Knopf [Text, Funktion] */
+const hNorm=s=>String(s).toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f®]/g,'');
+function hartlSuche(q){const items=(S.hartl&&S.hartl.items)||[],w=hNorm(q).split(/\s+/).filter(Boolean),kurz=s=>s.replace(/[\s\-\/.]/g,'');
+  return items.filter(it=>{const h=hNorm(`${it.d} ${it.t} ${it.a}`),k=kurz(h);return w.every(x=>h.includes(x)||kurz(x)&&k.includes(kurz(x)))})}
+function hartlPick(titel,teile,ok,weg){let i=0;const M=$('#modal');teile=teile.length?teile.slice():[''];
+  openModal(()=>{if($('#hpq'))return;
+    M.innerHTML=`<div class="panel hpk" role="dialog" aria-label="Artikel wählen"><div class="hpt"><header><h3>${esc(titel)}</h3><button class="btn sm" data-act="lbclose">Abbrechen</button></header><input type="search" id="hpq" placeholder="Suchen: Bezeichnung, Typ oder Artikelnummer" aria-label="Artikel suchen" autocomplete="off"><div id="hpteile"></div><div class="hint" id="hpn" aria-live="polite"></div></div><div id="hpl"></div></div>`;
+    const q=$('#hpq'),wahl=a=>{const n=teile.slice();n[i]=a;closeModal();ok(n)};
+    const zeig=()=>{const L=hartlSuche(q.value),max=80;
+      $('#hpteile').innerHTML=(teile.length>1?`<div class="seg kseg" role="group" aria-label="Welcher Artikel wird ersetzt">${teile.map((a,n)=>{const it=hartlIndex().get(a);return`<button type="button" data-hp="${n}" class="${n===i?'on':''}" aria-pressed="${n===i}">${n?'Abdeckung':'Einsatz'}: ${esc(it?it.t||it.a:a)}</button>`}).join('')}</div>`:'')+(weg?`<button type="button" class="linkbtn" data-hw="1">${esc(weg[0])}</button>`:'');
+      $('#hpn').innerHTML=L.length?`${L.length} Artikel${L.length>max?`, die ersten ${max} werden angezeigt`:''}`:`Kein Artikel gefunden. Die Liste enthält nur Artikel, deren Preise von Hartl übernommen wurden.${q.value.trim()?` <a href="https://hartl.elektro-online.de/shop/liste.html?headSearch=true&searchTypeHead=FULLTEXT&fullTextSearch=${encodeURIComponent(q.value.trim())}&submit=" target="_blank" rel="noopener">Bei Hartl suchen</a>`:''}`;
+      $('#hpl').innerHTML=L.slice(0,max).map(it=>`<button type="button" class="hpi${it.a===teile[i]?' on':''}" data-ha="${esc(it.a)}"><span>${esc(it.d)}</span><span class="p">${fmtE(kVk(it))}</span><small>${esc([it.t,'Nr. '+it.a].filter(Boolean).join(' · '))}</small><small>je ${esc(unitTxt(it.u))}</small></button>`).join('')};
+    q.addEventListener('input',zeig);q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=M.querySelectorAll('[data-ha]');if(b.length===1)b[0].click()}});
+    M.firstElementChild.addEventListener('click',e=>{const b=e.target.closest('[data-ha],[data-hp],[data-hw]');if(!b)return;if(b.dataset.ha)wahl(b.dataset.ha);else if(b.dataset.hw){closeModal();weg[1]()}else{i=+b.dataset.hp;zeig();q.focus()}});
+    zeig();q.focus()},'hart')}
 function hartlRow(row,cid){
+  if(cid==='web'){const bi=document.getElementById(`c-${row.id}-bez`),sb=bi&&bi.parentElement.querySelector('.hsbtn');if(sb)sb.hidden=!isHartl(row)}
   if(cid==='preis'){delete row.c.hek;delete row.c.hu;delete row.c.han;return}/* Preis von Hand geändert: nicht mehr automatisch */
   if(!isHartl(row)){if(cid==='web'){const bi=document.getElementById(`c-${row.id}-bez`);if(bi)bi.setAttribute('list','dl-material-bez')}return}
   if(cid==='web'){const bi=document.getElementById(`c-${row.id}-bez`);if(bi)bi.setAttribute('list','dl-hartl')}
@@ -1807,6 +1828,8 @@ document.addEventListener('click',async e=>{
     case 'submenu':openSubMenu(b,t,b.dataset.id);break;
     case 'files':if(!fsOk()&&odLink(proj())&&S.page!==b.dataset.id){window.open(odLink(proj(),FILE_PAGES[b.dataset.id].dir),'_blank','noopener');break}
       if(S.page===b.dataset.id){S.page=S.lastPage||cfg().pages[0].id}else{if(!FILE_PAGES[S.page])S.lastPage=S.page;S.page=b.dataset.id}remember();renderMain();break;
+    case 'hsuch':{const sh=getSheet('material'),id=b.parentElement.querySelector('input').dataset.r,row=sh.rows.find(r=>r.id===id);if(!row)break;const it=hartlFind(row.c.bez);
+      hartlPick('Hartl-Artikel wählen',[it?String(it.a):''],([a])=>{const r=getSheet('material').rows.find(x=>x.id===id),n=hartlIndex().get(a);if(!r||!n)return;r.c.bez=hartlLabel(n);Object.assign(r.c,{hek:n.ek,hu:n.u,han:n.a});r.c.preis=(Math.round(n.ek*HARTL_F*(num(r.c.anz)||1)*100)/100).toFixed(2).replace('.',',');if(r.lk)r.ed=1;saveSheet('material');renderMain()});break}
     case 'fadd':{if(!fsReady()){toast('Erst den Projektordner verbinden.');break}const i=$('#ffile');i.value='';i.accept=S.page==='_fotos'?'image/*,video/*':'';i.click();break}
     case 'fopen':openFile(S.page,b.dataset.id);break;
     case 'fmenu':openFileMenu(b,S.page,b.dataset.id);break;
@@ -3026,7 +3049,7 @@ function kalkCalc(sh){const o=kOpt(sh),M=new Map(),warn=[],kr=[];const add=(k,q)
       const sw=of(...K_SCH,'bwm'),sw1=of(...K_SCH);
       if(!knx&&licht.length){const sd=sw.length?sw:[seed0.length?near(p,seed0):licht[0]];kreis.fein+=tree(p,sd,licht,'NYM-J 3x1,5 mm²');if(sw1.length>1)kreis.fein+=tree(p,[sw1[0]],sw1,'NYM-J 5x1,5 mm²')}
       if(knx&&licht.length){const a=near(p,licht);line('l:'+g.key+p.id,'Licht '+g.name,'NYM-J 5x1,5 mm²',toUv(p,a),'',0,[p,a]);const kl=kr[kr.length-1];kl.fein=tree(p,[a],licht,'NYM-J 5x1,5 mm²');licht.forEach(s=>own.set(s.id,kl));chS+=licht.length}
-      of('jal').forEach((s,i)=>{if(knx){line('j:'+s.id,`Jalousie ${g.name}${of('jal').length>1?' '+(i+1):''}`,'NYM-J 4x1,5 mm²',toUv(p,s),'',0,[p,s]);chJ++}else lay('NYM-J 4x1,5 mm²',3)});
+      of('jal').forEach((s,i)=>{if(knx){line('j:'+s.id,`Jalousie ${g.name}${of('jal').length>1?' '+(i+1):''}`,'NYM-J 5x1,5 mm²',toUv(p,s),'',0,[p,s]);chJ++}else lay('NYM-J 5x1,5 mm²',3)});
       of('rt').forEach(s=>{if(knx)chH++;else line('t:'+s.id,'Thermostat '+g.name,'NYM-J 5x1,5 mm²',toUv(p,s),'',0,[p,s])});
       of('lan').forEach(s=>{const l=toUv(p,s);line('n:'+s.id,'Netzwerk '+g.name,'Cat.7 S/FTP Duplex',l,'',0,[p,s]);ports+=2});
       of('ap').forEach(s=>{line('n:'+s.id,'Access Point '+g.name,'Cat.7 S/FTP Duplex',toUv(p,s),'',0,[p,s]);ports+=1});
@@ -3063,10 +3086,11 @@ const kpArt=(prog,k)=>KPROG[prog]&&KPROG[prog][2][k];
 const kPk=(prog,k)=>kpArt(prog,k)?prog+'|'+k:k;
 const kVk=it=>Math.round(it.ek*HARTL_F*100)/100;
 function kPreis(k,prog){const a=(cfg().kalkArt||{})[kPk(prog,k)],P=kpArt(prog,k);
-  if(!a&&P){const I=P.map(x=>hartlIndex().get(x));return I.every(Boolean)?{vk:Math.round(I.reduce((s,i)=>s+kVk(i),0)*100)/100,its:I}:{lbl:'Nr. '+P.join(' + '),pf:true}}
+  const N=a?a.as:P;if(N){const I=N.map(x=>hartlIndex().get(String(x)));if(I.every(Boolean))return{vk:Math.round(I.reduce((s,i)=>s+kVk(i),0)*100)/100,its:I};return a?{vk:a.vk,lbl:a.l}:{lbl:'Nr. '+P.join(' + '),pf:true}}
   if(!a)return{};if(a.a){const it=hartlIndex().get(String(a.a));if(it)return{vk:Math.round(it.ek*HARTL_F*100)/100,it};return{vk:a.vk,lbl:a.l}}return{vk:a.vk}}
 function kSetArt(k,v){ensureCfg();const c=cfg();c.kalkArt=c.kalkArt||{};if(v)c.kalkArt[k]=v;else delete c.kalkArt[k];saveCfg()}
 
+const kArtTxt=x=>x.its?x.its.length>1?x.its.map(i=>i.t||i.a).join(' + '):hartlLabel(x.its[0]):x.it?hartlLabel(x.it):x.lbl||'';
 /* ---- Anzeige ---- */
 const kM=n=>n.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' m';
 const kSeg=(k,opts,v)=>`<div class="seg kseg" role="group">${opts.map(([a,l])=>`<button data-act="kopt" data-k="${k}" data-v="${a}" class="${String(v)===String(a)?'on':''}" aria-pressed="${String(v)===String(a)}">${l}</button>`).join('')}</div>`;
@@ -3101,8 +3125,8 @@ function kalkHtml(){const sh=kSheet();if(K.hp!==S.pid){K.sel=K.ann='';K.pts=[];K
     h+=`<div class="pagebar"><h2>Stückliste</h2><span class="meta">${r.ohne?`${r.ohne} von ${r.items.length} Positionen ohne Preis`:'alle Positionen mit Preis'}</span><div class="sp"><button class="btn sm" data-act="kkabel">In Kabelliste übernehmen</button><button class="btn sm pri" data-act="kmat">In Materialliste übernehmen</button></div></div>
     <div class="ktw"><table class="ktab kstk"><thead><tr><th>Bezeichnung</th><th class="r">Menge</th><th></th>${hl?'<th>Hartl-Artikel</th>':''}<th class="r">Preis je Einheit</th><th class="r">Summe</th></tr></thead><tbody>${r.items.map(x=>`${x.g!==g?(g=x.g,`<tr class="kg"><td colspan="${hl?6:5}">${K_MG[g]}</td></tr>`):''}<tr><td>${esc(x.n)}</td>
       <td class="r"><input type="text" inputmode="decimal" id="kq-${esc(x.k)}" data-kx="q:${esc(x.k)}" value="${fmtQ(x.q)}" aria-label="Menge ${esc(x.n)}">${x.ov?`<button class="linkbtn" data-act="kreset" data-id="${esc(x.k)}" title="Berechnet: ${x.calc}">zurück auf ${x.calc}</button>`:''}</td><td>${x.u}</td>
-      ${hl?`<td><input type="text" class="kart" list="dl-hartl" id="ka-${esc(x.k)}" data-kx="a:${esc(x.k)}" value="${esc(x.its?x.its.map(i=>i.t||i.a).join(' + '):x.it?hartlLabel(x.it):x.lbl||'')}"${x.its?` title="${esc(x.its.map(i=>`${i.a} ${hartlLabel(i)}: EK ${eur4(i.ek)} €`).join('\n')+'\nVK = EK × 1,19 × 1,2')}"`:''} placeholder="Artikel wählen" aria-label="Hartl-Artikel für ${esc(x.n)}"></td>`:''}
-      <td class="r"><input type="text" inputmode="decimal" id="kp-${esc(x.k)}" data-kx="p:${esc(x.k)}" value="${x.vk!=null?x.vk.toFixed(2).replace('.',','):''}" placeholder="–" aria-label="Preis ${esc(x.n)}"></td><td class="r">${x.vk!=null?fmtE(x.vk*x.q):''}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="${hl?5:4}">Material gesamt${r.ohne?' (nur Positionen mit Preis)':''}</td><td class="r">${fmtE(r.sum)}</td></tr></tfoot></table></div>${hl?hartlDatalist():''}
+      ${hl?`<td><button type="button" class="kart${x.its||x.it||x.lbl?'':' leer'}" id="ka-${esc(x.k)}" data-act="kart" data-id="${esc(x.k)}"${x.its?` title="${esc(x.its.map(i=>`${i.a} ${hartlLabel(i)}: EK ${eur4(i.ek)} €`).join('\n')+'\nVK = EK × 1,19 × 1,2')}"`:''} aria-label="Hartl-Artikel für ${esc(x.n)}: ${esc(kArtTxt(x)||'wählen')}">${esc(kArtTxt(x)||'Artikel wählen')}</button></td>`:''}
+      <td class="r"><input type="text" inputmode="decimal" id="kp-${esc(x.k)}" data-kx="p:${esc(x.k)}" value="${x.vk!=null?x.vk.toFixed(2).replace('.',','):''}" placeholder="–" aria-label="Preis ${esc(x.n)}"></td><td class="r">${x.vk!=null?fmtE(x.vk*x.q):''}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="${hl?5:4}">Material gesamt${r.ohne?' (nur Positionen mit Preis)':''}</td><td class="r">${fmtE(r.sum)}</td></tr></tfoot></table></div>
     <p class="hint">${!KPROG[o.prog]?'':r.items.some(x=>x.pf)?`<b>Für ${esc(kpName(o.prog))} fehlen noch Hartl-Preise.</b> Bei Hartl mit Strg+Y die Liste öffnen, „Preise → Projektübersicht“ anklicken und diese Seite neu laden. `:`${esc(kpName(o.prog))}: Preis je Einheit aus Hartl-Einkaufspreis × 1,19 × 1,2, Einsatz und Abdeckung zusammen. Eigenen Preis löschen stellt den Hartl-Preis wieder her. `}Preise merkt sich die App für alle Aufträge. Beleuchtungskörper, Jalousiemotoren, Zuleitung zur Unterverteilung und Netzwerkschrank sind nicht enthalten.</p>`}
   return h}
 const fmtQ=n=>String(n).replace('.',',');
@@ -3114,7 +3138,7 @@ const kWeg=w=>[w.a,{x:w.b.x,y:w.a.y},w.b];
 const kHSicht=s=>!['li','uv'].includes(KT[s.t][2])&&!kDecke(s.t)||s.t==='wl';
 const kCol=t=>/Cat|LAN/.test(t)?'#2c7d47':/Koax/.test(t)?'#7a5230':/KNX|J-Y/.test(t)?'#6b3fa0':/^Leerrohr/.test(t)?'#6a6a6a':/H07V/.test(t)?'#5a9e00':/5x/.test(t)?'#d7141a':/4x/.test(t)?'#c2580c':/2,5/.test(t)?'#1f5fbf':'#b07d00';
 const kAnnTxt=(a,p)=>a.k==='txt'?a.s:a.k==='mass'?(p.mpp?kH2(kLen(a.pts)*p.mpp)+' m':'ohne Maßstab'):`${a.s?a.s+': ':''}${a.typ}${p.mpp?', '+kM(kLen(a.pts)*p.mpp+num(a.zu)):''}`;
-const K_LTG=['NYM-J 3x1,5 mm²','NYM-J 3x2,5 mm²','NYM-J 4x1,5 mm²','NYM-J 5x1,5 mm²','NYM-J 5x2,5 mm²','NYM-J 5x4 mm²','NYM-J 5x6 mm²','NYM-J 5x10 mm²','NYM-J 5x16 mm²','NYY-J 3x1,5 mm²','NYY-J 3x2,5 mm²','NYY-J 5x2,5 mm²','NYY-J 5x6 mm²','NYY-J 5x10 mm²','Cat.7 S/FTP Duplex','Koax 120 dB','KNX J-Y(St)Y 2x2x0,8 mm','J-Y(St)Y 2x2x0,8 mm','H07V-K 1x6 mm² grün/gelb','H07V-K 1x16 mm² grün/gelb','Leerrohr M20','Leerrohr M25','Leerrohr M32'];
+const K_LTG=['NYM-J 3x1,5 mm²','NYM-J 3x2,5 mm²','NYM-J 5x1,5 mm²','NYM-J 5x2,5 mm²','NYM-J 5x6 mm²','NYM-J 5x10 mm²','NYM-J 5x16 mm²','NYY-J 3x1,5 mm²','NYY-J 3x2,5 mm²','NYY-J 5x2,5 mm²','NYY-J 5x6 mm²','NYY-J 5x10 mm²','Cat.7 S/FTP Duplex','Koax 120 dB','KNX J-Y(St)Y 2x2x0,8 mm','J-Y(St)Y 2x2x0,8 mm','H07V-K 1x6 mm² grün/gelb','H07V-K 1x16 mm² grün/gelb','Leerrohr M20','Leerrohr M25','Leerrohr M32'];
 /* Seitenleiste: Eigenschaften des gewählten Teils, sonst Ebenen */
 function kPanel(sh,p,r){const s=p.syms.find(x=>x.id===K.sel),a=!s&&(p.ann||[]).find(x=>x.id===K.ann);const F=(l,x)=>`<label class="fld"><span>${l}</span>${x}</label>`;const kopf=(t,sub,i)=>`<div class="kph">${i||''}<div><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div><button class="btn sm ghost" data-act="kzu" aria-label="Schließen">✕</button></div>`;
   if(s&&KT[s.t]){const d=KT[s.t],k=r.own.get(s.id),kann=['sd','li','sch'].includes(d[2])&&s.t!=='rt',q=p.rooms.find(x=>x.id===s.rid),E=(sh.kreise||[]).find(x=>x.id===s.sk);
@@ -3126,7 +3150,7 @@ function kPanel(sh,p,r){const s=p.syms.find(x=>x.id===K.sel),a=!s&&(p.ann||[]).f
      ${F('Bemerkung',`<input type="text" id="kx-sb" data-kx="s:bem" maxlength="120" value="${esc(s.bem||'')}">`)}
      <div class="kpb"><button class="btn sm" data-act="krot">Drehen</button><button class="btn sm" data-act="kdup">Duplizieren</button><button class="btn sm danger" data-act="kdel">Löschen</button></div></div>`}
   if(a)return`<div role="group" aria-label="Eigenschaften" class="kpan sel">${kopf({lin:'Leitung',mass:'Maß',txt:'Text'}[a.k],a.k==='txt'?'':kAnnTxt(a,p))}
-     ${a.k==='lin'?F('Typ',`<select id="kx-at" data-kx="ann:typ">${K_LTG.map(x=>`<option${x===a.typ?' selected':''}>${x}</option>`).join('')}</select>`)+F('Zuschlag für Höhen und Anschluss (m)',`<input type="text" inputmode="decimal" id="kx-az" data-kx="ann:zu" value="${esc(String(a.zu??0).replace('.',','))}">`):''}
+     ${a.k==='lin'?F('Typ',`<select id="kx-at" data-kx="ann:typ">${[...K_LTG,...(K_LTG.includes(a.typ)?[]:[a.typ])].map(x=>`<option${x===a.typ?' selected':''}>${esc(x)}</option>`).join('')}</select>`)+F('Zuschlag für Höhen und Anschluss (m)',`<input type="text" inputmode="decimal" id="kx-az" data-kx="ann:zu" value="${esc(String(a.zu??0).replace('.',','))}">`):''}
      ${a.k==='mass'?'':F(a.k==='txt'?'Text':'Bezeichnung',`<input type="text" id="kx-as" data-kx="ann:s" maxlength="120" value="${esc(a.s||'')}">`)}
      <div class="kpb"><button class="btn sm danger" data-act="kdel">Löschen</button></div></div>`;
   const T=[...new Set(r.ways.filter(w=>w.p===p.id).map(w=>w.typ))];
@@ -3240,7 +3264,7 @@ function kChange(el){const sh=kSheet(),p=kPlan(sh),[a,...r]=el.dataset.kx.split(
   else if(a==='raum')p.raum=v;else if(a==='duv'){if(zahl)p.duv=num(v);else toast('Bitte eine Zahl eintragen.')}
   else if(a==='q'){sh.ovr=sh.ovr||{};if(!zahl)delete sh.ovr[k];else sh.ovr[k]=num(v)}
   else if(a==='p'){const w=v.replace(/\s*€$/,'');if(w&&!/^\d+([.,]\d+)*$/.test(w))toast('Bitte einen Betrag eintragen.');else kSetArt(kPk(kOpt(sh).prog,k),w?{vk:num(w)}:null);kSoon();return}
-  else if(a==='a'){const it=v&&hartlFind(v);if(v&&!it){toast('Diesen Hartl-Artikel gibt es in der Liste nicht.');kSoon();return}kSetArt(kPk(kOpt(sh).prog,k),it?{a:String(it.a),l:hartlLabel(it),vk:Math.round(it.ek*HARTL_F*100)/100}:null);kSoon();return}
+
   kSave();kSoon()}
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='kfile'){kUploads(el.files);return}if(kOn()&&el.dataset&&el.dataset.kx&&$('#main').contains(el))kChange(el)});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('kmore')){if(d.dataset.kd)K[d.dataset.kd]=d.open;else K.more=d.open}},true);
@@ -3278,6 +3302,8 @@ function kAct(a,b){const sh=kSheet(),p=kPlan(sh);
     case 'kkreis':{const e=(sh.kreise||[]).find(x=>x.id===b.dataset.id);if(e)openMenu(b,[{label:'Ändern …',run:()=>kKreis(sh,e)},{label:'Stromkreis auflösen',danger:true,confirm:'Symbole zurück auf „wie Raum“?',run:()=>{sh.kreise=sh.kreise.filter(x=>x!==e);sh.plans.forEach(q=>q.syms.forEach(s=>{if(s.sk===e.id)delete s.sk}));kSave();renderMain()}}]);break}
     case 'krot':{const s=p&&p.syms.find(x=>x.id===K.sel);if(s){s.rot=(kRot(p,s)+90)%360;delete s.au;kSave();renderMain()}break}
     case 'kdup':{const s=p&&p.syms.find(x=>x.id===K.sel);if(s){const n={...s,id:uid(),x:Math.min(p.w,s.x+Math.round(.4/(p.mpp||.01)))};delete n.au;p.syms.push(n);K.sel=n.id;kSave();renderMain()}break}
+    case 'kart':{const k=b.dataset.id,prog=kOpt(sh).prog,x=kalkCalc(sh).items.find(q=>q.k===k);if(!x)break;const pk=kPk(prog,k),P=kpArt(prog,k),eig=(cfg().kalkArt||{})[pk];
+      hartlPick(x.n,x.its?x.its.map(i=>i.a):x.it?[String(x.it.a)]:P||[],n=>{const I=n.map(q=>hartlIndex().get(q));if(!I.every(Boolean)){toast('Zu einem der Artikel fehlt der Preis.');return}kSetArt(pk,{as:n,l:I.map(hartlLabel).join(' + '),vk:Math.round(I.reduce((s,i)=>s+kVk(i),0)*100)/100});renderMain()},eig?[P?`Zurück auf ${kpName(prog)}`:'Auswahl entfernen',()=>{kSetArt(pk,null);renderMain()}]:null);break}
     case 'kreset':delete sh.ovr[b.dataset.id];kSave();renderMain();break;
     case 'kmat':kToMaterial(sh);break;
     case 'kkabel':kToKabel(sh);break;
