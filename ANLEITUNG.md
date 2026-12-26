@@ -178,6 +178,11 @@ In der Materialliste stehen Einsatz und Abdeckung als eigene Zeilen mit Hartl-Nu
 
 Zum Wählen eines Hartl-Artikels in der Stückliste auf das Feld „Hartl-Artikel“ tippen und oben nach Bezeichnung, Typ oder Nummer suchen.
 Bei Einsatz und Abdeckung oben wählen, welcher Artikel ersetzt wird. In der Materialliste öffnet „Artikel suchen“ dieselbe Auswahl.
+Unter den gespeicherten Artikeln stehen die Treffer aus dem ganzen Hartl-Sortiment mit deinem Preis, auch von nie bestellten Artikeln.
+Ein gewählter Artikel wird gespeichert und steht danach in allen Aufträgen und am Handy zur Wahl.
+**„Preise aktualisieren“** (Stückliste und Materialliste) holt die aktuellen Preise aller Hartl-Artikel des Auftrags und zeigt,
+was sich geändert hat und was es nicht mehr gibt. Von Hand eingetragene Preise bleiben.
+Suche im Sortiment und Preisabfrage laufen am PC über das Tampermonkey-Skript ab Version 1.4; du musst im selben Browser bei Hartl angemeldet sein.
 Jalousien rechnen mit NYM-J 5x1,5 mm²; 4x1,5 und 5x4 bietet die App nicht an.
 
 Preise einmal eintragen oder einen Hartl-Artikel wählen, sie gelten dann für alle Aufträge. „In Materialliste übernehmen“ und
@@ -196,8 +201,8 @@ Im Auftragskopf **Verknüpfen** → älteren Auftrag wählen → **Verknüpfen u
 
 ## Hartl-Preise (Materialliste)
 
-1. Tampermonkey-Skript `Userscripts/hartl-bestellte-artikel.user.js` (ab Version 1.3) installieren bzw. aktualisieren.
-   Version 1.3 fragt auch die Artikel der Schalterprogramme ab. Vorher die Projektübersicht einmal im selben Browser öffnen.
+1. Tampermonkey-Skript `Userscripts/hartl-bestellte-artikel.user.js` (ab Version 1.4) installieren bzw. aktualisieren.
+   Es fragt auch die Artikel der Schalterprogramme und selbst gewählte Artikel ab. Vorher die Projektübersicht einmal im selben Browser öffnen.
 2. Bei Hartl anmelden, **Strg+Y** → **„Preise → Projektübersicht“**. Das Skript liest für jeden bestellten Artikel
    den persönlichen Netto-Preis inkl. Zuschläge (z. B. Kupfer) und rechnet auf 1 Stück bzw. 1 Meter um (dauert ca. 1 Minute).
 3. Projektübersicht im selben Browser öffnen oder neu laden → Meldung „Hartl-Preise übernommen“.
