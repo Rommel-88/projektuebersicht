@@ -570,7 +570,7 @@ aside{background:var(--panel)}
 .ks{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:2px solid #141414;border-radius:50%;background:#ffd200;color:#141414;font-size:10.5px;font-weight:800;line-height:1;cursor:pointer}
 .ks.g-ger{background:#d7141a;color:#fff}.ks.g-li{background:#fff7c4;border-color:#a77b00}.ks.g-sch{background:#1f5fbf;color:#fff}.ks.g-dat{background:#2c7d47;color:#fff}.ks.g-uv{background:#141414;color:#ffd200;border-color:#ffd200;border-radius:5px}
 .ktools .ks{width:32px;height:32px;font-size:12px}.ktools .ks.on{outline:3px solid var(--rot);outline-offset:2px}
-.kwrap{overflow:auto;max-height:78vh;border:1px solid var(--line);border-radius:8px;background:#fff}
+.kwrap{box-sizing:content-box;width:calc(100% - 2px);aspect-ratio:var(--ar);min-height:300px;overflow:auto;max-height:78vh;border:1px solid var(--line);border-radius:8px;background:#fff}
 .kplan{position:relative;min-width:100%}.kplan img{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}
 .kwrap.set .kplan{cursor:crosshair}
 .kplan .ks{position:absolute;transform:translate(-50%,-50%);touch-action:none;width:22px;height:22px;font-size:9.5px;border-width:1.5px;cursor:grab;box-shadow:0 0 0 1px #fff}
@@ -588,7 +588,7 @@ i.ks{width:28px;height:28px;flex:none;cursor:default}.ktools .ks{width:34px;heig
 .kleg{display:flex;flex-direction:column;gap:3px;font-size:12px}.kleg i{display:inline-block;width:18px;height:3px;margin-right:7px;vertical-align:middle}
 .khg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:7px 18px}.khg label{display:flex;align-items:center;gap:9px;font-size:13px}.khg span{flex:1}.khg input{width:66px;text-align:right;padding:5px 7px;border:1px solid var(--line);border-radius:5px;background:var(--cell)}
 #kpform{display:flex;flex-direction:column;gap:8px}#kpform b{margin-top:6px}
-.kedit{display:flex;flex-direction:column;gap:12px}.kedit.full{position:fixed;inset:env(safe-area-inset-top,0px) 0 0;z-index:15;background:var(--panel);padding:10px 12px;overflow:auto}.kedit.full .kwork{flex:1;min-height:320px;align-items:stretch}.kedit.full .kwrap{max-height:none;height:100%;min-height:0}
+.kedit{display:flex;flex-direction:column;gap:12px}.kedit.full{position:fixed;inset:env(safe-area-inset-top,0px) 0 0;z-index:15;background:var(--panel);padding:10px 12px;overflow:auto}.kedit.full .kwork{flex:1;min-height:320px;align-items:stretch}.kedit.full .kwrap{box-sizing:border-box;width:100%;aspect-ratio:auto;max-height:none;height:100%;min-height:0}
 .kwrap.over{outline:4px dashed var(--rot);outline-offset:-4px}
 @media (max-width:1000px){.kwork{grid-template-columns:minmax(0,1fr)}.kpan.sel{position:sticky;bottom:0;z-index:5;box-shadow:0 -6px 18px rgb(0 0 0 / .25);max-height:52vh;overflow:auto}.kpan:not(.sel){flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 16px}}
 .kpt{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--rot);transform:translate(-50%,-50%)}
@@ -2776,7 +2776,7 @@ const KT={
   dlh:['DL','Durchlauferhitzer','ger',1.5,['NYM-J 5x6 mm²','B32',3]],
   li:['L','Deckenleuchte','li',9],wl:['W','Wandleuchte','li',2],sch:['S','Ausschalter','sch',1.05],bwm:['B','Bewegungsmelder','sch',1.1],
   jal:['J','Jalousie / Rollladen','sch',1.05],rt:['T','Raumthermostat','sch',1.5],
-  lan:['N','Netzwerkdose 2-fach','dat',.3],tv:['TV','Antennendose','dat',.3],rm:['R','Rauchwarnmelder','dat',9]};
+  lan:['N','Netzwerkdose 2-fach','dat',.3],tv:['TV','Antennendose','dat',.3],sat:['SAT','SAT-Dose','dat',.3],rm:['R','Rauchwarnmelder','dat',9]};
 const K_GRP=[['uv','Verteilung'],['sd','Steckdosen'],['ger','Eigener Stromkreis'],['li','Licht'],['sch','Schalten'],['dat','Daten / Melder'],['son','Sonstiges']];
 const K_SCH=['sch','wes','ser','krz','tas','dim'];
 const K_FARBE={uv:['#141414','#ffd200'],sd:['#ffd200','#141414'],ger:['#d7141a','#ffffff'],li:['#fff7c4','#141414'],sch:['#1f5fbf','#ffffff'],dat:['#2c7d47','#ffffff'],son:['#6b3fa0','#ffffff']};
@@ -2793,7 +2793,7 @@ const KG=(()=>{const kr=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r
   sch:[kr(9.5,16.5,3.5)+'M11.2 13.4L15.5 5L19.7 7.2','','',0,0,0,1],wes:[kr(12,12,3.5)+'M13.7 8.9L17 2.8L21 5M10.3 15.1L7 21.2L3 19','','',0,0,0,1],ser:[kr(12,16.5,3.5)+'M13.7 13.4L17 5L21 6.8M10.3 13.4L7 5L3 6.8','','',0,0,0,1],
   krz:[kr(12,12,3.5)+'M14.2 9.3L18 4L21.3 6.3M9.8 9.3L6 4L2.7 6.3M14.2 14.7L18 20L21.3 17.7M9.8 14.7L6 20L2.7 17.7','','',0,0,0,1],tas:[kr(12,12,8)+kr(12,12,4.5)],dim:[kr(9.5,16.5,3.5)+'M11.2 13.4L15.8 4.5M12.2 9.8L20.5 5.4V9Z','','',0,0,0,1],
   bwm:[Q,'','PIR',12,12,9],jal:[Q+'M8.5 17V7M5.5 10L8.5 7L11.5 10M15.5 7V17M12.5 14L15.5 17L18.5 14'],rt:[Q,'','°C',12,12,10],
-  lan:[N,'','',0,0,0,1],tv:[N+'M8.3 4V9.3H15.7V4','','',0,0,0,1],rm:[kr(12,12,9.5),'','RM',12,12,8.5],ap:[Q,'','AP',12,12,10],
+  lan:[N,'','',0,0,0,1],tv:[N+'M8.3 4V9.3H15.7V4','','',0,0,0,1],sat:[N,'','SAT',12,8,6.6,1],rm:[kr(12,12,9.5),'','RM',12,12,8.5],ap:[Q,'','AP',12,12,10],
   abz:[kr(12,12,7),kr(12,12,2.8)],tsa:[Q+'M6 9.5H10V14.5H6ZM10 9.5L16 6V18L10 14.5'],kli:[kr(12,12,8),kr(12,12,4)],pa:['M12 3V12M4 12H20M7 16H17M10 20H14']}})();
 const kTxt=(d,r)=>{const a=r*Math.PI/180,x=d[3]-12,y=d[4]-12;return[12+x*Math.cos(a)-y*Math.sin(a),12+x*Math.sin(a)+y*Math.cos(a)]};
 const kSvg=(t,r=0)=>{const d=KG[t],q=d[2]?kTxt(d,r):0;return`<svg viewBox="-1 -1 26 26" aria-hidden="true"><g transform="rotate(${r} 12 12)"><path d="${d[0]}"/>${d[1]?`<path class="f" d="${d[1]}"/>`:''}</g>${q?`<text x="${q[0].toFixed(1)}" y="${q[1].toFixed(1)}" font-size="${d[5]}">${d[2]}</text>`:''}</svg>`};
@@ -2811,7 +2811,7 @@ const KM={
   r1:[0,'Rahmen 1-fach','Stk.'],r2:[0,'Rahmen 2-fach','Stk.'],r3:[0,'Rahmen 3-fach','Stk.'],
   sch:[0,'Schalter Aus/Wechsel UP mit Wippe','Stk.'],ser:[0,'Serienschalter UP mit Wippe','Stk.'],krz:[0,'Kreuzschalter UP mit Wippe','Stk.'],tas:[0,'Taster UP mit Wippe','Stk.'],dim:[0,'Dimmer UP','Stk.'],
   cee:[0,'CEE-Steckdose 16 A, 5-polig','Stk.'],wallb:[0,'Wallbox','Stk.'],ap:[0,'WLAN Access Point','Stk.'],tsa:[0,'Türsprechstelle innen','Stk.'],kli:[0,'Klingeltaster','Stk.'],paS:[0,'Potentialausgleichsschiene','Stk.'],bwm:[0,'Bewegungsmelder UP','Stk.'],jal:[0,'Jalousieschalter UP mit Wippe','Stk.'],rt:[0,'Raumthermostat 230 V UP','Stk.'],
-  lan:[0,'Netzwerkdose 2-fach Cat.6A','Stk.'],tv:[0,'Antennendose','Stk.'],rm:[0,'Rauchwarnmelder (10-Jahres-Batterie)','Stk.'],
+  lan:[0,'Netzwerkdose 2-fach Cat.6A','Stk.'],tv:[0,'Antennendose','Stk.'],sat:[0,'SAT-Dose','Stk.'],rm:[0,'Rauchwarnmelder (10-Jahres-Batterie)','Stk.'],
   dMauer:[1,'Unterputzdose tief, 60 mm','Stk.'],dHohl:[1,'Hohlwanddose tief, 68 mm','Stk.'],dHolz:[1,'Hohlwanddose tief, luftdicht, 68 mm','Stk.'],
   abz:[1,'Abzweigdose mit Deckel','Stk.'],klemme:[1,'Verbindungsklemme 3-fach','Stk.'],bruecke:[1,'H07V-U 1x2,5 mm² (Brücken in Mehrfachdosen)','m'],gips:[1,'Elektrikergips 25 kg','Sack'],moertel:[1,'Schlitzmörtel 25 kg','Sack'],
   nagel:[1,'Nagelschelle','Stk.'],sammel:[1,'Sammelhalter Decke','Stk.'],rschelle:[1,'Befestigung für Leerrohr','Stk.'],
@@ -2820,7 +2820,7 @@ const KM={
   ls1:[5,'LS-Schalter B16 1-polig','Stk.'],ls3:[5,'LS-Schalter B16 3-polig','Stk.'],ls332:[5,'LS-Schalter B32 3-polig','Stk.'],ls10:[5,'LS-Schalter B10 1-polig','Stk.'],rcd:[5,'RCD 40 A / 30 mA Typ A, 4-polig','Stk.'],
   schiene:[5,'Phasenschiene 3-phasig','Stk.'],spd:[5,'Überspannungsschutz Typ 2','Stk.'],hs:[5,'Hauptschalter 63 A 3-polig','Stk.'],rk:[5,'Installations-Reihenklemme L/N/PE','Stk.'],verdr:[5,'Verdrahtungsmaterial Verteiler','Psch.'],patch:[5,'Patchpanel 24 Ports Cat.6A','Stk.']};
 /* Schalterprogramme: Position der Stückliste → Hartl-Artikelnummern (Einsatz + Abdeckung). Preise stehen nur in der Datenbank (config/hartl). */
-const kpBau=(E,c)=>{const [sd,r1,r2,r3,w,s,p,dim,rt,lan,tv,...bwm]=c.split(' ');return{sd:[sd],r1:[r1],r2:[r2],r3:[r3],sch:[E.sch,w],ser:[E.ser,s],krz:[E.krz,w],tas:[E.tas,w],jal:[E.jal,p],dim:[E.dim,dim],rt:[E.rt,rt],lan:['7335500',lan],tv:['3825510',tv],bwm}};
+const kpBau=(E,c)=>{const [sd,r1,r2,r3,w,s,p,dim,rt,lan,tv,...bwm]=c.split(' ');return{sd:[sd],r1:[r1],r2:[r2],r3:[r3],sch:[E.sch,w],ser:[E.ser,s],krz:[E.krz,w],tas:[E.tas,w],jal:[E.jal,p],dim:[E.dim,dim],rt:[E.rt,rt],lan:['7335500',lan],tv:['3825510',tv],sat:['3825510',tv],bwm}};
 const KP_BJ={sch:'3021300',ser:'3021200',krz:'3021400',tas:'3021511',jal:'3021910',dim:'5306594',rt:'1938004'},
   KP_GI={sch:'7728234',ser:'7728231',krz:'7728237',tas:'7728257',jal:'7728266',dim:'3189554',rt:'8128468'},
   KP_JU={sch:'3051300',ser:'3051200',krz:'3051400',tas:'3051511',jal:'3051913',dim:'5488320',rt:'7709013'},
@@ -2877,7 +2877,7 @@ function kRooms(T){const R=[];const num0=s=>parseFloat(s.replace(',','.'));
     if(R.some(r=>r.name===name&&Math.hypot(r.x-x,r.y-y)<2*t.h))continue;R.push({id:uid(),name:name.slice(0,40),m2,x,y})}
   return R}
 const K_WORT=[[/wasser|abflu|zulauf|gas\b|heizk/i,''],[/(doppel|zwei|2[- ]?).*steckd/i,'sd2'],[/(dreifach|3[- ]?f).*steckd/i,'sd3'],[/abgesichert|einzeln/i,'abs'],[/herd|kochfeld/i,'herd'],[/geschirr|spülm/i,'gs'],[/kühl/i,'kuehl'],[/gefrier/i,'gefr'],[/backofen/i,'backofen'],
-  [/mikro/i,'mikro'],[/dunst|haube/i,'haube'],[/waschm/i,'wm'],[/trockner/i,'wt'],[/durchlauf/i,'dlh'],[/unterverteil|stromkreisverteil|sicherungskasten/i,'uv'],[/netzwerk|daten|\blan\b|edv/i,'lan'],[/antenne|\btv\b|\bsat\b/i,'tv'],[/rauch/i,'rm'],
+  [/mikro/i,'mikro'],[/dunst|haube/i,'haube'],[/waschm/i,'wm'],[/trockner/i,'wt'],[/durchlauf/i,'dlh'],[/unterverteil|stromkreisverteil|sicherungskasten/i,'uv'],[/netzwerk|daten|\blan\b|edv/i,'lan'],[/satellit|\bsat\b/i,'sat'],[/antenne|\btv\b/i,'tv'],[/rauch/i,'rm'],
   [/jalousie|rolll?aden/i,'jal'],[/thermostat|temperaturr/i,'rt'],[/bewegungsm/i,'bwm'],[/wandleucht|wandauslass/i,'wl'],[/leucht|licht|lampe|deckenauslass/i,'li'],[/schalter|taster/i,'sch'],[/steckdose/i,'sd1']];
 const kMean=s=>{const m=K_WORT.find(([re])=>re.test(s));return m?m[1]:null};
 /* Kürzel: aus der Legende (Kürzel links, Bedeutung rechts daneben), dazu wenige eindeutige Kürzel ohne Legende */
@@ -3059,7 +3059,7 @@ function kalkCalc(sh){const o=kOpt(sh),M=new Map(),warn=[],kr=[];const add=(k,q)
         if(s.t==='jal'&&knx)continue;/* nur Leitung zum Motor, bedient wird am Taster */
         add('r1',1);const kk=K_SCH.includes(s.t)?'kTaster':{bwm:'kBwm',rt:'kRtr'}[s.t];
         if(knx&&kk){add(kk,1);busN++;bus.push([p,s]);continue}
-        add({sch:'sch',wes:'sch',ser:'ser',krz:'krz',tas:'tas',dim:'dim',bwm:'bwm',jal:'jal',rt:'rt',lan:'lan',tv:'tv'}[s.t]||'sd',1)}
+        add({sch:'sch',wes:'sch',ser:'ser',krz:'krz',tas:'tas',dim:'dim',bwm:'bwm',jal:'jal',rt:'rt',lan:'lan',tv:'tv',sat:'sat'}[s.t]||'sd',1)}
       /* Raumstromkreis: eine Zuleitung, dann von Dose zu Dose */
       const kette=of('sd1','sd2','sd3','sda','haube','abz',...(knx?[]:[...K_SCH,'bwm','jal']));const licht=of('li','wl','spot');const seed0=kette.length?kette:!knx?licht:[];
       if(seed0.length){const a=near(p,seed0);
@@ -3075,7 +3075,7 @@ function kalkCalc(sh){const o=kOpt(sh),M=new Map(),warn=[],kr=[];const add=(k,q)
       of('ap').forEach(s=>{line('n:'+s.id,'Access Point '+g.name,'Cat.7 S/FTP Duplex',toUv(p,s),'',0,[p,s]);ports+=1});
       of('tsa','kli').forEach(s=>line('s:'+s.id,KT[s.t][1]+' '+g.name,'J-Y(St)Y 2x2x0,8 mm',toUv(p,s),'',0,[p,s]));
       of('pa').forEach(s=>line('p:'+s.id,'Potentialausgleich '+g.name,'H07V-K 1x6 mm² grün/gelb',toUv(p,s),'',0,[p,s]));
-      of('tv').forEach(s=>line('v:'+s.id,'Antenne '+g.name,'Koax 120 dB',toUv(p,s),'',0,[p,s]));
+      of('tv','sat').forEach(s=>line('v:'+s.id,(s.t==='sat'?'SAT ':'Antenne ')+g.name,'Koax 120 dB',toUv(p,s),'',0,[p,s]));
       for(const s of L){const e=KT[s.t][4];if(e)line('g:'+s.id,`${s.t==='abs'?'Steckdose einzeln':KT[s.t][1]} ${g.name}`,e[0],toUv(p,s),e[1],e[2],[p,s])}}}
   /* von Hand gezeichnete Leitungen und Rohre */
   for(const p of sh.plans)for(const a of p.ann||[])if(a.k==='lin'){const l=kLen(a.pts)*p.mpp+num(a.zu);if(l>0)add(/^Leerrohr/.test(a.typ)?'r:'+a.typ.split(' ')[1]:'k:'+a.typ,l)}
@@ -3131,9 +3131,9 @@ function kalkHtml(){const sh=kSheet();if(K.hp!==S.pid){K.sel=K.ann='';K.pts=[];K
   if(p.art==='wand'){const R=kAllRooms(sh);h+=`<div class="fgrid"><label class="fld"><span>Raum im Grundriss</span><select id="kx-link" data-kx="link"><option value="">nicht zugeordnet</option>${R.map(({p:q,r})=>`<option value="${q.id}:${r.id}"${p.link===q.id+':'+r.id?' selected':''}>${esc(r.name)}</option>`).join('')}</select></label>
     ${p.link?'':`<label class="fld"><span>Raumname</span><input type="text" id="kx-raum" data-kx="raum" value="${esc(p.raum||'')}"></label><label class="fld"><span>Weg bis zur UV (m, ohne Zuschlag)</span><input type="text" inputmode="decimal" id="kx-duv" data-kx="duv" value="${esc(String(p.duv??'').replace('.',','))}"></label>`}</div>`}
   h+=`<div class="ktools" role="toolbar" aria-label="Symbol setzen"><button class="btn sm${K.tool?'':' pri'}" data-act="ktool" data-id="">Auswählen</button>${K_GRP.map(([g,l])=>`<span class="kgrp"><small>${l}</small>${Object.entries(KT).filter(([,d])=>d[2]===g).map(([t,d])=>`<button class="ks g-${g}${K.tool===t?' on':''}" data-act="ktool" data-id="${t}" title="${esc(d[1])}" aria-label="${esc(d[1])}" aria-pressed="${K.tool===t}">${kSvg(t)}</button>`).join('')}</span>`).join('')}<span class="kgrp"><small>Zeichnen</small>${[['lin','Leitung'],['mass','Maß'],['txt','Text']].map(([t,l])=>`<button class="btn sm${K.tool===t?' pri':''}" data-act="ktool" data-id="${t}">${l}</button>`).join('')}</span>${p.art==='grund'?`<button class="btn sm${K.tool==='raum'?' pri':''}" data-act="ktool" data-id="raum">+ Raum</button>`:''}</div>
-  <div class="hint">${K.tool==='cal'?(K.cal?'Jetzt den zweiten Punkt anklicken.':'Ersten Punkt einer bekannten Strecke anklicken, zum Beispiel den Anfang einer Maßlinie.'):K.tool==='raum'?'In die Raummitte klicken.':K.tool==='lin'?`Eckpunkte der Leitung nacheinander anklicken${K.pts.length>1?`, bisher ${kM(kLen(K.pts)*p.mpp)}. <button class="btn sm pri" data-act="kfertig">Fertig</button>`:'.'}`:K.tool==='mass'?(K.pts.length?'Jetzt den zweiten Punkt anklicken.':'Anfang der Strecke anklicken.'):K.tool==='txt'?'Stelle für den Text anklicken.':K.tool?`<b>${esc(KT[K.tool][1])}</b>: in den Plan klicken, um zu setzen.`:'Symbol ziehen zum Verschieben, anklicken für Höhe, Raum und Stromkreis. Raumname anklicken für den Raum. Strg + Mausrad zoomt.'}</div>`;
+  <div class="hint">${K.tool==='cal'?(K.cal?'Jetzt den zweiten Punkt anklicken.':'Ersten Punkt einer bekannten Strecke anklicken, zum Beispiel den Anfang einer Maßlinie.'):K.tool==='raum'?'In die Raummitte klicken.':K.tool==='lin'?`Eckpunkte der Leitung nacheinander anklicken${K.pts.length>1?`, bisher ${kM(kLen(K.pts)*p.mpp)}. <button class="btn sm pri" data-act="kfertig">Fertig</button>`:'.'}`:K.tool==='mass'?(K.pts.length?'Jetzt den zweiten Punkt anklicken.':'Anfang der Strecke anklicken.'):K.tool==='txt'?'Stelle für den Text anklicken.':K.tool?`<b>${esc(KT[K.tool][1])}</b>: in den Plan klicken, um zu setzen.`:'Symbol ziehen zum Verschieben, anklicken für Höhe, Raum und Stromkreis. Raumname anklicken für den Raum. Mausrad zoomt, leere Fläche ziehen verschiebt den Ausschnitt.'}</div>`;
   const u=kImg(p.id),V=K.vis,pc=(x,y)=>`left:${x/p.w*100}%;top:${y/p.h*100}%`,PL=a=>a.map(q=>q.x+','+q.y).join(' ');
-  h+=`<div class="kwork"><div class="kwrap${K.tool?' set':''}${['cal','lin','mass','txt'].includes(K.tool)?' cal':''}"><div class="kplan" style="--ks:${Math.min(28,17+5*K.zoom)}px;width:${K.zoom*100}%;aspect-ratio:${p.w}/${p.h}">${u?`<img src="${u}" alt="Plan ${esc(p.name)}" draggable="false">`:'<div class="empty">Planbild wird geladen …</div>'}
+  h+=`<div class="kwork"><div class="kwrap${K.tool?' set':''}${['cal','lin','mass','txt'].includes(K.tool)?' cal':''}" style="--ar:${p.w}/${p.h}"><div class="kplan" style="--ks:${Math.min(28,17+5*K.zoom)}px;width:${K.zoom*100}%;aspect-ratio:${p.w}/${p.h}">${u?`<img src="${u}" alt="Plan ${esc(p.name)}" draggable="false">`:'<div class="empty">Planbild wird geladen …</div>'}
    <svg class="kov" viewBox="0 0 ${p.w} ${p.h}" preserveAspectRatio="none">${V.weg?r.ways.filter(w=>w.p===p.id).map(w=>`<polyline points="${PL(kWeg(w))}" stroke="${kCol(w.typ)}"${w.home?' stroke-dasharray="6 3"':''}><title>${esc(w.typ)}</title></polyline>`).join(''):''}
     ${(p.ann||[]).filter(a=>a.pts).map(a=>`<polyline class="hit" data-ka="${a.id}" points="${PL(a.pts)}"/><polyline class="an${a.id===K.ann?' on':''}" points="${PL(a.pts)}" stroke="${a.k==='mass'?'#141414':kCol(a.typ)}" stroke-width="${a.k==='mass'?1.5:3}"/>`).join('')}${K.pts.length>1?`<polyline points="${PL(K.pts)}" stroke="#d7141a" stroke-width="3"/>`:''}</svg>
    ${(p.ann||[]).map(a=>{const q=a.pts?kMid(a.pts):a;return`<button class="kann${a.id===K.ann?' on':''}" data-ka="${a.id}" style="${pc(q.x,q.y)}">${esc(kAnnTxt(a,p))}</button>`}).join('')}${K.pts.map(q=>`<i class="kpt" style="${pc(q.x,q.y)}"></i>`).join('')}
@@ -3187,8 +3187,10 @@ document.addEventListener('keydown',e=>{if(!kOn()||S.view!=='proj'||!$('#modal')
   else if((e.key==='Delete'||e.key==='Backspace')&&(K.sel||K.ann)){e.preventDefault();kDel()}
   else if(s&&k==='r'){e.preventDefault();kAct('krot',{dataset:{}})}
   else if(s&&/^Arrow/.test(e.key)){e.preventDefault();const d=Math.max(1,Math.round((e.shiftKey?.5:.05)/(p.mpp||.01)));s.x=Math.min(p.w,Math.max(0,s.x+({ArrowLeft:-d,ArrowRight:d}[e.key]||0)));s.y=Math.min(p.h,Math.max(0,s.y+({ArrowUp:-d,ArrowDown:d}[e.key]||0)));delete s.au;kSave();renderMain()}});
-/* Strg + Mausrad: um den Mauszeiger zoomen; leere Fläche mit der Maus ziehen: Ausschnitt verschieben */
-document.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey)||!kOn())return;const w=e.target.closest&&e.target.closest('.kwrap');if(!w)return;e.preventDefault();const pl=w.querySelector('.kplan'),z=Math.min(6,Math.max(1,K.zoom*(e.deltaY<0?1.15:1/1.15)));if(z===K.zoom)return;const r=w.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,f=z/K.zoom,l=w.scrollLeft,t=w.scrollTop;K.zoom=z;pl.style.width=z*100+'%';w.scrollLeft=(l+x)*f-x;w.scrollTop=(t+y)*f-y;const n=$('#main .kzp');if(n)n.textContent=Math.round(z*100)+' %'},{passive:false});
+/* Mausrad über dem Plan: um den Mauszeiger zoomen. Ist ganz herausgezoomt und das Rad kurz stand, scrollt es wieder die Seite; leere Fläche mit der Maus ziehen: Ausschnitt verschieben */
+document.addEventListener('wheel',e=>{if(!kOn()||e.shiftKey||!e.deltaY)return;const w=e.target.closest&&e.target.closest('.kwrap');if(!w)return;const pl=w.querySelector('.kplan');if(!pl)return;
+  const dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?100:1)*(e.ctrlKey&&Math.abs(e.deltaY)<50?5:1),z=Math.min(6,Math.max(1,K.zoom*Math.pow(1.15,-Math.max(-1,Math.min(1,dy/100)))));
+  if(z===K.zoom&&!e.ctrlKey&&!e.metaKey&&e.timeStamp-(K.rad||-1e4)>400)return;K.rad=e.timeStamp;e.preventDefault();if(z===K.zoom)return;pl.style.setProperty('--ks',Math.min(28,17+5*z)+'px');const r=w.getBoundingClientRect(),x=e.clientX-r.left-w.clientLeft,y=e.clientY-r.top-w.clientTop,l=w.scrollLeft,t=w.scrollTop,b0=pl.getBoundingClientRect().width;K.zoom=z;pl.style.width=z*100+'%';/* wirkliche Breite messen: Rollbalken machen den Rahmen schmaler */const f=pl.getBoundingClientRect().width/b0;w.scrollLeft=(l+x)*f-x;w.scrollTop=(t+y)*f-y;const n=$('#main .kzp');if(n)n.textContent=Math.round(z*100)+' %'},{passive:false});
 document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button||K.tool||!kOn()||!e.target.closest)return;const w=e.target.closest('.kwrap');if(!w||e.target.closest('button,.hit'))return;K.pan={w,x:e.clientX,y:e.clientY,l:w.scrollLeft,t:w.scrollTop}});
 document.addEventListener('pointermove',e=>{const d=K.pan;if(!d)return;if(!e.buttons){K.pan=null;return}if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>4)K.moved=Date.now();d.w.scrollLeft=d.l-e.clientX+d.x;d.w.scrollTop=d.t-e.clientY+d.y});
 document.addEventListener('pointerup',()=>{K.pan=null});

@@ -159,10 +159,11 @@ Status erscheinen die übrigen Seiten, und derselbe Plan steht unter „Grundris
 
 Montagehöhen gelten von Oberkante Fertigfußboden bis Mitte Gerät. Die Vorgabe je Geräteart steht unter „Montagehöhen“.
 Tasten am PC: Strg+Z / Strg+Y rückgängig und wiederholen, Entf löschen, R drehen, Pfeiltasten 5 cm (mit Umschalt 50 cm),
-Strg + Mausrad zoomen, Esc abbrechen.
+Esc abbrechen. Mausrad über dem Plan zoomt um den Mauszeiger, leere Fläche ziehen verschiebt den Ausschnitt. Ist der Plan ganz
+herausgezoomt, scrollt das Rad nach unten wieder die Seite.
 
 Die Schaltzeichen sind den Zeichen nach DIN EN 60617-11 / DIN 40900-11 nachgezeichnet, Vorlage war die Übersicht bei Wikipedia.
-Keine Normvorlage hatten: Jalousie, Raumthermostat, Bewegungs- und Rauchmelder, Access Point, Wallbox, Dunstabzug, Verteiler,
+Keine Normvorlage hatten: SAT-Dose, Jalousie, Raumthermostat, Bewegungs- und Rauchmelder, Access Point, Wallbox, Dunstabzug, Verteiler,
 Steigpunkt, Klingeltaster, Abzweigdose, Einbaustrahler und Wandleuchte. Die Legende im PDF erklärt jedes Zeichen.
 
 Gerechnet wird so: jeder Raum ein Stromkreis, Großgeräte je eigene Leitung und Sicherung. Leitung zur UV = Länge im Plan
@@ -171,7 +172,7 @@ verschiedene Wege; beim Fußboden kommen Leerrohre dazu. Zuschlag, Raumhöhe und
 Kein Verschnitt enthalten. Querschnitt, Absicherung und Spannungsfall vor der Ausführung prüfen.
 
 **Schalterprogramm** (Busch-Jaeger, Gira, Jung): füllt Steckdosen, Rahmen, Schalter, Taster, Dimmer, Jalousieschalter, Raumthermostat,
-Bewegungsmelder, Netzwerk- und Antennendosen mit Hartl-Artikeln. Preis je Einheit = Einsatz + Abdeckung, jeweils EK × 1,19 × 1,2.
+Bewegungsmelder, Netzwerk-, Antennen- und SAT-Dosen mit Hartl-Artikeln. Preis je Einheit = Einsatz + Abdeckung, jeweils EK × 1,19 × 1,2.
 Ein eigener Preis oder Artikel gilt nur für dieses Programm; Feld leeren stellt den Hartl-Preis wieder her.
 In der Materialliste stehen Einsatz und Abdeckung als eigene Zeilen mit Hartl-Nummer. KNX-Taster und Außensteckdosen gehören nicht dazu.
 
