@@ -1756,7 +1756,7 @@ function hartlDatalist(){const items=(S.hartl&&S.hartl.items)||[];if(!items.leng
   return `<datalist id="dl-hartl">${items.map(it=>`<option value="${esc(hartlLabel(it))}">${esc(eur4(Math.round(it.ek*HARTL_F*100)/100)+' €/'+unitTxt(it.u)+' · Nr. '+it.a)}</option>`).join('')}</datalist>`}
 function hartlBar(){const h=S.hartl;const n=h&&h.items?h.items.length:0;
   return `<div class="hartlbar${n?'':' warn'}"><b>Hartl-Preise</b> ${n?`${n} Artikel${h.ts>1e12?` · Stand ${new Date(h.ts).toLocaleDateString('de-DE')}`:''} · VK = EK × 1,19 × 1,2. Bei Website „Hartl“ auf „Artikel suchen“ tippen oder die Bezeichnung aus der Liste wählen, der Preis (VK × Anzahl) wird eingetragen. <button type="button" class="btn sm" data-act="hakt">Preise aktualisieren</button>`
-    :'Noch keine Preise. Bei Hartl mit Strg+Y die Liste öffnen und auf „Preise → Projektübersicht“ klicken (Tampermonkey-Skript ab Version 1.4), danach diese Seite neu laden.'}</div>`}
+    :'Noch keine Preise. Bei Hartl mit Strg+Y die Liste öffnen und auf „Preise → Projektübersicht“ klicken (Tampermonkey-Skript ab Version 1.5), danach diese Seite neu laden.'}</div>`}
 /* Artikelauswahl mit Suchfeld. teile: aktuelle Artikelnummern (z. B. Einsatz und Abdeckung), ok(neue Nummern), weg: optionaler Knopf [Text, Funktion] */
 const hNorm=s=>String(s).toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f®]/g,'');
 function hartlSuche(q){const items=(S.hartl&&S.hartl.items)||[],w=hNorm(q).split(/\s+/).filter(Boolean),kurz=s=>s.replace(/[\s\-\/.]/g,'');
@@ -1765,19 +1765,19 @@ function hartlSuche(q){const items=(S.hartl&&S.hartl.items)||[],w=hNorm(q).split
   if(!/^\d+$/.test(q))return L;const r=it=>String(it.a)===q?0:String(it.a).startsWith(q)?1:String(it.a).includes(q)?2:3;return L.sort((a,b)=>r(a)-r(b))}
 /* Eingabe im Suchfeld; eine Hartl-Artikelnummer hat 7 Stellen und darf Leerzeichen enthalten */
 const hEin=v=>{const w=String(v).trim(),n=w.replace(/\s+/g,'');return/^\d{7}$/.test(n)?n:w},hIstNr=w=>/^\d{7}$/.test(w);
-/* Verbindung zum Tampermonkey-Skript (ab 1.4): fragt den Hartl-Shop live ab. Ohne Skript (z. B. am Handy) bleiben die gespeicherten Artikel. */
+/* Verbindung zum Tampermonkey-Skript (ab 1.5): fragt den Hartl-Shop live ab. Ohne Skript (z. B. am Handy) bleiben die gespeicherten Artikel. */
 let hNr=0;const hWart=new Map();
 const hFrag=(typ,o,teil)=>new Promise((ok,nein)=>{const id=++hNr;let t;const uhr=()=>{clearTimeout(t);t=setTimeout(()=>{hWart.delete(id);nein(new Error('Das Tampermonkey-Skript antwortet nicht. Seite neu laden und noch einmal versuchen.'))},100000)};uhr();
   hWart.set(id,d=>{if(d.teil!=null){uhr();if(teil)teil(d.teil,d.von);return}clearTimeout(t);hWart.delete(id);if(d.fehler)nein(new Error(d.fehler));else ok(d)});window.postMessage({hartlReq:id,typ,...o},location.origin)});
-window.addEventListener('message',e=>{const d=e.data;if(e.source!==window||!d)return;if(d.hartlSkript){S.hSkript=String(d.hartlSkript);return}if(d.hartlRes&&hWart.has(d.hartlRes))hWart.get(d.hartlRes)(d)});
+window.addEventListener('message',e=>{const d=e.data;if(e.origin!==location.origin||!d)return;if(d.hartlSkript){const v=String(d.hartlSkript).split('.').map(Number);S.hAlt=v[0]<1||v[0]===1&&v[1]<5?String(d.hartlSkript):null;S.hSkript=S.hAlt?null:String(d.hartlSkript);return}if(d.hartlRes&&hWart.has(d.hartlRes))hWart.get(d.hartlRes)(d)});
 const hFehler=m=>m==='login'?'Du bist bei Hartl nicht angemeldet. <a href="https://hartl.elektro-online.de/login.html" target="_blank" rel="noopener">Bei Hartl anmelden</a>, dann hier noch einmal suchen.':esc(m);
-const H_OHNE='Dafür wird am PC das Tampermonkey-Skript ab Version 1.4 gebraucht. Am Handy sind nur die gespeicherten Artikel wählbar.';
+const hOhne=()=>S.hAlt?`Dein Tampermonkey-Skript ist Version ${esc(S.hAlt)}. Sie nimmt keine Suchen an, bitte Version 1.5 installieren und diese Seite neu laden.`:'In diesem Browser meldet sich kein Tampermonkey-Skript. Am PC Version 1.5 installieren und diese Seite neu laden. Am Handy sind nur die gespeicherten Artikel wählbar.';
 /* Artikel in die gemeinsame Preisliste aufnehmen bzw. deren Preis erneuern; alle anderen bleiben unverändert */
 async function hartlMerke(neu){const db=await B.getHartl(),h=db&&db.items?db:S.hartl||{ts:1,items:[]},m=new Map(h.items.map(i=>[String(i.a),i]));
   for(const n of neu)m.set(String(n.a),{...(m.get(String(n.a))||{}),...n});S.hartl={...h,items:[...m.values()]};hartlMap=null;await B.setHartl(S.hartl)}
 const hInfo=(titel,html)=>openModal(()=>{$('#modal').innerHTML=`<div class="panel" role="dialog" aria-label="${esc(titel)}"><header><h3>${esc(titel)}</h3><button class="btn" data-act="lbclose">Fertig</button></header>${html}</div>`},'hinfo');
 /* Aktuelle Preise aller Hartl-Artikel dieses Auftrags (Stückliste und Materialliste) holen, auch von nie bestellten */
-async function hartlAktuell(b){if(S.hLauf)return;if(!S.hSkript){hInfo('Preise aktualisieren',`<p>${H_OHNE}</p>`);return}
+async function hartlAktuell(b){if(S.hLauf)return;if(!S.hSkript){hInfo('Preise aktualisieren',`<p>${hOhne()}</p>`);return}
   if(!S.sheetsReady){toast('Der Auftrag wird noch geladen – gleich noch einmal versuchen.');return}
   const pid=S.pid,arts=new Set();for(const x of kalkCalc(kSheet()).items){(x.its||(x.it?[x.it]:[])).forEach(i=>arts.add(String(i.a)));if(x.pf)(kpArt(kOpt(kSheet()).prog,x.k)||[]).forEach(a=>arts.add(String(a)))}
   for(const r of getSheet('material').rows)if(isHartl(r)&&r.c.han)arts.add(String(r.c.han));
@@ -1800,7 +1800,7 @@ function hartlPick(titel,teile,ok,weg,vor=''){let i=0;const M=$('#modal');teile=
     M.innerHTML=`<div class="panel hpk" role="dialog" aria-label="Artikel wählen"><div class="hpt"><header><h3>${esc(titel)}</h3><button class="btn sm" data-act="lbclose">Abbrechen</button></header><input type="search" id="hpq" placeholder="Artikelnummer eingeben (oder Bezeichnung, Typ)" aria-label="Artikelnummer, Bezeichnung oder Typ" autocomplete="off"><div id="hpteile"></div><div class="hint" id="hpn" aria-live="polite"></div></div><div id="hpl"></div><div id="hps" class="hps"></div></div>`;
     const q=$('#hpq');let alle=false,uhr,lauf=0,shop={q:'',items:[],seite:0,mehr:false,st:''};const da=()=>$('#hpq')===q;
     /* Treffer aus dem Shop; Meterware zeigt den Preis erst mit Kupferzuschlag */
-    const zeigS=()=>{const w=hEin(q.value),h=$('#hps');if(!S.hSkript){h.innerHTML=`<h4>Ganzes Hartl-Sortiment</h4><p class="hint">${H_OHNE}</p>`;return}
+    const zeigS=()=>{const w=hEin(q.value),h=$('#hps');if(!S.hSkript){h.innerHTML=`<h4>Ganzes Hartl-Sortiment</h4><p class="hint">${hOhne()}</p>`;return}
       const L=shop.items;h.innerHTML=`<h4>Ganzes Hartl-Sortiment</h4>${shop.st?`<p class="hint" aria-live="polite">${shop.st}</p>`:!shop.q?`<p class="hint">${hIstNr(w)?'Der Artikel ist schon gespeichert und steht oben.':/^\d+$/.test(w)?`Artikelnummern haben 7 Stellen, ${w.length<7?`es ${7-w.length===1?'fehlt noch 1':`fehlen noch ${7-w.length}`}`:'das sind zu viele'}. Mit Enter wird trotzdem nach „${esc(w)}“ gesucht.`:'7-stellige Artikelnummer eingeben. Eine Bezeichnung oder ein Typ geht auch, ab 3 Zeichen.'}</p>${!w&&vor?`<button type="button" class="btn hpmehr" data-hv="1">Nach „${esc(vor)}“ suchen</button>`:''}`:!L.length?`<p class="hint">Bei Hartl gibt es zu „${esc(shop.q)}“ keinen Treffer.</p>`:''}${L.map((it,n)=>`<button type="button" class="hpi" data-hs="${n}"${it.laed?' disabled':''}><span>${esc(it.d)}</span><span class="p">${it.laed?'Preis …':it.u==='m'&&it.preis!==1?'Preis …':it.ek>0?fmtE(kVk(it)):'auf Anfrage'}</span><small>${esc([it.t,it.m,'Nr. '+it.a].filter(Boolean).join(' · '))}</small><small>je ${esc(unitTxt(it.u))}</small></button>`).join('')}${shop.mehr&&!shop.st?'<button type="button" class="btn hpmehr" data-hm="1">Weitere Treffer</button>':''}`};
     const kupfer=async L=>{const m=L.filter(i=>i.u==='m'&&i.preis!==1);if(!m.length)return;try{const d=await hFrag('preise',{arts:m.map(i=>i.a)});for(const p of d.items){const i=m.find(x=>x.a===p.a);if(i){i.ek=p.ek||0;i.u=p.u||i.u;i.preis=1}}}catch(e){m.forEach(i=>{i.preis=1;i.ek=0})}if(da())zeigS()};
     const suchS=async(seite,ent)=>{clearTimeout(uhr);const w=hEin(q.value),nur=hIstNr(w);if(!S.hSkript||w.length<3||nur&&hartlIndex().get(w)||/^\d+$/.test(w)&&!nur&&!ent&&seite<2){lauf++;shop={q:'',items:[],seite:0,mehr:false,st:''};zeigS();return}if(seite<2&&shop.q===w&&!shop.err)return;
@@ -1840,7 +1840,7 @@ async function hartlReceive(d){if(!d||!Array.isArray(d.items)||!d.items.length)r
   S.hartl={ts:d.ts,items:alt.concat(d.items).map(it=>({a:String(it.a||''),d:String(it.d||''),t:String(it.t||''),u:String(it.u||''),ek:+it.ek||0})).filter(it=>it.a&&it.ek>0)};hartlMap=null;
   try{await B.setHartl(S.hartl)}catch(e){toast('Hartl-Preise konnten nicht gespeichert werden: '+(e.message||e))}
   toast(`Hartl-Preise übernommen: ${S.hartl.items.length} Artikel`);if(S.page==='material')renderMain()}
-window.addEventListener('message',e=>{if(e.source===window&&e.data&&e.data.hartlPU&&B)hartlReceive(e.data)});
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.hartlPU&&B)hartlReceive(e.data)});
 
 /* ---------- Eingaben ---------- */
 document.addEventListener('input',e=>{
