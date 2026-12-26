@@ -176,7 +176,8 @@ Bewegungsmelder, Netzwerk-, Antennen- und SAT-Dosen mit Hartl-Artikeln. Preis je
 Ein eigener Preis oder Artikel gilt nur für dieses Programm; Feld leeren stellt den Hartl-Preis wieder her.
 In der Materialliste stehen Einsatz und Abdeckung als eigene Zeilen mit Hartl-Nummer. KNX-Taster und Außensteckdosen gehören nicht dazu.
 
-Zum Wählen eines Hartl-Artikels in der Stückliste auf das Feld „Hartl-Artikel“ tippen und oben nach Bezeichnung, Typ oder Nummer suchen.
+Zum Wählen eines Hartl-Artikels in der Stückliste auf das Feld „Hartl-Artikel“ tippen und oben die 7-stellige
+Hartl-Artikelnummer eingeben: Es erscheint genau dieser Artikel, Enter übernimmt ihn. Bezeichnung oder Typ gehen auch.
 Bei Einsatz und Abdeckung oben wählen, welcher Artikel ersetzt wird. In der Materialliste öffnet „Artikel suchen“ dieselbe Auswahl.
 Unter den gespeicherten Artikeln stehen die Treffer aus dem ganzen Hartl-Sortiment mit deinem Preis, auch von nie bestellten Artikeln.
 Ein gewählter Artikel wird gespeichert und steht danach in allen Aufträgen und am Handy zur Wahl.
